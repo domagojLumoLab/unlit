@@ -12,6 +12,9 @@ protocol JournalStore: Sendable {
     func remove(slipID: UUID) async throws
     func checkIns() async throws -> [CheckIn]
     func add(_ checkIn: CheckIn) async throws
+    /// Saves `checkIn` as the only check-in dated inside `day`: any earlier one of that day is removed
+    /// in the same save (one check-in per calendar day).
+    func replaceCheckIns(on day: DateInterval, with checkIn: CheckIn) async throws
     func smokeLog() async throws -> [SmokeLogEntry]
     func add(_ entry: SmokeLogEntry) async throws
 }

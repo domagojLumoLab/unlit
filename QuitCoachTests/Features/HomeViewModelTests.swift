@@ -335,6 +335,44 @@ struct HomeViewModelTests {
         #expect(Self.catalog.fact(forHours: h.vm.snapshot.hoursSmokeFree, language: .en) == nil)
         #expect(h.recorder.profiles.last?.phase == .quit)
     }
+
+    // MARK: - Profile changes from Settings
+
+    @Test func profileChanges_reachHome_relapseModeAndCurrency() async {
+        let h = await harness(Self.quitProfile(mode: .restart))
+        let changes = PassthroughSubject<QuitProfile, Never>()
+        h.vm.bind(profileChanges: changes.eraseToAnyPublisher())
+        var updated = Self.quitProfile(mode: .continueAndLog)
+        updated.currencyCode = "USD"
+        changes.send(updated)
+        #expect(h.vm.profile.relapseMode == .continueAndLog)
+        #expect(h.vm.profile.currencyCode == "USD")
+        // Receiving a change never announces it again.
+        #expect(h.recorder.profiles.isEmpty)
+    }
+
+    @Test func profileChanges_nextSlipHonoursTheNewMode() async {
+        let h = await harness(Self.quitProfile(mode: .restart))
+        let changes = PassthroughSubject<QuitProfile, Never>()
+        h.vm.bind(profileChanges: changes.eraseToAnyPublisher())
+        let before = h.vm.profile.streakStart
+        changes.send(Self.quitProfile(mode: .continueAndLog))
+        await h.vm.logSlip(cigarettes: 1, trigger: nil)
+        #expect(h.vm.profile.streakStart == before)
+    }
+
+    @Test func profileChanges_newQuitDate_reloadsTheMessage() async {
+        let h = await harness(Self.quitProfile())
+        let changes = PassthroughSubject<QuitProfile, Never>()
+        h.vm.bind(profileChanges: changes.eraseToAnyPublisher())
+        let calls = h.messages.calls.count
+        changes.send(Self.preparingProfile(quitIn: 5))
+        await h.vm.waitForMessage()
+        #expect(h.vm.isPreparing)
+        #expect(h.vm.daysUntilQuit == 5)
+        #expect(h.messages.calls.count == calls + 1)
+        #expect(h.messages.calls.last?.useStored == false)
+    }
 }
 
 /// Profile store that fails its first `loadFailures` loads and `saveFailures` saves; the journal part
@@ -363,6 +401,7 @@ actor FlakyProfileStore: ProfileStore, JournalStore {
     func remove(slipID: UUID) async throws { await journal.remove(slipID: slipID) }
     func checkIns() async throws -> [CheckIn] { await journal.checkIns() }
     func add(_ checkIn: CheckIn) async throws { await journal.add(checkIn) }
+    func replaceCheckIns(on day: DateInterval, with checkIn: CheckIn) async throws { await journal.replaceCheckIns(on: day, with: checkIn) }
     func smokeLog() async throws -> [SmokeLogEntry] { await journal.smokeLog() }
     func add(_ entry: SmokeLogEntry) async throws { await journal.add(entry) }
 }
@@ -398,6 +437,7 @@ actor GatedProfileStore: ProfileStore, JournalStore {
     func remove(slipID: UUID) async throws { await journal.remove(slipID: slipID) }
     func checkIns() async throws -> [CheckIn] { await journal.checkIns() }
     func add(_ checkIn: CheckIn) async throws { await journal.add(checkIn) }
+    func replaceCheckIns(on day: DateInterval, with checkIn: CheckIn) async throws { await journal.replaceCheckIns(on: day, with: checkIn) }
     func smokeLog() async throws -> [SmokeLogEntry] { await journal.smokeLog() }
     func add(_ entry: SmokeLogEntry) async throws { await journal.add(entry) }
 }

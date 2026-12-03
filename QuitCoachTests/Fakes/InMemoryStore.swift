@@ -19,6 +19,10 @@ actor InMemoryStore: ProfileStore, JournalStore, MessageStore {
     func remove(slipID: UUID) { slipList.removeAll { $0.id == slipID } }
     func checkIns() -> [CheckIn] { checkInList.sorted { $0.date < $1.date } }
     func add(_ checkIn: CheckIn) { checkInList.append(checkIn) }
+    func replaceCheckIns(on day: DateInterval, with checkIn: CheckIn) {
+        checkInList.removeAll { day.contains($0.date) }
+        checkInList.append(checkIn)
+    }
     func smokeLog() -> [SmokeLogEntry] { smokeList.sorted { $0.date < $1.date } }
     func add(_ entry: SmokeLogEntry) { smokeList.append(entry) }
 

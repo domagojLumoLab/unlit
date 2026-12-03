@@ -51,6 +51,7 @@ final class HomeViewModel {
     @ObservationIgnored private let onProfileChange: (QuitProfile) -> Void
     @ObservationIgnored private var slips: [Slip] = []
     @ObservationIgnored private var clockSubscription: AnyCancellable?
+    @ObservationIgnored private var profileSubscription: AnyCancellable?
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     @ObservationIgnored private var messageTask: Task<Void, Never>?
     @ObservationIgnored private var currentDay: Date
@@ -128,6 +129,28 @@ final class HomeViewModel {
         clockSubscription = clock.sink { [weak self] date in
             // The timer publishes on the main run loop, and tests send on the main actor.
             MainActor.assumeIsolated { self?.tick(date) }
+        }
+    }
+
+    /// Takes over profile changes made elsewhere (Settings: relapse mode, currency, quit date).
+    func bind(profileChanges: AnyPublisher<QuitProfile, Never>) {
+        // Combine ↔ async: profile changes are a long-lived stream with several producers (onboarding,
+        // Settings, slips), so this view model subscribes once and copies each change into its own
+        // `profile` instead of being handed new values by every caller. The copy is a plain
+        // assignment, so the sink needs no async hop. It never announces the change again.
+        profileSubscription = profileChanges.sink { [weak self] changed in
+            MainActor.assumeIsolated { self?.receive(changed) }
+        }
+    }
+
+    private func receive(_ changed: QuitProfile) {
+        guard changed != profile else { return }
+        let journeyChanged = changed.phase != profile.phase || changed.streakStart != profile.streakStart
+        profile = changed
+        recompute(at: now())
+        if journeyChanged {
+            slipMessage = nil
+            reloadMessage(useStored: false)
         }
     }
 
@@ -260,15 +283,9 @@ final class HomeViewModel {
     @discardableResult
     func setNewQuitDate(_ date: Date) async -> Bool {
         let moment = now()
-        guard QuitDateRules.isValid(date, now: moment, calendar: calendar) else { return false }
-        // A future day starts at its start. Today starts now (not at midnight, which would count
-        // hours already smoked through as smoke-free), so it enters the quit phase at once.
-        let isToday = QuitDateRules.dayOffset(of: date, now: moment, calendar: calendar) == 0
-        var updated = ProgressCalculator.setNewQuitDate(
-            isToday ? moment : calendar.startOfDay(for: date),
-            profile: profile, now: moment, slips: slips, calendar: calendar
-        )
-        updated = ProgressCalculator.reachQuitDateIfNeeded(profile: updated, now: moment)
+        guard let updated = QuitDateRules.profile(
+            settingQuitDate: date, profile: profile, slips: slips, now: moment, calendar: calendar
+        ) else { return false }
         guard await save(updated) else { return false }
         profile = updated
         slipMessage = nil

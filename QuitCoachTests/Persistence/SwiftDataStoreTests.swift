@@ -56,4 +56,16 @@ struct SwiftDataStoreTests {
         #expect(all == [new1, MorningMessage(date: day2, text: "old2", isAIGenerated: false)])
         #expect(try await store.messages(from: day2, to: day2).count == 1)
     }
+
+    @Test func replaceCheckIns_replacesOnlyThatDay() async throws {
+        let store = try SwiftDataStore(inMemory: true)
+        let day = DateInterval(start: Date(timeIntervalSince1970: 86_400), duration: 86_400)
+        let other = CheckIn(id: UUID(), date: Date(timeIntervalSince1970: 10), text: "other day", reply: nil)
+        let first = CheckIn(id: UUID(), date: Date(timeIntervalSince1970: 86_400 + 100), text: "first", reply: nil)
+        let second = CheckIn(id: UUID(), date: Date(timeIntervalSince1970: 86_400 + 200), text: "second", reply: "r")
+        try await store.add(other)
+        try await store.replaceCheckIns(on: day, with: first)
+        try await store.replaceCheckIns(on: day, with: second)
+        #expect(try await store.checkIns() == [other, second])
+    }
 }

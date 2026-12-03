@@ -56,8 +56,10 @@ final class AppCoordinator {
         if profile != nil {
             scheduleBackgroundRefresh()
             let scheduler = environment.scheduler
+            let evening = environment.eveningReminder
             let now = clock()
             Task { await scheduler.refresh(now: now) }
+            Task { await evening.schedule() }
         }
     }
 
@@ -90,6 +92,7 @@ final class AppCoordinator {
         flow = .main
         scheduleBackgroundRefresh()
         await environment.scheduler.refresh(now: clock())
+        await environment.eveningReminder.schedule()
         return true
     }
 

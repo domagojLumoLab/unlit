@@ -7,7 +7,6 @@ struct SOSView: View {
     let breathing: BreathingViewModel
     @State private var draft = ""
     @State private var keystrokes = PassthroughSubject<String, Never>()
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(spacing: 0) {
@@ -103,28 +102,7 @@ struct SOSView: View {
     }
 
     private func crisisCard(_ line: CrisisLine) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("You are not alone")
-                .font(.headline)
-            Text(line.name)
-            if let call = viewModel.crisisCallURL {
-                Button { openURL(call) } label: {
-                    Label(line.phone, systemImage: "phone.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-            } else {
-                Text(line.phone)
-            }
-            Link(destination: viewModel.helplineURL) {
-                Text("Find a helpline in your country")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.thinMaterial, in: .rect(cornerRadius: 20))
-        .accessibilityElement(children: .contain)
+        CrisisCardView(line: line, callURL: viewModel.crisisCallURL, helplineURL: viewModel.helplineURL)
     }
 
     private var inputBar: some View {

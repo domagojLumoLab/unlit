@@ -13,6 +13,9 @@ struct AppEnvironment {
     let coachService: CoachService
     let modelDownload: any ModelDownloading
     let scheduler: MorningMessageScheduler
+    /// Morning and evening reminder times (Settings), and the static evening notification.
+    let reminders: ReminderSettings
+    let eveningReminder: EveningReminder
 
     /// Profile changes (onboarding, settings, slips) that the scheduler reacts to.
     private let profileChangeSubject = PassthroughSubject<QuitProfile, Never>()
@@ -38,9 +41,12 @@ struct AppEnvironment {
         self.language = language
         self.coachService = coachService
         self.modelDownload = modelDownload
+        reminders = ReminderSettings(defaults: defaults)
+        eveningReminder = EveningReminder(notifications: notifications, reminders: reminders)
         scheduler = MorningMessageScheduler(
             coach: coachService, profiles: profiles, journal: journal, messages: messages,
-            notifications: notifications, catalog: catalog, language: language, defaults: defaults,
+            notifications: notifications, catalog: catalog, language: language,
+            morningTime: reminders.morningTime, defaults: defaults,
             debounceInterval: debounceInterval
         )
     }
@@ -104,8 +110,10 @@ struct AppEnvironment {
 #if DEBUG
 private struct PreviewNotificationCenter: NotificationCenterClient {
     func requestAuthorization() async -> Bool { false }
+    func permission() async -> NotificationPermission { .notDetermined }
     func pendingIDs() async -> [String] { [] }
     func add(id: String, title: String, body: String, at: DateComponents) async throws {}
+    func addDaily(id: String, title: String, body: String, at: DateComponents) async throws {}
     func removeAll(prefix: String) async {}
 }
 #endif

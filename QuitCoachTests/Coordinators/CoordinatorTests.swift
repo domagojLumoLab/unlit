@@ -10,9 +10,16 @@ final class FakeModelDownloader: ModelDownloading {
     var state: AnyPublisher<ModelState, Never> { subject.eraseToAnyPublisher() }
     private(set) var startCalls = 0
     private(set) var cancelCalls = 0
+    private(set) var deleteCalls = 0
+    struct DeleteError: Error {}
+    var deleteFails = false
     func start() { startCalls += 1 }
     func cancel() { cancelCalls += 1 }
-    func deleteModel() throws {}
+    func deleteModel() throws {
+        deleteCalls += 1
+        if deleteFails { throw DeleteError() }
+        subject.send(.notDownloaded)
+    }
 }
 
 extension AppEnvironment {

@@ -25,6 +25,9 @@ actor LazyStore: ProfileStore, JournalStore, MessageStore {
     func remove(slipID: UUID) async throws { try await store().remove(slipID: slipID) }
     func checkIns() async throws -> [CheckIn] { try await store().checkIns() }
     func add(_ checkIn: CheckIn) async throws { try await store().add(checkIn) }
+    func replaceCheckIns(on day: DateInterval, with checkIn: CheckIn) async throws {
+        try await store().replaceCheckIns(on: day, with: checkIn)
+    }
     func smokeLog() async throws -> [SmokeLogEntry] { try await store().smokeLog() }
     func add(_ entry: SmokeLogEntry) async throws { try await store().add(entry) }
     func messages(from: Date, to: Date) async throws -> [MorningMessage] { try await store().messages(from: from, to: to) }

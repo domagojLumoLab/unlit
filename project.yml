@@ -26,7 +26,12 @@ targets:
     type: application
     platform: iOS
     sources:
-      - QuitCoach
+      - path: QuitCoach
+        excludes:
+          - Resources/Licenses
+      # The Gemma attribution shows this file's full text in About.
+      - path: QuitCoach/Resources/Licenses
+        buildPhase: resources
     info:
       path: QuitCoach/Info.plist
       properties:

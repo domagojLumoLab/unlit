@@ -18,16 +18,16 @@ import Synchronization
 @MainActor
 final class MorningMessageScheduler {
     nonisolated static let backgroundTaskIdentifier = "com.lumolab.quitcoach.refresh"
-    static let defaultMorningTime = DateComponents(hour: 8, minute: 0)
-    /// Default for the evening reminder (scheduled by the settings flow, Task 13).
-    static let defaultEveningTime = DateComponents(hour: 21, minute: 0)
+    nonisolated static let defaultMorningTime = DateComponents(hour: 8, minute: 0)
+    /// Default for the evening reminder (`EveningReminder`, changed in Settings).
+    nonisolated static let defaultEveningTime = DateComponents(hour: 21, minute: 0)
 
     private static let idPrefix = "morning-"
     private static let days = 7
     private static let fingerprintKey = "MorningMessageScheduler.fingerprint"
     private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "morning")
 
-    /// Changed in Settings (Task 13); applies from the next `refresh`.
+    /// Read from `ReminderSettings` at launch and set by Settings; applies from the next `refresh`.
     var morningTime: DateComponents
 
     private let coach: CoachService

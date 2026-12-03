@@ -60,6 +60,21 @@ actor SwiftDataStore: ProfileStore, JournalStore, MessageStore {
         try context.save()
     }
 
+    func replaceCheckIns(on day: DateInterval, with checkIn: CheckIn) throws {
+        let start = day.start, end = day.end
+        let stale = try context.fetch(FetchDescriptor<CheckInRecord>(
+            predicate: #Predicate { $0.date >= start && $0.date < end }))
+        stale.forEach(context.delete)
+        context.insert(CheckInRecord(checkIn))
+        do {
+            try context.save()
+        } catch {
+            // Nothing half-done stays pending in the context.
+            context.rollback()
+            throw error
+        }
+    }
+
     func smokeLog() throws -> [SmokeLogEntry] {
         try context.fetch(FetchDescriptor<SmokeLogRecord>(sortBy: [SortDescriptor(\.date)])).map(\.domain)
     }

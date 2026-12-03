@@ -1,0 +1,309 @@
+import Testing
+import Foundation
+import Combine
+@testable import QuitCoach
+
+@MainActor
+struct SettingsViewModelTests {
+    static let catalog = ContentCatalog()
+    nonisolated static let calendar = HomeViewModelTests.calendar
+    nonisolated static let now = HomeViewModelTests.now
+    static let day: TimeInterval = 86_400
+
+    @MainActor final class Recorder {
+        var profiles: [QuitProfile] = []
+        var morningTimes: [DateComponents] = []
+        var routes: [MainRoute] = []
+    }
+
+    struct Harness {
+        let vm: SettingsViewModel
+        let store: InMemoryStore
+        let center: FakeNotificationCenter
+        let downloader: FakeModelDownloader
+        let reminders: ReminderSettings
+        let recorder: Recorder
+    }
+
+    static func harness(
+        profile: QuitProfile? = HomeViewModelTests.quitProfile(),
+        profiles: (any ProfileStore)? = nil,
+        center: FakeNotificationCenter = FakeNotificationCenter(),
+        modelState: ModelState = .ready(URL(filePath: "/tmp/model"))
+    ) async -> Harness {
+        let store = InMemoryStore(profile: profile)
+        let downloader = FakeModelDownloader(modelState)
+        let reminders = ReminderSettings(defaults: UserDefaults(suiteName: "settings-tests-\(UUID().uuidString)")!)
+        let recorder = Recorder()
+        let vm = SettingsViewModel(
+            profiles: profiles ?? store, journal: store, reminders: reminders,
+            eveningReminder: EveningReminder(notifications: center, reminders: reminders),
+            notifications: center, modelDownload: downloader,
+            modelState: downloader.state,
+            now: { now }, calendar: calendar,
+            onMorningTimeChange: { recorder.morningTimes.append($0) },
+            onRoute: { recorder.routes.append($0) },
+            onProfileChange: { recorder.profiles.append($0) })
+        await vm.load()
+        return Harness(vm: vm, store: store, center: center, downloader: downloader, reminders: reminders, recorder: recorder)
+    }
+
+    // MARK: - Brief tests
+
+    @Test func relapseModeChange_persists_andEmitsProfileChange() async throws {
+        let h = await Self.harness()
+        #expect(h.vm.relapseMode == .restart)
+        #expect(await h.vm.setRelapseMode(.continueAndLog))
+        #expect(h.vm.relapseMode == .continueAndLog)
+        #expect(try await h.store.load()?.relapseMode == .continueAndLog)
+        #expect(h.recorder.profiles.count == 1)
+        #expect(h.recorder.profiles.first?.relapseMode == .continueAndLog)
+    }
+
+    @Test func deleteModel_setsNotDownloaded() async {
+        let h = await Self.harness(modelState: .ready(URL(filePath: "/tmp/model")))
+        #expect(h.vm.modelState == .ready(URL(filePath: "/tmp/model")))
+        h.vm.deleteModel()
+        #expect(h.downloader.deleteCalls == 1)
+        #expect(h.vm.modelState == .notDownloaded)
+        #expect(h.vm.canDownloadModel)
+        #expect(!h.vm.canDeleteModel)
+        #expect(!h.vm.deleteFailed)
+    }
+
+    // MARK: - Relapse mode
+
+    @Test func relapseModeChange_savesTheCurrentProfile_notAStaleCopy() async throws {
+        let h = await Self.harness()
+        // Home logged a slip after Settings loaded its copy.
+        var moved = HomeViewModelTests.quitProfile()
+        moved.streakStart = Self.now.addingTimeInterval(-3600)
+        try await h.store.save(moved)
+        #expect(await h.vm.setRelapseMode(.continueAndLog))
+        let saved = try await h.store.load()
+        #expect(saved?.streakStart == moved.streakStart)
+        #expect(saved?.relapseMode == .continueAndLog)
+    }
+
+    @Test func relapseModeChange_whenSaveFails_changesNothing() async {
+        let h = await Self.harness(profiles: FlakyProfileStore(profile: HomeViewModelTests.quitProfile(), saveFailures: 99))
+        #expect(!(await h.vm.setRelapseMode(.continueAndLog)))
+        #expect(h.vm.relapseMode == .restart)
+        #expect(h.vm.saveFailed)
+        #expect(h.recorder.profiles.isEmpty)
+    }
+
+    // MARK: - Reminder times
+
+    @Test func defaultTimes_are0800And2100() async {
+        let h = await Self.harness()
+        #expect(h.vm.morningTime == DateComponents(hour: 8, minute: 0))
+        #expect(h.vm.eveningTime == DateComponents(hour: 21, minute: 0))
+    }
+
+    @Test func morningTimeChange_persists_appliesToScheduler_andEmitsProfileChange() async {
+        let h = await Self.harness()
+        let time = DateComponents(hour: 9, minute: 30)
+        #expect(await h.vm.setMorningTime(time))
+        #expect(h.vm.morningTime == time)
+        #expect(h.reminders.morningTime == time)
+        #expect(h.recorder.morningTimes == [time])
+        #expect(h.recorder.profiles.count == 1)
+        // Saved before announced: the announced profile is the stored one.
+        #expect(h.recorder.profiles.first == HomeViewModelTests.quitProfile())
+    }
+
+    @Test func eveningTimeChange_persists_reschedulesOneRepeatingRequest_andEmitsProfileChange() async throws {
+        let h = await Self.harness()
+        try await h.center.add(id: "morning-2026-12-04", title: "Quit Coach", body: "Hi", at: DateComponents(hour: 8))
+        #expect(await h.vm.setEveningTime(DateComponents(hour: 20, minute: 15)))
+        #expect(h.reminders.eveningTime == DateComponents(hour: 20, minute: 15))
+        #expect(await h.vm.setEveningTime(DateComponents(hour: 22, minute: 5)))
+        let evening = h.center.items.filter { $0.id.hasPrefix("evening-") }
+        #expect(evening.count == 1)
+        #expect(evening.first?.repeats == true)
+        #expect(evening.first?.at == DateComponents(hour: 22, minute: 5))
+        // The morning requests are separate and stay untouched.
+        #expect(h.center.items.contains { $0.id == "morning-2026-12-04" })
+        #expect(h.recorder.profiles.count == 2)
+    }
+
+    @Test(arguments: [
+        DateComponents(hour: 24, minute: 0), DateComponents(hour: -1, minute: 0),
+        DateComponents(hour: 8, minute: 60), DateComponents(hour: 8, minute: -1),
+        DateComponents(hour: 8), DateComponents(minute: 30),
+    ])
+    func invalidTime_isRejected_andNothingChanges(time: DateComponents) async {
+        let h = await Self.harness()
+        #expect(!(await h.vm.setMorningTime(time)))
+        #expect(!(await h.vm.setEveningTime(time)))
+        #expect(h.vm.morningTime == DateComponents(hour: 8, minute: 0))
+        #expect(h.vm.eveningTime == DateComponents(hour: 21, minute: 0))
+        #expect(h.recorder.profiles.isEmpty)
+        #expect(h.recorder.morningTimes.isEmpty)
+        #expect(h.center.items.isEmpty)
+    }
+
+    @Test func boundaryTimes_areAccepted() async {
+        let h = await Self.harness()
+        #expect(await h.vm.setMorningTime(DateComponents(hour: 0, minute: 0)))
+        #expect(await h.vm.setEveningTime(DateComponents(hour: 23, minute: 59)))
+    }
+
+    @Test func unchangedTime_isANoOp() async {
+        let h = await Self.harness()
+        #expect(await h.vm.setMorningTime(DateComponents(hour: 8, minute: 0)))
+        #expect(h.recorder.profiles.isEmpty)
+    }
+
+    @Test func timePickerDates_roundTrip() async {
+        let h = await Self.harness()
+        let date = h.vm.eveningDate
+        #expect(Self.calendar.dateComponents([.hour, .minute], from: date) == DateComponents(hour: 21, minute: 0))
+        #expect(await h.vm.setEveningTime(from: Self.calendar.date(bySettingHour: 19, minute: 45, second: 0, of: Self.now)!))
+        #expect(h.vm.eveningTime == DateComponents(hour: 19, minute: 45))
+    }
+
+    // MARK: - Notification permission
+
+    @Test func deniedPermission_isShown_withALinkToIOSSettings() async {
+        let h = await Self.harness(center: FakeNotificationCenter(authorized: false))
+        #expect(h.vm.notificationsDenied)
+        #expect(h.vm.iosSettingsURL.absoluteString == "app-settings:")
+    }
+
+    @Test func grantedOrUndecidedPermission_showsNoWarning() async {
+        let granted = await Self.harness(center: FakeNotificationCenter(authorized: true))
+        #expect(!granted.vm.notificationsDenied)
+        let undecided = await Self.harness(center: FakeNotificationCenter(authorized: false, permission: .notDetermined))
+        #expect(!undecided.vm.notificationsDenied)
+    }
+
+    @Test func refreshingPermission_picksUpAChangeMadeInIOSSettings() async {
+        let center = FakeNotificationCenter(authorized: false)
+        let h = await Self.harness(center: center)
+        #expect(h.vm.notificationsDenied)
+        center.setPermission(.authorized)
+        await h.vm.refreshNotificationPermission()
+        #expect(!h.vm.notificationsDenied)
+    }
+
+    // MARK: - New quit date
+
+    @Test func setNewQuitDate_banksSavings_andStartsPreparing() async throws {
+        let h = await Self.harness()
+        let before = HomeViewModelTests.quitProfile()
+        let banked = ProgressCalculator.snapshot(profile: before, slips: [], now: Self.now, calendar: Self.calendar).moneySaved
+        #expect(banked > 0)
+        let date = Self.now.addingTimeInterval(5 * Self.day)
+        #expect(await h.vm.setNewQuitDate(date))
+        let saved = try #require(try await h.store.load())
+        #expect(saved.phase == .preparing(quitDate: Self.calendar.startOfDay(for: date)))
+        #expect(saved.bankedSavings == banked)
+        #expect(saved.streakStart == nil)
+        #expect(saved.relapseMode == before.relapseMode)
+        #expect(h.recorder.profiles == [saved])
+    }
+
+    @Test func setNewQuitDate_neverResetsMoney_acrossTwoChanges() async throws {
+        let h = await Self.harness()
+        #expect(await h.vm.setNewQuitDate(Self.now.addingTimeInterval(3 * Self.day)))
+        let first = try #require(try await h.store.load()).bankedSavings
+        #expect(await h.vm.setNewQuitDate(Self.now.addingTimeInterval(4 * Self.day)))
+        #expect(try await h.store.load()?.bankedSavings == first)
+    }
+
+    @Test func setNewQuitDate_today_startsTheStreakNow() async throws {
+        let h = await Self.harness()
+        #expect(await h.vm.setNewQuitDate(Self.now))
+        let saved = try #require(try await h.store.load())
+        #expect(saved.phase == .quit)
+        #expect(saved.streakStart == Self.now)
+        #expect(saved.bankedSavings > 0)
+    }
+
+    @Test(arguments: [-1, 61])
+    func setNewQuitDate_outsideTheRule_isRejected(offset: Int) async throws {
+        let h = await Self.harness()
+        #expect(!(await h.vm.setNewQuitDate(Self.now.addingTimeInterval(Double(offset) * Self.day))))
+        #expect(try await h.store.load() == HomeViewModelTests.quitProfile())
+        #expect(h.recorder.profiles.isEmpty)
+    }
+
+    @Test func quitDateRange_isTheSharedRule() async {
+        let h = await Self.harness()
+        #expect(h.vm.quitDateRange == QuitDateRules.range(now: Self.now, calendar: Self.calendar))
+    }
+
+    // MARK: - Model
+
+    @Test func deleteModel_failure_isReported_andStateStays() async {
+        let h = await Self.harness()
+        h.downloader.deleteFails = true
+        h.vm.deleteModel()
+        #expect(h.vm.deleteFailed)
+        #expect(h.vm.modelState == .ready(URL(filePath: "/tmp/model")))
+    }
+
+    @Test func downloadAgain_startsTheSameService() async {
+        let h = await Self.harness(modelState: .notDownloaded)
+        h.vm.downloadModel()
+        #expect(h.downloader.startCalls == 1)
+    }
+
+    @Test func afterDeletingTheModel_theCoachKeepsWorking_withTemplates() async throws {
+        // Real service and gate on a temporary folder: ready -> delete -> not downloaded, then a reply.
+        let root = URL.temporaryDirectory.appending(path: "settings-delete-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appending(path: ModelDownloadService.defaultRepo.split(separator: "/").last.map(String.init)!)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let marker = folder.appending(path: ModelDownloadService.completionMarker)
+        try Data().write(to: marker)
+        let service = ModelDownloadService(fetcher: NeverFetcher(), rootDirectory: root)
+        let model = ScriptedCoachModel(tokens: ["Good evening."])
+        let gated = ReadyGatedCoachModel(base: model, isReady: { FileManager.default.fileExists(atPath: marker.path) })
+        let coach = CoachService(
+            model: gated, catalog: Self.catalog, filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
+        let task = CoachTask.evening(userText: "Fine.", snapshot: PromptBuilderTests.snapshot(), slippedToday: false)
+
+        var reply: CoachReply?
+        for await event in coach.run(task) { if case .finished(let r) = event { reply = r } }
+        #expect(reply?.source == .ai)
+
+        let store = InMemoryStore(profile: HomeViewModelTests.quitProfile())
+        let reminders = ReminderSettings(defaults: UserDefaults(suiteName: "settings-tests-\(UUID().uuidString)")!)
+        let center = FakeNotificationCenter()
+        let vm = SettingsViewModel(
+            profiles: store, journal: store, reminders: reminders,
+            eveningReminder: EveningReminder(notifications: center, reminders: reminders), notifications: center,
+            modelDownload: service, modelState: service.state,
+            now: { Self.now }, calendar: Self.calendar,
+            onMorningTimeChange: { _ in }, onRoute: { _ in }, onProfileChange: { _ in })
+        #expect(vm.modelState == .ready(folder))
+        vm.deleteModel()
+        #expect(vm.modelState == .notDownloaded)
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+
+        reply = nil
+        for await event in coach.run(task) { if case .finished(let r) = event { reply = r } }
+        #expect(reply?.source == .fallback)
+        #expect(CheckInViewModelTests.templates(.eveningGood).contains(reply?.text ?? ""))
+        #expect(model.streamCalls == 1)  // only the first reply reached the model
+    }
+
+    // MARK: - Routes
+
+    @Test func openAbout_routesThroughTheClosure() async {
+        let h = await Self.harness()
+        h.vm.openAbout()
+        #expect(h.recorder.routes == [.about])
+    }
+}
+
+private struct NeverFetcher: ModelFetcher {
+    func listFiles(repo: String, wifiOnly: Bool) async throws -> [RemoteFile] { [] }
+    func fetch(
+        repo: String, file: RemoteFile, to destination: URL, wifiOnly: Bool, progress: @escaping @Sendable (Int64) -> Void
+    ) async throws {}
+}
