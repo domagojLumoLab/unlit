@@ -12,27 +12,9 @@ struct RootView: View {
                 Text("Podaci trenutno nisu dostupni.")
                 Button("Pokušaj ponovno") { Task { await coordinator.start() } }
             }
-        case .onboarding: OnboardingPlaceholderView(coordinator: coordinator.onboarding)
+        case .onboarding:
+            OnboardingFlowView(coordinator: coordinator.onboarding, viewModel: coordinator.onboardingViewModel)
         case .main: MainPlaceholderView(coordinator: coordinator.main)
-        }
-    }
-}
-
-/// Placeholder until Task 10.
-private struct OnboardingPlaceholderView: View {
-    @Bindable var coordinator: OnboardingCoordinator
-
-    var body: some View {
-        NavigationStack(path: $coordinator.path) {
-            step(.phase)
-                .navigationDestination(for: OnboardingStep.self) { step($0) }
-        }
-    }
-
-    private func step(_ step: OnboardingStep) -> some View {
-        VStack(spacing: 16) {
-            Text("Onboarding: \(String(describing: step))")
-            Button("Dalje") { coordinator.next(from: step, choice: step == .phase ? .quitOn(.now) : nil) }
         }
     }
 }

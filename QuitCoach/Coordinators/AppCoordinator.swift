@@ -35,7 +35,6 @@ final class AppCoordinator {
         self.foreground = foreground
         let scheduler = environment.scheduler
         self.scheduleBackgroundRefresh = scheduleBackgroundRefresh ?? { scheduler.scheduleBackgroundRefresh() }
-        onboarding.onFinish = { Self.log.info("Onboarding finished; profile assembly arrives in Task 10") }
     }
 
     /// Decides the flow. A store or decode error is never read as "no profile": it blocks on
@@ -69,17 +68,29 @@ final class AppCoordinator {
         startModelWarmUp()
     }
 
-    func finishOnboarding(_ profile: QuitProfile) async {
+    /// Onboarding's view model, wired to `onboarding` (its `onFinish` calls `finishOnboarding`).
+    /// Created once so the coordinator's callback always points at the live view model.
+    @ObservationIgnored private(set) lazy var onboardingViewModel = OnboardingViewModel(
+        coordinator: onboarding,
+        download: environment.modelDownload,
+        notifications: environment.notifications,
+        finishOnboarding: { [weak self] profile in await self?.finishOnboarding(profile) ?? false }
+    )
+
+    /// Returns `false` when the profile could not be saved; the flow then stays on onboarding.
+    @discardableResult
+    func finishOnboarding(_ profile: QuitProfile) async -> Bool {
         do {
             try await environment.profiles.save(profile)
         } catch {
             Self.log.error("Saving the profile failed: \(String(describing: error))")
-            return
+            return false
         }
         environment.publishProfileChange(profile)
         flow = .main
         scheduleBackgroundRefresh()
         await environment.scheduler.refresh(now: clock())
+        return true
     }
 
     /// Warms the model up in the background as soon as it is on disk (at launch when it already

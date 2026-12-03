@@ -1,0 +1,266 @@
+import Testing
+import Foundation
+@testable import QuitCoach
+
+/// Profile store whose `save` can be made to throw.
+actor SaveFailingProfileStore: ProfileStore {
+    struct SaveError: Error {}
+    private var profile: QuitProfile?
+    private var failing: Bool
+    init(failing: Bool) { self.failing = failing }
+    func setFailing(_ value: Bool) { failing = value }
+    func load() -> QuitProfile? { profile }
+    func save(_ profile: QuitProfile) throws {
+        if failing { throw SaveError() }
+        self.profile = profile
+    }
+}
+
+@MainActor
+struct OnboardingViewModelTests {
+    static let day: TimeInterval = 86_400
+
+    @MainActor struct Harness {
+        let app: AppCoordinator
+        let environment: AppEnvironment
+        let center: FakeNotificationCenter
+        let downloader: FakeModelDownloader
+        var viewModel: OnboardingViewModel { app.onboardingViewModel }
+    }
+
+    func harness(
+        authorized: Bool = true, profiles: (any ProfileStore)? = nil, downloader: FakeModelDownloader = FakeModelDownloader()
+    ) -> Harness {
+        let center = FakeNotificationCenter(authorized: authorized)
+        let environment = AppEnvironment.test(center: center, downloader: downloader, profiles: profiles)
+        return Harness(app: AppCoordinator(environment: environment), environment: environment, center: center, downloader: downloader)
+    }
+
+    private func validReasons(_ vm: OnboardingViewModel) { vm.setReasons(["More energy", "My family"]) }
+
+    @Test func invalidHabits_disableNext() {
+        let vm = harness().viewModel
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        #expect(vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 0, perPack: 20, packPrice: 6, currency: "EUR")
+        #expect(!vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 101, perPack: 20, packPrice: 6, currency: "EUR")
+        #expect(!vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 100, perPack: 50, packPrice: 6, currency: "EUR")
+        #expect(vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 10, perPack: 0, packPrice: 6, currency: "EUR")
+        #expect(!vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 10, perPack: 51, packPrice: 6, currency: "EUR")
+        #expect(!vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 0, currency: "EUR")
+        #expect(!vm.canContinue(from: .smokingHabits))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: -1, currency: "EUR")
+        #expect(!vm.canContinue(from: .smokingHabits))
+    }
+
+    @Test func priceTextIsParsedWithTheLocale() {
+        let vm = harness().viewModel
+        vm.setPackPriceText("6.50")
+        #expect(vm.packPrice == Decimal(string: "6.5"))
+        vm.setPackPriceText("abc")
+        #expect(!vm.canContinue(from: .smokingHabits))
+    }
+
+    @Test func currencyDefaultsToLocale() {
+        let vm = harness().viewModel
+        #expect(vm.currency == (Locale.current.currency?.identifier ?? "EUR"))
+    }
+
+    @Test func quitDate61DaysAhead_rejected() {
+        let vm = harness().viewModel
+        let before = vm.quitDate
+        #expect(vm.setQuitDate(Date().addingTimeInterval(61 * Self.day)) == false)
+        #expect(vm.quitDate == before)
+        #expect(vm.setQuitDate(Date().addingTimeInterval(60 * Self.day)))
+        #expect(vm.setQuitDate(Date()))
+        #expect(vm.setQuitDate(Date().addingTimeInterval(-2 * Self.day)) == false)
+    }
+
+    @Test func alreadyQuit_limitedTo365DaysBack_andNotFuture() {
+        let vm = harness().viewModel
+        vm.choosePhase(.alreadyQuit(since: Date().addingTimeInterval(-366 * Self.day)))
+        #expect(!vm.canContinue(from: .phase))
+        vm.choosePhase(.alreadyQuit(since: Date().addingTimeInterval(-365 * Self.day)))
+        #expect(vm.canContinue(from: .phase))
+        vm.choosePhase(.alreadyQuit(since: Date().addingTimeInterval(2 * Self.day)))
+        #expect(!vm.canContinue(from: .phase))
+    }
+
+    @Test func nothingChosen_cannotContinueFromPhase() {
+        #expect(!harness().viewModel.canContinue(from: .phase))
+    }
+
+    @Test func reasons_oneToThree_threeToHundredTwentyChars() {
+        let vm = harness().viewModel
+        vm.setReasons([])
+        #expect(!vm.canContinue(from: .reasons))
+        vm.setReasons(["abc"])
+        #expect(vm.canContinue(from: .reasons))
+        vm.setReasons(["ab"])
+        #expect(!vm.canContinue(from: .reasons))
+        vm.setReasons([String(repeating: "x", count: 120)])
+        #expect(vm.canContinue(from: .reasons))
+        vm.setReasons([String(repeating: "x", count: 121)])
+        #expect(!vm.canContinue(from: .reasons))
+        vm.setReasons(["one", "two", "three", "four"])
+        #expect(!vm.canContinue(from: .reasons))
+        vm.setReasons(["one", "two", "three"])
+        #expect(vm.canContinue(from: .reasons))
+    }
+
+    @Test func finish_savesProfile_withCorrectPhase() async throws {
+        // Already quit.
+        let h = harness()
+        let vm = h.viewModel
+        let since = Date().addingTimeInterval(-10 * Self.day)
+        vm.choosePhase(.alreadyQuit(since: since))
+        vm.setHabits(perDay: 15, perPack: 20, packPrice: 7, currency: "EUR")
+        vm.setReasons(["More energy"])
+        await vm.finish()
+        let saved = try #require(try await h.environment.profiles.load())
+        #expect(saved.phase == .quit)
+        #expect(saved.streakStart == since)
+        #expect(saved.savingsAccrualStart == since)
+        #expect(saved.cigarettesPerDay == 15)
+        #expect(saved.cigarettesPerPack == 20)
+        #expect(saved.packPrice == 7)
+        #expect(saved.currencyCode == "EUR")
+        #expect(saved.reasons == ["More energy"])
+        #expect(h.app.flow == .main)
+
+        // Quitting on a date.
+        let h2 = harness()
+        let vm2 = h2.viewModel
+        let date = Date().addingTimeInterval(5 * Self.day)
+        vm2.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        #expect(vm2.setQuitDate(date))
+        vm2.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "USD")
+        vm2.setReasons(["My family", "Money"])
+        await vm2.finish()
+        let saved2 = try #require(try await h2.environment.profiles.load())
+        #expect(saved2.phase == .preparing(quitDate: date))
+        #expect(saved2.streakStart == nil)
+        #expect(saved2.currencyCode == "USD")
+        #expect(saved2.reasons == ["My family", "Money"])
+    }
+
+    @Test func finish_withIncompleteInput_savesNothing() async throws {
+        let h = harness()
+        await h.viewModel.finish()
+        #expect(try await h.environment.profiles.load() == nil)
+        #expect(h.viewModel.finishState == .failed)
+        #expect(h.app.flow != .main)
+    }
+
+    @Test func downloadStartsAtNotificationsStep() {
+        let h = harness()
+        let vm = h.viewModel
+        vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        vm.next(from: .phase)
+        vm.next(from: .quitDate)
+        vm.next(from: .smokingHabits)
+        #expect(h.downloader.startCalls == 0)
+        vm.next(from: .reasons)
+        #expect(h.app.onboarding.path.last == .notifications)
+        #expect(h.downloader.startCalls == 1)
+    }
+
+    @Test func requestNotifications_startsDownloadOnce() async {
+        let h = harness()
+        await h.viewModel.requestNotifications()
+        await h.viewModel.requestNotifications()
+        #expect(h.downloader.startCalls == 1)
+    }
+
+    @Test func canContinueWhileDownloading() async throws {
+        for state in [ModelState.notDownloaded, .waitingForWiFi, .downloading(fraction: 0.3), .failed("x")] {
+            let h = harness(downloader: FakeModelDownloader(state))
+            #expect(h.viewModel.downloadState == state)
+            #expect(h.viewModel.canContinue(from: .modelDownload))
+        }
+        let h = harness(downloader: FakeModelDownloader(.downloading(fraction: 0.3)))
+        let vm = h.viewModel
+        vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        h.downloader.subject.send(.downloading(fraction: 0.6))
+        #expect(vm.downloadState == .downloading(fraction: 0.6))
+        vm.next(from: .modelDownload)
+        for _ in 0..<100 where h.app.flow != .main { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(h.app.flow == .main)
+        #expect(h.downloader.cancelCalls == 0)
+    }
+
+    @Test func notificationsDenied_doesNotBlock() async {
+        let h = harness(authorized: false)
+        let vm = h.viewModel
+        await vm.requestNotifications()
+        #expect(h.center.authorizationCalls == 1)
+        #expect(vm.notificationsDenied)
+        #expect(vm.canContinue(from: .notifications))
+        await vm.allowNotifications()
+        #expect(h.app.onboarding.path.isEmpty)
+    }
+
+    @Test func notificationsGranted_advances() async {
+        let h = harness(authorized: true)
+        await h.viewModel.allowNotifications()
+        #expect(!h.viewModel.notificationsDenied)
+        #expect(h.app.onboarding.path == [.modelDownload])
+    }
+
+    @Test func finish_saveFails_showsErrorAndRetrySucceeds() async throws {
+        let store = SaveFailingProfileStore(failing: true)
+        let h = harness(profiles: store)
+        let vm = h.viewModel
+        vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        await vm.finish()
+        #expect(vm.finishState == .failed)
+        #expect(h.app.flow != .main)
+        await store.setFailing(false)
+        await vm.finish()
+        #expect(vm.finishState == .idle)
+        #expect(h.app.flow == .main)
+        #expect(try await store.load() != nil)
+    }
+
+    @Test func finish_survivesCancellationOfTheCaller() async {
+        let h = harness()
+        let vm = h.viewModel
+        vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        let caller = Task { await vm.finish() }
+        caller.cancel()
+        await caller.value
+        #expect(h.app.flow == .main)
+        // The scheduler's refresh honours cancellation: it ran to the end, so messages are scheduled.
+        #expect(!h.center.items.isEmpty)
+    }
+
+    @Test func releasingTheViewModel_doesNotCancelTheDownload() {
+        let downloader = FakeModelDownloader()
+        weak var weakVM: OnboardingViewModel?
+        do {
+            let vm = OnboardingViewModel(
+                coordinator: OnboardingCoordinator(), download: downloader,
+                notifications: FakeNotificationCenter(), finishOnboarding: { _ in true }
+            )
+            weakVM = vm
+            vm.setReasons(["More energy"])
+            vm.next(from: .reasons)
+        }
+        #expect(weakVM == nil)
+        #expect(downloader.startCalls == 1)
+        #expect(downloader.cancelCalls == 0)
+    }
+}

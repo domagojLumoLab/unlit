@@ -8,8 +8,10 @@ final class FakeModelDownloader: ModelDownloading {
     let subject: CurrentValueSubject<ModelState, Never>
     init(_ state: ModelState = .notDownloaded) { subject = CurrentValueSubject(state) }
     var state: AnyPublisher<ModelState, Never> { subject.eraseToAnyPublisher() }
-    func start() {}
-    func cancel() {}
+    private(set) var startCalls = 0
+    private(set) var cancelCalls = 0
+    func start() { startCalls += 1 }
+    func cancel() { cancelCalls += 1 }
     func deleteModel() throws {}
 }
 
@@ -140,6 +142,19 @@ struct CoordinatorTests {
         #expect(center.authorizationCalls >= 1)
         #expect(!center.items.isEmpty)
         sub.cancel()
+    }
+
+    @Test func finishOnboarding_saveFails_returnsFalse_staysInOnboarding() async {
+        let coordinator = AppCoordinator(environment: .test(profiles: SaveFailingProfileStore(failing: true)))
+        await coordinator.start()
+        let saved = await coordinator.finishOnboarding(Self.profile)
+        #expect(saved == false)
+        #expect(coordinator.flow == .onboarding)
+    }
+
+    @Test func finishOnboarding_success_returnsTrue() async {
+        let coordinator = AppCoordinator(environment: .test())
+        #expect(await coordinator.finishOnboarding(Self.profile))
     }
 
     @Test func onboarding_alreadyQuit_skipsQuitDate() {
