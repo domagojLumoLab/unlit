@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// Switches between onboarding and the main flow. Navigation state lives in the coordinators.
@@ -14,7 +15,7 @@ struct RootView: View {
             }
         case .onboarding:
             OnboardingFlowView(coordinator: coordinator.onboarding, viewModel: coordinator.onboardingViewModel)
-        case .main: MainPlaceholderView(coordinator: coordinator.main)
+        case .main: MainPlaceholderView(coordinator: coordinator.main, environment: coordinator.environment)
         }
     }
 }
@@ -22,14 +23,16 @@ struct RootView: View {
 /// Placeholder until Tasks 11-13.
 private struct MainPlaceholderView: View {
     @Bindable var coordinator: MainCoordinator
+    let environment: AppEnvironment
+    @State private var home: HomeViewModel?
+    private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         TabView(selection: $coordinator.tab) {
             Tab("Početna", systemImage: "house", value: MainTab.home) {
                 NavigationStack(path: $coordinator.homePath) {
-                    VStack(spacing: 16) {
-                        Text("Početna")
-                        Button("SOS") { coordinator.show(.sos) }
+                    Group {
+                        if let home { HomeView(viewModel: home) } else { ProgressView() }
                     }
                     .navigationDestination(for: MainRoute.self) { destination($0) }
                 }
@@ -52,6 +55,7 @@ private struct MainPlaceholderView: View {
                 }
             }
         }
+        .task { await makeHome() }
         .fullScreenCover(item: $coordinator.sheet) { _ in
             VStack(spacing: 16) {
                 Text("SOS")
@@ -60,8 +64,41 @@ private struct MainPlaceholderView: View {
         }
     }
 
+    /// Loads the profile and builds the Home view model; the clock is the 1 Hz timer.
+    private func makeHome() async {
+        guard home == nil, let profile = try? await environment.profiles.load() else { return }
+        let scheduler = environment.scheduler
+        let viewModel = HomeViewModel(
+            profile: profile, profiles: environment.profiles, journal: environment.journal,
+            catalog: environment.catalog, language: environment.language,
+            todayMessage: { await scheduler.todayMessage(now: $0) },
+            onRoute: { [coordinator] in coordinator.show($0) },
+            onProfileChange: environment.onProfileChange
+        )
+        await viewModel.load()
+        // Combine ↔ async: the real clock is a 1 Hz timer; tests drive the view model with a subject.
+        viewModel.bind(clock: clock.eraseToAnyPublisher())
+        home = viewModel
+    }
+
     @ViewBuilder
     private func destination(_ route: MainRoute) -> some View {
+        switch route {
+        case .slip:
+            if let home { SlipSheet(viewModel: home) }
+        case .recoveryTimeline:
+            if let home {
+                RecoveryTimelineView(
+                    facts: home.catalog.facts, hoursSmokeFree: home.snapshot.hoursSmokeFree, language: home.language
+                )
+            }
+        default:
+            fallbackDestination(route)
+        }
+    }
+
+    @ViewBuilder
+    private func fallbackDestination(_ route: MainRoute) -> some View {
         #if DEBUG
         if route == .modelLab { ModelLabDestination() } else { Text(String(describing: route)) }
         #else

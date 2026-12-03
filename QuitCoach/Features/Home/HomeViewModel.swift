@@ -1,0 +1,231 @@
+import Combine
+import Foundation
+import Observation
+import os
+
+/// State and actions of the Home screen. Views only read this and call it; navigation goes out
+/// through `onRoute`, and every profile change is saved first and then announced through
+/// `onProfileChange` (which makes the morning messages regenerate).
+@MainActor
+@Observable
+final class HomeViewModel {
+    struct TriggerCount: Equatable {
+        let trigger: Trigger
+        let count: Int
+    }
+
+    static let cigarettesRange = 1...20
+    static let topTriggerCount = 3
+
+    // MARK: State
+
+    private(set) var profile: QuitProfile
+    private(set) var snapshot: ProgressSnapshot
+    private(set) var todayMessage: MorningMessage?
+    private(set) var nextFact: RecoveryFact?
+    /// Whole calendar days until the quit date; nil once the quit phase has started.
+    private(set) var daysUntilQuit: Int?
+    /// The most frequent triggers in the smoke log, most frequent first (at most three).
+    private(set) var topTriggers: [TriggerCount] = []
+    /// The `eveningSlip` text shown after a logged slip.
+    private(set) var slipMessage: String?
+    /// Set when saving failed; the screen shows a short notice.
+    private(set) var saveFailed = false
+
+    var isPreparing: Bool {
+        if case .preparing = profile.phase { return true }
+        return false
+    }
+
+    // MARK: Dependencies
+
+    @ObservationIgnored private let profiles: any ProfileStore
+    @ObservationIgnored private let journal: any JournalStore
+    let catalog: ContentCatalog
+    let language: AppLanguage
+    @ObservationIgnored private let loadTodayMessage: (Date) async -> MorningMessage?
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private let onRoute: (MainRoute) -> Void
+    @ObservationIgnored private let onProfileChange: (QuitProfile) -> Void
+    @ObservationIgnored private var slips: [Slip] = []
+    @ObservationIgnored private var clockSubscription: AnyCancellable?
+    @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "home")
+
+    init(
+        profile: QuitProfile,
+        profiles: any ProfileStore,
+        journal: any JournalStore,
+        catalog: ContentCatalog,
+        language: AppLanguage,
+        todayMessage: @escaping (Date) async -> MorningMessage?,
+        now: @escaping () -> Date = { Date() },
+        calendar: Calendar = .current,
+        onRoute: @escaping (MainRoute) -> Void,
+        onProfileChange: @escaping (QuitProfile) -> Void
+    ) {
+        self.profile = profile
+        self.profiles = profiles
+        self.journal = journal
+        self.catalog = catalog
+        self.language = language
+        self.loadTodayMessage = todayMessage
+        self.now = now
+        self.calendar = calendar
+        self.onRoute = onRoute
+        self.onProfileChange = onProfileChange
+        snapshot = ProgressCalculator.snapshot(profile: profile, slips: [], now: now(), calendar: calendar)
+        recompute(at: now())
+    }
+
+    // MARK: Loading and the clock
+
+    /// Reads the journal and today's message. A store error keeps the empty state and sets `saveFailed`.
+    func load() async {
+        do {
+            slips = try await journal.slips()
+            updateTopTriggers(try await journal.smokeLog())
+        } catch {
+            Self.log.error("Loading the journal failed: \(String(describing: error))")
+            saveFailed = true
+        }
+        todayMessage = await loadTodayMessage(now())
+        recompute(at: now())
+    }
+
+    /// Recomputes on every tick of `clock`; `now` is the tick's own date, never a cached one.
+    func bind(clock: AnyPublisher<Date, Never>) {
+        // Combine ↔ async: the clock is a long-lived stream (one tick per second), so a publisher
+        // subscription keeps `snapshot` current. The recomputation is a pure function, so the sink
+        // needs no async hop; only persisting a phase change is handed to a task. The cancellable
+        // lives in this view model and the sink holds `self` weakly, so there is no retain cycle.
+        clockSubscription = clock.sink { [weak self] date in
+            // The timer publishes on the main run loop, and tests send on the main actor.
+            MainActor.assumeIsolated { self?.tick(date) }
+        }
+    }
+
+    func tick(_ date: Date) {
+        let reached = ProgressCalculator.reachQuitDateIfNeeded(profile: profile, now: date)
+        if reached != profile {
+            profile = reached
+            persistAndAnnounce(reached)
+        }
+        recompute(at: date)
+    }
+
+    /// Waits for a save started by a tick (the quit date reached). For tests and shutdown.
+    func waitForPendingSave() async { await pendingSave?.value }
+
+    private func recompute(at date: Date) {
+        snapshot = ProgressCalculator.snapshot(profile: profile, slips: slips, now: date, calendar: calendar)
+        nextFact = catalog.nextFact(afterHours: snapshot.hoursSmokeFree)
+        if case .preparing(let quitDate) = profile.phase {
+            daysUntilQuit = max(0, QuitDateRules.dayOffset(of: quitDate, now: date, calendar: calendar))
+        } else {
+            daysUntilQuit = nil
+        }
+    }
+
+    private func persistAndAnnounce(_ profile: QuitProfile) {
+        let previous = pendingSave
+        pendingSave = Task { [weak self] in
+            await previous?.value
+            guard let self else { return }
+            if await self.save(profile) { self.onProfileChange(profile) }
+        }
+    }
+
+    private func save(_ profile: QuitProfile) async -> Bool {
+        do {
+            try await profiles.save(profile)
+            saveFailed = false
+            return true
+        } catch {
+            Self.log.error("Saving the profile failed: \(String(describing: error))")
+            saveFailed = true
+            return false
+        }
+    }
+
+    // MARK: Routes
+
+    func openSOS() { onRoute(.sos) }
+    func openSlip() { onRoute(.slip) }
+    func openRecoveryTimeline() { onRoute(.recoveryTimeline) }
+
+    // MARK: Slips and smoke log
+
+    /// The latest moment a slip may be dated: now.
+    var slipDateLimit: Date { now() }
+
+    var quitDateRange: ClosedRange<Date> { QuitDateRules.range(now: now(), calendar: calendar) }
+
+    /// Logs a slip (1 to 20 cigarettes, dated now or earlier). In restart mode the streak restarts at
+    /// the slip; savings are never reset. Returns `false` and changes nothing for invalid input or a
+    /// failed save.
+    @discardableResult
+    func logSlip(cigarettes: Int, trigger: Trigger?, date: Date? = nil) async -> Bool {
+        let moment = now()
+        let slipDate = date ?? moment
+        guard Self.cigarettesRange.contains(cigarettes), slipDate <= moment else { return false }
+        let slip = Slip(id: UUID(), date: slipDate, cigarettes: cigarettes, trigger: trigger)
+        do {
+            try await journal.add(slip)
+        } catch {
+            Self.log.error("Saving the slip failed: \(String(describing: error))")
+            saveFailed = true
+            return false
+        }
+        slips.append(slip)
+        let updated = ProgressCalculator.applySlip(slip, to: profile)
+        if updated != profile {
+            guard await save(updated) else { recompute(at: now()); return false }
+            profile = updated
+        }
+        slipMessage = catalog.fallback(.eveningSlip, language: language, index: slips.count)
+        recompute(at: now())
+        // Always announced: even in continue mode the slip log changes what the messages say.
+        onProfileChange(profile)
+        return true
+    }
+
+    /// Logs a cigarette smoked while preparing, with its trigger.
+    func logSmoke(trigger: Trigger) async {
+        do {
+            try await journal.add(SmokeLogEntry(id: UUID(), date: now(), trigger: trigger))
+            updateTopTriggers(try await journal.smokeLog())
+        } catch {
+            Self.log.error("Saving the smoke log failed: \(String(describing: error))")
+            saveFailed = true
+        }
+    }
+
+    /// Banks the savings and starts preparing for `date` (stored as the start of that day, today to 60
+    /// days ahead). Returns `false` and changes nothing for an invalid date or a failed save.
+    @discardableResult
+    func setNewQuitDate(_ date: Date) async -> Bool {
+        let moment = now()
+        guard QuitDateRules.isValid(date, now: moment, calendar: calendar) else { return false }
+        let updated = ProgressCalculator.setNewQuitDate(
+            calendar.startOfDay(for: date), profile: profile, now: moment, slips: slips, calendar: calendar
+        )
+        guard await save(updated) else { return false }
+        profile = updated
+        slipMessage = nil
+        recompute(at: moment)
+        onProfileChange(updated)
+        return true
+    }
+
+    func dismissSlipMessage() { slipMessage = nil }
+
+    private func updateTopTriggers(_ log: [SmokeLogEntry]) {
+        let counts = Dictionary(grouping: log, by: \.trigger).mapValues(\.count)
+        topTriggers = counts
+            .sorted { ($0.value, $1.key.rawValue) > ($1.value, $0.key.rawValue) }
+            .prefix(Self.topTriggerCount)
+            .map { TriggerCount(trigger: $0.key, count: $0.value) }
+    }
+}

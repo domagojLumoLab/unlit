@@ -15,7 +15,7 @@ final class OnboardingViewModel {
 
     static let cigarettesPerDayRange = 1...100
     static let cigarettesPerPackRange = 1...50
-    static let maxDaysAhead = 60
+    static let maxDaysAhead = QuitDateRules.maxDaysAhead
     static let maxDaysBack = 365
     static let reasonCountRange = 1...3
     static let reasonLengthRange = 3...120
@@ -98,13 +98,13 @@ final class OnboardingViewModel {
     }
 
     /// Quit date: today up to 60 days ahead.
-    func isValidQuitDate(_ date: Date) -> Bool { (0...Self.maxDaysAhead).contains(dayOffset(of: date)) }
+    func isValidQuitDate(_ date: Date) -> Bool { QuitDateRules.isValid(date, now: now(), calendar: calendar) }
 
     /// "Already quit since": today up to 365 days back, never a future day.
     func isValidSinceDate(_ date: Date) -> Bool { (-Self.maxDaysBack...0).contains(dayOffset(of: date)) }
 
     var quitDateRange: ClosedRange<Date> {
-        today...(calendar.date(byAdding: .day, value: Self.maxDaysAhead, to: today) ?? today)
+        QuitDateRules.range(now: now(), calendar: calendar)
     }
 
     var sinceDateRange: ClosedRange<Date> {
