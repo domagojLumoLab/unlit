@@ -16,6 +16,7 @@ final class ScriptedCoachModel: CoachModel {
         var lastSystem: String?
         var lastUser: String?
         var lastMaxTokens: Int?
+        var unload = 0
     }
 
     let tokens: [String]
@@ -38,6 +39,7 @@ final class ScriptedCoachModel: CoachModel {
     }
 
     var loadCalls: Int { calls.withLock { $0.load } }
+    var unloadCalls: Int { calls.withLock { $0.unload } }
     var streamCalls: Int { calls.withLock { $0.stream } }
     var maxConcurrentStreams: Int { calls.withLock { $0.maxConcurrentStreams } }
     var lastUser: String? { calls.withLock { $0.lastUser } }
@@ -85,5 +87,5 @@ final class ScriptedCoachModel: CoachModel {
         for task in tasks { await task.value }
     }
 
-    func unload() async {}
+    func unload() async { calls.withLock { $0.unload += 1 } }
 }

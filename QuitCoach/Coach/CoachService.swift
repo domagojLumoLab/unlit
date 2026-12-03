@@ -167,6 +167,20 @@ final class CoachService: Sendable {
         gate.release()
     }
 
+    /// Frees the model's memory (Settings deleted it). Takes the generation gate first, so the weights
+    /// are never released under a generation in progress, and leaves the warm-up retryable.
+    func unloadModel() async {
+        guard let model else { return }
+        do {
+            try await gate.acquire()
+        } catch {
+            return
+        }
+        await model.unload()
+        warmup.withLock { $0 = .idle }
+        gate.release()
+    }
+
     /// Waits for a warm-up already in flight; never starts one.
     private func awaitWarmupInFlight() async {
         let task: Task<Void, Never>? = warmup.withLock { state in

@@ -67,6 +67,9 @@ final class SettingsViewModel {
     @ObservationIgnored private let onMorningTimeChange: (DateComponents) -> Void
     @ObservationIgnored private let onRoute: (MainRoute) -> Void
     @ObservationIgnored private let onProfileChange: (QuitProfile) -> Void
+    @ObservationIgnored private let unloadModel: @MainActor () async -> Void
+    /// The memory release started by `deleteModel()`, kept so tests can await it.
+    @ObservationIgnored private(set) var unloadTask: Task<Void, Never>?
     @ObservationIgnored private var stateSubscription: AnyCancellable?
     private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "settings")
 
@@ -84,8 +87,10 @@ final class SettingsViewModel {
         calendar: Calendar = .current,
         onMorningTimeChange: @escaping (DateComponents) -> Void,
         onRoute: @escaping (MainRoute) -> Void,
-        onProfileChange: @escaping (QuitProfile) -> Void
+        onProfileChange: @escaping (QuitProfile) -> Void,
+        unloadModel: @escaping @MainActor () async -> Void = {}
     ) {
+        self.unloadModel = unloadModel
         self.profiles = profiles
         self.journal = journal
         self.reminders = reminders
@@ -222,6 +227,8 @@ final class SettingsViewModel {
         do {
             try modelDownload.deleteModel()
             deleteFailed = false
+            // The files are gone; also free the ~2.8 GB the loaded model holds (M-1).
+            unloadTask = Task { [unloadModel] in await unloadModel() }
         } catch {
             Self.log.error("Deleting the model failed: \(String(describing: error))")
             deleteFailed = true

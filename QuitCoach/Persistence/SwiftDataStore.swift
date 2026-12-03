@@ -9,7 +9,10 @@ actor SwiftDataStore: ProfileStore, JournalStore, MessageStore {
             ProfileRecord.self, SlipRecord.self, CheckInRecord.self,
             SmokeLogRecord.self, MorningMessageRecord.self,
         ])
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        let config = ModelConfiguration(
+            schema: schema, isStoredInMemoryOnly: inMemory,
+            // Journal data stays on the device: never synced, even if an iCloud entitlement appears.
+            cloudKitDatabase: .none)
         let container = try ModelContainer(for: schema, configurations: [config])
         context = ModelContext(container)
         context.autosaveEnabled = false

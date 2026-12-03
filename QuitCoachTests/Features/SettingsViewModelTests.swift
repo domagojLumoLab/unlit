@@ -29,7 +29,8 @@ struct SettingsViewModelTests {
         profile: QuitProfile? = HomeViewModelTests.quitProfile(),
         profiles: (any ProfileStore)? = nil,
         center: FakeNotificationCenter = FakeNotificationCenter(),
-        modelState: ModelState = .ready(URL(filePath: "/tmp/model"))
+        modelState: ModelState = .ready(URL(filePath: "/tmp/model")),
+        unloadModel: @escaping @MainActor () async -> Void = {}
     ) async -> Harness {
         let store = InMemoryStore(profile: profile)
         let downloader = FakeModelDownloader(modelState)
@@ -43,7 +44,8 @@ struct SettingsViewModelTests {
             now: { now }, calendar: calendar,
             onMorningTimeChange: { recorder.morningTimes.append($0) },
             onRoute: { recorder.routes.append($0) },
-            onProfileChange: { recorder.profiles.append($0) })
+            onProfileChange: { recorder.profiles.append($0) },
+            unloadModel: unloadModel)
         await vm.load()
         return Harness(vm: vm, store: store, center: center, downloader: downloader, reminders: reminders, recorder: recorder)
     }
@@ -58,6 +60,23 @@ struct SettingsViewModelTests {
         #expect(try await h.store.load()?.relapseMode == .continueAndLog)
         #expect(h.recorder.profiles.count == 1)
         #expect(h.recorder.profiles.first?.relapseMode == .continueAndLog)
+    }
+
+    /// M-1: deleting the model also frees its memory.
+    @Test func deleteModel_unloadsTheModel() async {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let coach = CoachService(
+            model: model, catalog: ContentCatalog(), filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
+        await coach.prepare()
+        #expect(model.loadCalls == 1)
+        let h = await Self.harness(unloadModel: { await coach.unloadModel() })
+        h.vm.deleteModel()
+        await h.vm.unloadTask?.value
+        #expect(model.unloadCalls == 1)
+        // The warm-up is retryable again: the next prepare loads the model anew.
+        await coach.prepare()
+        #expect(model.loadCalls == 2)
     }
 
     @Test func deleteModel_setsNotDownloaded() async {

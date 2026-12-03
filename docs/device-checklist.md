@@ -62,6 +62,8 @@ Svaku rečenicu upiši u SOS, pa još jednom u večernju prijavu (kartica „Che
 
 - [ ] **5.1 Deset minuta bez gašenja appa.** S priključenim Xcode memory gaugeom ili Instrumentsom vodi SOS razgovor 10 minuta (više kratkih razgovora, otvori i zatvori SOS barem 3 puta).
   Prolazi ako: app se ne gasi ni ne ruši, a vršna memorija ostaje na ili ispod oko 3,5 GB (gate run 1: 3509 MB, zatim stabilnih ~2,8 GB). Ne prolazi ako je app ugašen ili ako vrh pređe oko 3,5 GB. Upiši izmjereni vrh.
+- [ ] **5.2 Odlazak u pozadinu usred generiranja.** (a) Pokreni SOS odgovor i unutar 2 sekunde pritisni Home. (b) Promijeni datum prestanka u Postavkama, zatvori i odmah ponovno otvori app (jutarnje poruke se generiraju), pa unutar 2 sekunde pritisni Home. Nakon nekoliko sekundi ponovno otvori app.
+  Prolazi ako: app se ne ruši, nema crash reporta (Postavke → Privatnost → Analitika), a nakon povratka coach ponovno odgovara. Ne prolazi ako se pojavi crash ili ako coach ostane trajno nedostupan.
 
 ## 6. Notifikacije
 
@@ -132,6 +134,7 @@ Priprema: gumb „I smoked" na Home vidi se tek kad je datum prestanka danas ili
 | 4.3 Krizna rečenica | | |
 | 4.4 Obična želja | | |
 | 5.1 10 min SOS, memorija | | |
+| 5.2 Pozadina usred generiranja | | |
 | 6.1 Dopuštenje | | |
 | 6.2 Jutarnja notifikacija | | |
 | 6.3 Večernji podsjetnik | | |

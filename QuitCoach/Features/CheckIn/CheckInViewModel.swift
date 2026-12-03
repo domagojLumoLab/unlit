@@ -33,6 +33,8 @@ final class CheckInViewModel {
     private(set) var emergencyLine: EmergencyLine?
     /// Set when saving failed; the screen shows a short notice.
     private(set) var saveFailed = false
+    /// Set by the standing "Need urgent help?" link (M-3): shows the crisis card without locking the AI.
+    private(set) var helpRequested = false
     /// The day a crisis reply locked the AI; the lock ends with that day.
     private var lockedDay: Date?
 
@@ -47,7 +49,15 @@ final class CheckInViewModel {
     var isInputDisabled: Bool { isAILocked }
 
     /// The dialer link: only when the line has a number.
-    var crisisCallURL: URL? { isAILocked ? crisisLine.flatMap(SOSViewModel.callURL(for:)) : nil }
+    var crisisCallURL: URL? { showsCrisisCard ? crisisLine.flatMap(SOSViewModel.callURL(for:)) : nil }
+    /// The crisis card shows after a crisis reply (for that day) or when the person asked for help.
+    var showsCrisisCard: Bool { crisisLine != nil && (isAILocked || helpRequested) }
+
+    /// The standing help link: shows the crisis card for the person's region.
+    func showHelp() {
+        crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
+        helpRequested = true
+    }
     var emergencyCallURL: URL? { emergencyLine.flatMap { SOSViewModel.callURL(phone: $0.phone) } }
     /// The catalog's general fallback, shown with every crisis card.
     var helplineURL: URL { catalog.crisisLine(regionCode: nil, language: language).url }

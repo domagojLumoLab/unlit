@@ -14,8 +14,10 @@ struct CheckInView: View {
                     prompt
                     input
                     reply
-                    if viewModel.isAILocked, let line = viewModel.crisisLine {
+                    if viewModel.showsCrisisCard, let line = viewModel.crisisLine {
                         CrisisCardView(line: line, callURL: viewModel.crisisCallURL, helplineURL: viewModel.helplineURL)
+                    } else {
+                        urgentHelpLink
                     }
                     if let line = viewModel.emergencyLine {
                         EmergencyCardView(line: line, callURL: viewModel.emergencyCallURL)
@@ -78,6 +80,18 @@ struct CheckInView: View {
                 .disabled(!viewModel.canSubmit(draft))
             }
         }
+    }
+
+    /// Always in reach, as on the SOS screen.
+    private var urgentHelpLink: some View {
+        Button(action: viewModel.showHelp) {
+            Text("Need urgent help?")
+                .font(.footnote)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity)
+        .frame(minHeight: 44)
     }
 
     private var counter: some View {

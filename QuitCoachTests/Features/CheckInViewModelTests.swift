@@ -96,6 +96,18 @@ struct CheckInViewModelTests {
         #expect(h.vm.crisisLine != nil)
     }
 
+    /// Final review M-3: the standing help link shows the crisis card without locking the AI.
+    @Test func showHelp_showsCrisisCard_withoutLocking() async {
+        let h = Self.harness(model: ScriptedCoachModel(tokens: ["Hi."]))
+        #expect(!h.vm.showsCrisisCard)
+        h.vm.showHelp()
+        #expect(h.vm.showsCrisisCard)
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE", language: .en))
+        #expect(h.vm.crisisCallURL?.absoluteString == "tel:08001110111")
+        #expect(!h.vm.isAILocked)
+        #expect(!h.vm.isInputDisabled)
+    }
+
     @Test func checkInFromYesterday_isNotJoinedWithToday() async throws {
         let model = ScriptedCoachModel(tokens: ["Well done."])
         let h = Self.harness(model: model)
