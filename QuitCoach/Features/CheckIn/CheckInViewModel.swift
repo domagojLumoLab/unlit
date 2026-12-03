@@ -188,6 +188,8 @@ final class CheckInViewModel {
         let moment = now()
         replyText = ""
         saveFailed = false
+        // Today's earlier entry, checked joined with this one for a crisis split over two check-ins.
+        let previousText = todayEntry.flatMap { calendar.isDate($0.date, inSameDayAs: moment) ? $0.text : nil }
 
         // 1. The person's text is saved first.
         guard await saveEntry(text: text, reply: nil, at: moment) != nil else {
@@ -197,7 +199,7 @@ final class CheckInViewModel {
 
         // 2. The reply.
         let slippedToday = await hasSlippedToday(since: calendar.startOfDay(for: moment))
-        let reply = await makeReply(to: text, at: moment, slippedToday: slippedToday)
+        let reply = await makeReply(to: text, previous: previousText, at: moment, slippedToday: slippedToday)
         guard let reply, !Task.isCancelled else {
             // Closed mid-stream: nothing half-finished stays on screen, the text stays saved.
             replyText = ""
@@ -212,9 +214,9 @@ final class CheckInViewModel {
     }
 
     /// The final reply, or `nil` when the run was cancelled before it finished.
-    private func makeReply(to text: String, at moment: Date, slippedToday: Bool) async -> CoachReply? {
+    private func makeReply(to text: String, previous: String?, at moment: Date, slippedToday: Bool) async -> CoachReply? {
         // Crisis, urgent symptoms and medical questions: a fixed reply, with or without a profile.
-        if let fixed = coach.fixedReply(forUserText: text) { return fixed }
+        if let fixed = coach.fixedReply(forUserText: text, previousUserText: previous) { return fixed }
         guard let snapshot = await snapshot(at: moment) else {
             // No profile to compute progress from: a template, never a model call.
             let kind: FallbackKind = slippedToday ? .eveningSlip : .eveningGood

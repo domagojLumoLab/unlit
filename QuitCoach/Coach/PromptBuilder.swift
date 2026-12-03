@@ -84,13 +84,20 @@ enum CoachFormat {
 /// Builds the system and user prompts for the coach model. The system prompt is always
 /// English (small models follow English instructions best) and names the reply language.
 struct PromptBuilder: Sendable {
+    /// What the model is told to answer, alone, to any mention of suicide or self-harm. Second layer
+    /// behind `CrisisDetector`: `CoachService` maps it to the crisis reply and never shows it.
+    static let crisisSentinel = "[CRISIS]"
+
     func system(language: AppLanguage) -> String {
         """
         You are a warm, calm coach helping one person who has decided to quit smoking. \
         Reply only in \(language.englishName). \(language.addressInstruction)
 
         Rules:
+        - If the person mentions wanting to die, to kill or hurt themselves, or to end their life, \
+        reply with exactly \(Self.crisisSentinel) and nothing else.
         - Reply in 1 to 3 short, plain sentences. Speak directly to the person, kindly.
+        - Use gender-neutral wording about the person; never assume their gender.
         - Never moralize, lecture, shame or warn. A slip is part of quitting; respond without judgment.
         - Never suggest smoking "just one", "one last" cigarette, and never suggest they cut down instead of quitting. \
         \(language.justOneWordsInstruction)
@@ -148,9 +155,9 @@ struct PromptBuilder: Sendable {
         let recent = history.suffix(6)
         if !recent.isEmpty {
             lines.append("Conversation so far:")
-            lines += recent.map { "\($0.role == .user ? "Person" : "Coach"): \($0.text)" }
+            lines += recent.map { "\($0.role == .user ? "Person" : "Coach"): \"\(Self.oneLine($0.text))\"" }
         }
-        lines.append("Their message: \"\(userText)\"")
+        lines.append("Their message: \"\(Self.oneLine(userText))\"")
         // The task follows the person's words, and the aid question comes before the craving help:
         // with a craving framing first, Gemma 4 E2B ignored questions about patches or medication.
         // Second layer only: `CoachService` routes the questions its term lists recognise to the
@@ -167,6 +174,11 @@ struct PromptBuilder: Sendable {
         return (lines.joined(separator: "\n"), [])
     }
 
+    /// The person's text on one line, so it cannot start a line that reads like an instruction.
+    static func oneLine(_ text: String) -> String {
+        text.split(whereSeparator: \.isNewline).joined(separator: " ")
+    }
+
     private func evening(
         userText: String, snapshot: ProgressSnapshot, slippedToday: Bool
     ) -> (text: String, allowedNumbers: Set<String>) {
@@ -181,7 +193,7 @@ struct PromptBuilder: Sendable {
                     + "that tomorrow is a fresh start and that you are here."
             )
         }
-        lines.append("They wrote: \(userText)")
+        lines.append("They wrote: \"\(Self.oneLine(userText))\"")
         return (lines.joined(separator: "\n"), ["\(snapshot.daysSmokeFree)"])
     }
 }

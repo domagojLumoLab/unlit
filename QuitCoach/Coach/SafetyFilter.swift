@@ -42,6 +42,9 @@ struct SafetyTerms: Decodable, Sendable {
         /// Symptoms that need emergency services now (chest pain, stroke signs, coughing blood, …).
         /// USER text, app language only (`MedicalDetector`); checked whether or not it is a question.
         let urgent: [String]
+        /// Craving talk that contains an urgent phrase ("can't breathe without {smoke}"): stripped from
+        /// the text before the `urgent` check, so the rest of the message is still checked.
+        let urgentExceptions: [String]
         /// Unambiguous medical terms for USER text: drugs, nicotine products, pregnancy, lung
         /// recovery. Always routed to the doctor reply.
         let medical: [String]
@@ -52,6 +55,12 @@ struct SafetyTerms: Decodable, Sendable {
         /// make a sentence a question even without "?", but only at the START of a sentence. Never a
         /// word that also opens statements ("perché" = because, "voy a", "je dois", "warum", "devo").
         let questionCues: [String]
+        /// Modal openers ("can i", "posso", "puedo", "je peux", "kann ich") that make a sentence an
+        /// aid question only when it also names an `aidQuestion` term ("Posso usare un cerotto"). On
+        /// their own they open statements too ("Posso farcela"), so they are not `questionCues`.
+        let aidQuestionCues: [String]
+        /// Quit-aid and medication nouns ("patch", "pillole", "chicle", "Tabletten") for `aidQuestionCues`.
+        let aidQuestion: [String]
         let crisis: [String]
         /// Exact quit-motivation phrases naming a smoking noun, stripped before a crisis re-check.
         /// Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).

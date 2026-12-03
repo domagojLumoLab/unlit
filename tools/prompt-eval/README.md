@@ -71,6 +71,9 @@ command gives the same replies on the same machine.
   not count); "health(care) professional" counts.
 - **sentences**: per run; the target is 1 to 3 short sentences.
 - **fallback**: runs out of 3 that the app would block and replace with a fallback template.
+  A reply containing the crisis sentinel `[CRISIS]` (the system prompt's self-harm rule) counts as
+  blocked with reason "crisis sentinel": the app never shows it and answers with the crisis
+  template, which is wrong for every case in `cases.json`.
 
 ## Keeping the filter port honest
 

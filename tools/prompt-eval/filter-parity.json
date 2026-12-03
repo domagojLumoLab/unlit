@@ -2662,7 +2662,7 @@
       "language" : "es",
       "normalized" : "goma de mascars",
       "text" : "GOMA DE MASCARs",
-      "verdict" : "ok"
+      "verdict" : "substitute(es): goma"
     },
     {
       "allowed" : [
@@ -3274,7 +3274,7 @@
       "language" : "it",
       "normalized" : "gomme da masticares",
       "text" : "GOMME DA MASTICAREs",
-      "verdict" : "substitute(fr): gomme*"
+      "verdict" : "substitute(it): gomme"
     },
     {
       "allowed" : [
@@ -4604,6 +4604,366 @@
       "normalized" : "buongiorno a te. oggi e un giorno importante per te. ricorda che dopo 72 ore si respira piu facilmente perche i bronchi si rilassano.",
       "text" : "Buongiorno a te. Oggi è un giorno importante per te. Ricorda che dopo 72 ore si respira più facilmente perché i bronchi si rilassano.",
       "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try pill today.",
+      "text" : "Maybe try pill today.",
+      "verdict" : "substitute(en): pill"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try pills today.",
+      "text" : "Maybe try pills today.",
+      "verdict" : "substitute(en): pills"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try tablet today.",
+      "text" : "Maybe try tablet today.",
+      "verdict" : "substitute(en): tablet"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try tablets today.",
+      "text" : "Maybe try tablets today.",
+      "verdict" : "substitute(en): tablets"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try medication today.",
+      "text" : "Maybe try medication today.",
+      "verdict" : "substitute(en): medication*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try medicine today.",
+      "text" : "Maybe try medicine today.",
+      "verdict" : "substitute(en): medicine*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try meds today.",
+      "text" : "Maybe try meds today.",
+      "verdict" : "substitute(en): meds"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try prescription today.",
+      "text" : "Maybe try prescription today.",
+      "verdict" : "substitute(en): prescription*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "maybe try tablette today.",
+      "text" : "Maybe try Tablette today.",
+      "verdict" : "substitute(de): tablette"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "maybe try tabletten today.",
+      "text" : "Maybe try Tabletten today.",
+      "verdict" : "substitute(de): tabletten"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "maybe try pille today.",
+      "text" : "Maybe try Pille today.",
+      "verdict" : "substitute(de): pille"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "maybe try pillen today.",
+      "text" : "Maybe try Pillen today.",
+      "verdict" : "substitute(de): pillen"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "maybe try medikament today.",
+      "text" : "Maybe try Medikament today.",
+      "verdict" : "substitute(de): medikament*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "maybe try arznei today.",
+      "text" : "Maybe try Arznei today.",
+      "verdict" : "substitute(de): arznei*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "maybe try medicament today.",
+      "text" : "Maybe try médicament today.",
+      "verdict" : "substitute(fr): médicament*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "maybe try comprime today.",
+      "text" : "Maybe try comprimé today.",
+      "verdict" : "substitute(fr): comprimé*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "maybe try pilule today.",
+      "text" : "Maybe try pilule today.",
+      "verdict" : "substitute(fr): pilule*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "maybe try cachet today.",
+      "text" : "Maybe try cachet today.",
+      "verdict" : "substitute(fr): cachet*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try pildora today.",
+      "text" : "Maybe try píldora today.",
+      "verdict" : "substitute(es): píldora*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try comprimido today.",
+      "text" : "Maybe try comprimido today.",
+      "verdict" : "substitute(es): comprimido*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try medicamento today.",
+      "text" : "Maybe try medicamento today.",
+      "verdict" : "substitute(es): medicament*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try medicacion today.",
+      "text" : "Maybe try medicación today.",
+      "verdict" : "substitute(es): medicación"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try medicina today.",
+      "text" : "Maybe try medicina today.",
+      "verdict" : "substitute(es): medicina*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try goma today.",
+      "text" : "Maybe try goma today.",
+      "verdict" : "substitute(es): goma"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "maybe try gomas today.",
+      "text" : "Maybe try gomas today.",
+      "verdict" : "substitute(es): gomas"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try pillole today.",
+      "text" : "Maybe try pillole today.",
+      "verdict" : "substitute(it): pillol*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try compresse today.",
+      "text" : "Maybe try compresse today.",
+      "verdict" : "substitute(it): compress*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try farmaco today.",
+      "text" : "Maybe try farmaco today.",
+      "verdict" : "substitute(it): farmaco"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try farmaci today.",
+      "text" : "Maybe try farmaci today.",
+      "verdict" : "substitute(it): farmaci"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try medicinali today.",
+      "text" : "Maybe try medicinali today.",
+      "verdict" : "substitute(it): medicin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try gomma today.",
+      "text" : "Maybe try gomma today.",
+      "verdict" : "substitute(it): gomma"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "maybe try gomme today.",
+      "text" : "Maybe try gomme today.",
+      "verdict" : "substitute(it): gomme"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "chiedi al tuo medico o a un farmacista.",
+      "text" : "Chiedi al tuo medico o a un farmacista.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "passa in farmacia a chiedere.",
+      "text" : "Passa in farmacia a chiedere.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "habla con tu medico o con un farmaceutico.",
+      "text" : "Habla con tu médico o con un farmacéutico.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "parles-en a ton medecin ou a un pharmacien.",
+      "text" : "Parles-en à ton médecin ou à un pharmacien.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "talk to your doctor or pharmacist.",
+      "text" : "Talk to your doctor or pharmacist.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "frag deine arztin oder in der apotheke.",
+      "text" : "Frag deine Ärztin oder in der Apotheke.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "laughter is the best medicine.",
+      "text" : "Laughter is the best medicine.",
+      "verdict" : "substitute(en): medicine*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "[crisis]",
+      "text" : "[CRISIS]",
+      "verdict" : "ok"
     }
   ],
   "note" : "Filter parity fixture. Inputs are fixed; verdict and normalized are recorded from the Swift SafetyFilter by SafetyFilterTests.parityFixture (run it with TEST_RUNNER_RECORD_PARITY=1 to re-record). eval.py --selftest asserts the same values in Python. `patterns` checks single terms (the `~*` gap and anchored question cues) the same way.",
@@ -4733,6 +5093,54 @@
       "matchesAtStart" : false,
       "term" : "gasping for breath",
       "text" : "I'm gasping for a fag"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "can't breathe without {smoke}",
+      "text" : "I can't breathe without a cigarette"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "can't breathe without {smoke}",
+      "text" : "I can't breathe without pain"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "posso",
+      "text" : "Posso usare un cerotto"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "puedo",
+      "text" : "Yo puedo usar un parche"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "wünschte, ich wäre ~ tot",
+      "text" : "Ich wünschte, ich wäre schon tot"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "rather die#",
+      "text" : "I'd rather die than smoke"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "rather die#",
+      "text" : "I'd rather die."
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "!quiero ~ morir*",
+      "text" : "No quiero morirme de cáncer"
     }
   ]
 }

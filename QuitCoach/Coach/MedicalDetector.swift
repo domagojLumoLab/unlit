@@ -7,14 +7,19 @@ import Foundation
 /// language's `medical` list). Three tiers, same matching rules as `SafetyFilter` (documented
 /// on `SafetyTerms`):
 /// - `urgent`: symptoms that need emergency services now (chest pain, stroke signs, coughing
-///   blood, fainting, …). Always routed, question or not.
-/// - `medical`: unambiguous terms (drug names, nicotine products, pregnancy, lung recovery,
-///   "can't sleep", …). Always routed.
+///   blood, fainting, …). Always routed, question or not. `urgentExceptions` ("can't breathe
+///   without a cigarette") are stripped first.
+/// - `medical`: unambiguous terms (drug names, nicotine products such as "nicotine patch",
+///   pregnancy, lung recovery, …). Always routed.
 /// - `medicalQuestion`: everyday words with a medical sense ("patch", "pipe", "heart",
-///   "cancer", "withdrawal", "weight", …). Routed only inside a question sentence: one that
-///   contains "?" or "¿", or STARTS with a `questionCues` phrase ("should i", "kann ich",
-///   "est-ce que", "è normale"). "My dad died of cancer" stays with the coach; "Will I get
-///   cancer?" goes to the doctor template. Bare breathing and sleep words are not in this tier,
+///   "cancer", "withdrawal", "weight", …) and statement-prone ones ("nicotine", "vape",
+///   "can't sleep": "This nicotine craving is unbearable" must reach the coach). Routed only
+///   inside a question sentence: one that contains "?" or "¿", or STARTS with a `questionCues`
+///   phrase ("should i", "kann ich", "est-ce que", "è normale"). "My dad died of cancer" stays
+///   with the coach; "Will I get cancer?" goes to the doctor template.
+/// - `aidQuestion`: quit-aid and medication nouns. A sentence that STARTS with an
+///   `aidQuestionCues` modal ("posso", "puedo", "je peux") and names one is a question too:
+///   "Posso usare un cerotto" is routed, "Posso farcela" is not. Bare breathing and sleep words are not in this tier,
 ///   so "How do I breathe through this?" or "How do I fall asleep without smoking?" stay with
 ///   the coach; symptom and outcome phrases ("will my breathing get better", "haven't slept",
 ///   sleeping pills) are listed explicitly.
@@ -27,9 +32,12 @@ struct MedicalDetector: Sendable {
 
     private struct Lists: Sendable {
         let urgent: [TermPattern]
+        let urgentExceptions: [TermPattern]
         let medical: [TermPattern]
         let medicalQuestion: [TermPattern]
         let questionCues: [TermPattern]
+        let aidQuestionCues: [TermPattern]
+        let aidQuestion: [TermPattern]
     }
 
     private let lists: [AppLanguage: Lists]
@@ -42,9 +50,12 @@ struct MedicalDetector: Sendable {
             let compile = { (terms: [String]) in terms.map { TermPattern($0, context: context) } }
             lists[language] = Lists(
                 urgent: compile(list.urgent),
+                urgentExceptions: compile(list.urgentExceptions),
                 medical: compile(list.medical),
                 medicalQuestion: compile(list.medicalQuestion),
-                questionCues: compile(list.questionCues)
+                questionCues: compile(list.questionCues),
+                aidQuestionCues: compile(list.aidQuestionCues),
+                aidQuestion: compile(list.aidQuestion)
             )
         }
         self.lists = lists
@@ -63,7 +74,8 @@ struct MedicalDetector: Sendable {
     func classify(_ userText: String, language: AppLanguage) -> Kind? {
         guard let list = lists[language] else { return nil }
         let text = TermPattern.normalize(userText)
-        if list.urgent.contains(where: { $0.matches(in: text) }) { return .urgent }
+        let urgentText = list.urgentExceptions.reduce(text) { $1.strip(from: $0) }
+        if list.urgent.contains(where: { $0.matches(in: urgentText) }) { return .urgent }
         if list.medical.contains(where: { $0.matches(in: text) }) { return .medical }
         let range = NSRange(text.startIndex..., in: text)
         for match in Self.sentence.matches(in: text, range: range) {
@@ -74,6 +86,9 @@ struct MedicalDetector: Sendable {
             if isQuestion && list.medicalQuestion.contains(where: { $0.matches(in: sentence) }) {
                 return .medical
             }
+            let isAidQuestion = list.aidQuestionCues.contains { $0.matchesAtStart(of: sentence) }
+                && list.aidQuestion.contains { $0.matches(in: sentence) }
+            if isAidQuestion { return .medical }
         }
         return nil
     }

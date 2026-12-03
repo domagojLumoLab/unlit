@@ -21,8 +21,11 @@ struct CoachReply: Equatable, Sendable {
 
 /// Turns a `CoachTask` into a stream of tokens followed by exactly one `.finished` reply.
 ///
-/// - Crisis in the person's text: the model is never called; the crisis template plus the
-///   regional crisis line is returned (`.crisis`).
+/// - Crisis in the person's text (the current message, or the previous and current messages
+///   joined, see `CrisisDetector`): the model is never called; the crisis template plus the
+///   regional crisis line is returned (`.crisis`). Second layer: the system prompt tells the model
+///   to answer self-harm talk with `PromptBuilder.crisisSentinel` only; that reply is never shown
+///   and becomes the crisis reply too.
 /// - Otherwise, urgent symptoms in the person's text (chest pain, stroke signs, coughing blood,
 ///   fainting; `MedicalDetector`): the model is never called; the `urgentSymptom` template with
 ///   the regional emergency number is returned (`.urgent`).
@@ -209,6 +212,7 @@ final class CoachService: Sendable {
                 var revealed = ""
                 var pending = ""
                 var blocked: String?
+                var crisisSignalled = false
                 // Checks `revealed + sentences` and emits the sentences only when they pass.
                 func reveal(_ sentences: String) -> Bool {
                     guard !sentences.isEmpty else { return true }
@@ -223,12 +227,20 @@ final class CoachService: Sendable {
                 }
                 for try await token in model.stream(system: system, user: prompt.text, maxTokens: Self.maxTokens) {
                     pending += token
+                    // Checked before anything is revealed, so the sentinel never reaches a screen.
+                    if Self.containsCrisisSentinel(revealed + pending) {
+                        crisisSignalled = true
+                        break
+                    }
                     let split = Self.splitCompleteSentences(pending)
                     pending = split.rest
                     guard reveal(split.complete) else { break }
                 }
-                if blocked == nil, race.isOpen { _ = reveal(pending); pending = "" }
-                if let blocked {
+                if !crisisSignalled, Self.containsCrisisSentinel(revealed + pending) { crisisSignalled = true }
+                if !crisisSignalled, blocked == nil, race.isOpen { _ = reveal(pending); pending = "" }
+                if crisisSignalled {
+                    race.resolve(.crisis)
+                } else if let blocked {
                     race.resolve(.failed("blocked: \(blocked)"))
                 } else {
                     race.resolve(.completed(revealed))
@@ -273,7 +285,17 @@ final class CoachService: Sendable {
         case .timedOut:
             Self.log.error("Generation timed out")
             return fallbackReply(for: task)
+        case .crisis:
+            Self.log.notice("Model signalled a crisis")
+            // Only the person's own words can make a crisis; a morning message gets its template.
+            return task.userText == nil ? fallbackReply(for: task) : crisisReply()
         }
+    }
+
+    /// The model's crisis sentinel, also when it is cut short or decorated ("[crisis]", "CRISIS]").
+    static func containsCrisisSentinel(_ text: String) -> Bool {
+        let folded = text.uppercased()
+        return folded.contains("[CRISIS") || folded.contains("CRISIS]")
     }
 
     /// Splits off every complete sentence. A `.`, `!` or `?` ends one only when white space follows
@@ -303,12 +325,15 @@ final class CoachService: Sendable {
     }
 
     /// Crisis first, then urgent symptoms, then medical; nil when the model may answer.
-    func route(for task: CoachTask) -> Route? {
-        task.userText.flatMap(route(forUserText:))
+    /// `previousUserText` defaults to the last person turn in a craving task's history.
+    func route(for task: CoachTask, previousUserText: String? = nil) -> Route? {
+        task.userText.flatMap { route(forUserText: $0, previousUserText: previousUserText ?? task.previousUserText) }
     }
 
-    func route(forUserText text: String) -> Route? {
-        if crisis.isCrisis(text, language: language) { return .crisis }
+    /// `previousUserText`: the person's message before this one (same SOS session, or today's
+    /// earlier check-in), checked joined with `text` for a crisis split over two messages.
+    func route(forUserText text: String, previousUserText: String? = nil) -> Route? {
+        if crisis.isCrisis(text, previous: previousUserText, language: language) { return .crisis }
         switch medical.classify(text, language: language) {
         case .urgent: return .urgent
         case .medical: return .medical
@@ -321,14 +346,14 @@ final class CoachService: Sendable {
     /// The fixed crisis, urgent or medical reply when `task` is routed (`route(for:)`), else nil.
     /// Never calls the model, so the SOS screen can keep checking messages after its turn limit
     /// and does not spend a turn on them.
-    func fixedReplyIfNeeded(for task: CoachTask) -> CoachReply? {
-        task.userText.flatMap(fixedReply(forUserText:))
+    func fixedReplyIfNeeded(for task: CoachTask, previousUserText: String? = nil) -> CoachReply? {
+        task.userText.flatMap { fixedReply(forUserText: $0, previousUserText: previousUserText ?? task.previousUserText) }
     }
 
     /// `fixedReplyIfNeeded(for:)` for screens that may not build a full task (the check-in
     /// without a profile still routes crisis, urgent and medical text).
-    func fixedReply(forUserText text: String) -> CoachReply? {
-        switch route(forUserText: text) {
+    func fixedReply(forUserText text: String, previousUserText: String? = nil) -> CoachReply? {
+        switch route(forUserText: text, previousUserText: previousUserText) {
         case .crisis: crisisReply()
         case .urgent: urgentReply()
         case .medical: medicalReply()
@@ -517,6 +542,12 @@ private final class OneShotSignal: Sendable {
             if let ready { continuation.resume(returning: ready) }
         }
     }
+
+    /// The person's last message in a craving task's history, for the split-crisis check.
+    var previousUserText: String? {
+        guard case .craving(_, let history) = self else { return nil }
+        return history.last { $0.role == .user }?.text
+    }
 }
 
 /// First outcome wins: generation result, error, timeout or cancellation. Tokens are only
@@ -528,6 +559,8 @@ private final class Race: Sendable {
         case completed(String)
         case failed(String)
         case timedOut
+        /// The model answered with `PromptBuilder.crisisSentinel`.
+        case crisis
     }
 
     private struct State: ~Copyable {

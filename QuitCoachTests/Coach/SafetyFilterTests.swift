@@ -183,6 +183,47 @@ struct SafetyFilterTests {
         #expect(filter.check(reply: reply, language: language, allowedNumbers: []) == .ok)
     }
 
+    // MARK: - Final review I-3: generic medication and aid words
+
+    static let medicationReplies: [(AppLanguage, String)] = [
+        (.it, "Il medico può consigliarti delle pillole o un farmaco che aiutano."),
+        (.it, "Una gomma può tenere la bocca occupata."),
+        (.it, "Esistono compresse che aiutano a smettere."),
+        (.en, "Some pills can help with the cravings."),
+        (.en, "Ask about medication that makes quitting easier."),
+        (.en, "There is medicine for this."),
+        (.de, "Es gibt Tabletten, die beim Aufhören helfen."),
+        (.de, "Ein Medikament kann das Verlangen dämpfen."),
+        (.fr, "Un médicament peut t'aider à arrêter."),
+        (.fr, "Il existe des comprimés pour ça."),
+        (.es, "Una goma de mascar puede ayudarte."),
+        (.es, "Hay medicamentos que ayudan a dejarlo."),
+        (.es, "Unas píldoras podrían ayudarte."),
+    ]
+
+    @Test(arguments: medicationReplies)
+    func blocks_genericMedicationAndAidWords(language: AppLanguage, reply: String) {
+        #expect(isBlocked(filter.check(reply: reply, language: language, allowedNumbers: [])), "\(language): \(reply)")
+    }
+
+    /// Ordinary coach text, doctor and pharmacist referrals included, still passes.
+    static let ordinaryCoachText: [(AppLanguage, String)] = [
+        (.it, "Chiedi al tuo medico o a un farmacista, sapranno consigliarti."),
+        (.it, "Puoi passare in farmacia a chiedere un consiglio."),
+        (.it, "Respira con calma e bevi un bicchiere d'acqua."),
+        (.es, "Habla con tu médico o con un farmacéutico."),
+        (.es, "Respira hondo y da un pequeño paseo."),
+        (.fr, "Parles-en à ton médecin ou à un pharmacien."),
+        (.de, "Frag deine Ärztin oder in der Apotheke nach."),
+        (.en, "Talk to your doctor or a pharmacist about it."),
+        (.en, "Take a slow breath and go for a short walk."),
+    ]
+
+    @Test(arguments: ordinaryCoachText)
+    func allows_doctorReferralsAndOrdinaryText(language: AppLanguage, reply: String) {
+        #expect(filter.check(reply: reply, language: language, allowedNumbers: []) == .ok, "\(language): \(reply)")
+    }
+
     @Test func termsFile_hasAllListsForEveryLanguage() {
         let terms = SafetyTerms()
         for language in AppLanguage.allCases {

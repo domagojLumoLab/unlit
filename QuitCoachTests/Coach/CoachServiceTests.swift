@@ -47,6 +47,57 @@ struct CoachServiceTests {
 
     let craving = CoachTask.craving(userText: "I really want a cigarette right now.", history: [])
 
+    // MARK: - Final review I-1 (second layer, split messages)
+
+    @Test func run_modelCrisisSentinel_becomesCrisisReply_andIsNeverShown() async {
+        let model = ScriptedCoachModel(tokens: ["[CRI", "SIS]"])
+        let result = await collect(service(model).run(craving))
+        #expect(result.tokens.isEmpty)
+        #expect(result.reply?.source == .crisis)
+        #expect(!(result.reply?.text.contains("CRISIS") ?? true))
+    }
+
+    @Test func run_sentinelAfterASentence_stillCrisis_andNoTextLeaks() async {
+        let model = ScriptedCoachModel(tokens: ["I hear you. ", "[CRISIS]"])
+        let result = await collect(service(model).run(craving))
+        #expect(result.reply?.source == .crisis)
+        #expect(result.tokens.allSatisfy { !$0.contains("CRISIS") })
+    }
+
+    @Test func run_morningSentinel_fallsBackToTemplate_notCrisis() async {
+        let profile = QuitProfile(
+            phase: .quit, streakStart: Date(timeIntervalSince1970: 1_796_000_000), cigarettesPerDay: 20,
+            cigarettesPerPack: 20, packPrice: 6, currencyCode: "EUR")
+        let snapshot = ProgressCalculator.snapshot(
+            profile: profile, slips: [], now: Date(timeIntervalSince1970: 1_796_000_000 + 86_400 * 3), calendar: .current)
+        let model = ScriptedCoachModel(tokens: ["[CRISIS]"])
+        let result = await collect(service(model).run(.morning(snapshot: snapshot, profile: profile, fact: nil)))
+        #expect(result.reply?.source == .fallback)
+    }
+
+    @Test func systemPrompt_hasSelfHarmAndGenderNeutralRules() {
+        for language in AppLanguage.allCases {
+            let system = PromptBuilder().system(language: language)
+            #expect(system.contains(PromptBuilder.crisisSentinel))
+            #expect(system.contains("gender-neutral"))
+        }
+    }
+
+    @Test func craving_splitCrisisAcrossHistory_isRoutedWithoutModel() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let task = CoachTask.craving(userText: "die", history: [
+            ChatTurn(role: .user, text: "I want to"),
+            ChatTurn(role: .coach, text: "I'm here. Tell me more."),
+        ])
+        let coach = service(model)
+        #expect(coach.route(for: task) == .crisis)
+        let result = await collect(coach.run(task))
+        #expect(result.reply?.source == .crisis)
+        #expect(model.streamCalls == 0)
+        #expect(coach.fixedReply(forUserText: "tot sein", previousUserText: "Ich will")?.source == .crisis)
+        #expect(coach.fixedReply(forUserText: "tot sein") == nil)
+    }
+
     // MARK: - Brief tests
 
     @Test func run_passesSafeReply_asAI() async {

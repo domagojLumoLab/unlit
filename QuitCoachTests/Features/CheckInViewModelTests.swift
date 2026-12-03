@@ -85,6 +85,27 @@ struct CheckInViewModelTests {
         #expect(try await h.store.checkIns().count == 1)
     }
 
+    /// Final review I-1: today's earlier check-in and the new one are checked joined for a crisis.
+    @Test func crisisSplitOverTwoCheckIns_sameDay_locks() async throws {
+        let model = ScriptedCoachModel(tokens: ["Well done."])
+        let h = Self.harness(model: model)
+        #expect(await h.vm.submit("Honestly I just want to"))
+        #expect(!h.vm.isAILocked)
+        #expect(await h.vm.submit("end it."))
+        #expect(h.vm.isAILocked)
+        #expect(h.vm.crisisLine != nil)
+    }
+
+    @Test func checkInFromYesterday_isNotJoinedWithToday() async throws {
+        let model = ScriptedCoachModel(tokens: ["Well done."])
+        let h = Self.harness(model: model)
+        #expect(await h.vm.submit("I want to"))
+        h.clock.now = Self.now.addingTimeInterval(Self.day)
+        #expect(await h.vm.submit("die laughing at this show"))
+        // "die" alone is not a crisis term; only a same-day earlier entry is joined.
+        #expect(!h.vm.isAILocked)
+    }
+
     // MARK: - Input
 
     @Test func emptyOrBlankText_isRejected() async throws {

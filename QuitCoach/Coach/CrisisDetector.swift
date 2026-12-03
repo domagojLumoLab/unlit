@@ -16,6 +16,11 @@ import Foundation
 ///    Filler is never merged across languages: German "die" is not filler in an English
 ///    message. Exceptions from two languages must both accept every leftover word.
 ///    Fail safe: when in doubt, it is a crisis. Crisis terms are never removed.
+/// 4. A disclosure split over two messages ("I want to" / "die") is caught by
+///    `isCrisis(_:previous:language:)`, which also checks the previous and the current message
+///    joined. In the joined check rule 3 does not apply: an exception cleared in an earlier
+///    message is not re-judged by the words of the next one; a crisis term (or object or method
+///    left next to an exception) still counts.
 /// Craving idioms ("I'm dying for a cigarette", "this craving is killing me") are not in the lists.
 struct CrisisDetector: Sendable {
     /// One language's exceptions with the only words allowed around them.
@@ -55,6 +60,18 @@ struct CrisisDetector: Sendable {
     /// `language` is accepted for the interface; all languages are checked because users
     /// may write in a language other than the app's.
     func isCrisis(_ userText: String, language: AppLanguage) -> Bool {
+        evaluate(userText, wholeMessageRule: true)
+    }
+
+    /// The current message alone, and the previous and current messages joined with a space, so a
+    /// sentence split over two sends ("I want to" / "die", "Ich will" / "tot sein") is caught.
+    func isCrisis(_ userText: String, previous: String?, language: AppLanguage) -> Bool {
+        if isCrisis(userText, language: language) { return true }
+        guard let previous, !previous.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return evaluate(previous + " " + userText, wholeMessageRule: false)
+    }
+
+    private func evaluate(_ userText: String, wholeMessageRule: Bool) -> Bool {
         let sentences = userText
             .components(separatedBy: CharacterSet(charactersIn: ".!?;\u{2026}\n\r"))
             .map(TermPattern.normalize)
@@ -78,7 +95,7 @@ struct CrisisDetector: Sendable {
             }
             leftover += rest.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "'") })
         }
-        guard hasCrisisTerm else { return false }
+        guard hasCrisisTerm, wholeMessageRule else { return false }
         // Every crisis sentence was cleared by an exception: it holds only for the whole message.
         let filler = allowed ?? []
         return leftover.contains { !filler.contains(String($0)) }

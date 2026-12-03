@@ -176,6 +176,29 @@ struct SOSViewModelTests {
         #expect(h.vm.crisisLine == nil)
     }
 
+    /// Final review I-1: a crisis told over two messages locks the chat like a one-message crisis.
+    @Test func crisisSplitOverTwoMessages_showsLine_andLocksAI() async {
+        let model = ScriptedCoachModel(tokens: ["Tell me more."])
+        let h = Self.harness(model: model)
+        await h.vm.send("I want to")
+        #expect(!h.vm.isAILocked)
+        await h.vm.send("die")
+        #expect(h.vm.isAILocked)
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE", language: .en))
+        #expect(model.streamCalls == 1)
+    }
+
+    /// After the turn limit the history holds only coach turns, so the previous person turn is passed explicitly.
+    @Test func crisisSplitOverTwoMessages_afterLimit_stillLocks() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        for index in 1...5 { await h.vm.send("Still craving \(index)") }
+        await h.vm.send("Ich will")
+        #expect(h.vm.limitReached)
+        await h.vm.send("tot sein")
+        #expect(h.vm.isAILocked)
+    }
+
     @Test func afterLimit_medicalQuestion_getsDoctorTemplate() async {
         let model = ScriptedCoachModel(tokens: ["Breathe."])
         let h = Self.harness(model: model)
@@ -271,10 +294,10 @@ struct SOSViewModelTests {
         await h.vm.send("second")
         await h.vm.send("third")
         let prompt = model.lastUser ?? ""
-        #expect(prompt.contains("Person: second"))
-        #expect(!prompt.contains("Person: first"))
+        #expect(prompt.contains("Person: \"second\""))
+        #expect(!prompt.contains("Person: \"first\""))
         // The new message follows the history; the task lines come after it (PromptBuilder.craving).
-        #expect(prompt.contains("Person: second\nCoach: Breathe.\nTheir message: \"third\""))
+        #expect(prompt.contains("Person: \"second\"\nCoach: \"Breathe.\"\nTheir message: \"third\""))
     }
 
     @Test func typing_isDebounced_thenShowsCoachReady() {

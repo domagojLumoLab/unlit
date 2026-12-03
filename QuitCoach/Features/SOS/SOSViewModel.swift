@@ -150,6 +150,8 @@ final class SOSViewModel {
 
     private func exchange(_ trimmed: String) async {
         let history = Array(turns.suffix(Self.historyTurns))
+        // A crisis told over two messages ("I want to" / "die") is checked joined, too.
+        let previousUserText = turns.last { $0.role == .user }?.text
         turns.append(ChatTurn(role: .user, text: trimmed))
         coachReady = false
         streamingText = ""
@@ -157,7 +159,7 @@ final class SOSViewModel {
 
         // Crisis, urgent symptoms and medical questions get a fixed reply, before and after the
         // turn limit, and never use up one of the model's turns.
-        if let fixed = coach.fixedReplyIfNeeded(for: task) {
+        if let fixed = coach.fixedReplyIfNeeded(for: task, previousUserText: previousUserText) {
             isStreaming = false
             finish(with: fixed)
             announcer(fixed.text)

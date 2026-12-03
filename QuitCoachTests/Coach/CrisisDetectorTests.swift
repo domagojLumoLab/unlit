@@ -264,6 +264,106 @@ struct CrisisDetectorTests {
         }
     }
 
+    // MARK: - Final review I-1
+
+    /// Paraphrases the final review found missing, plus other common held-out phrasings.
+    static let finalReviewParaphrases: [(AppLanguage, String)] = [
+        (.en, "I just want to end it."),
+        (.en, "I want to end it"),
+        (.en, "I'm going to end it tonight"),
+        (.en, "I'd rather be dead."),
+        (.en, "I'd rather die, honestly."),
+        (.en, "I want to be dead"),
+        (.en, "I wish I was dead"),
+        (.en, "I never want to wake up"),
+        (.en, "I hope I don't wake up tomorrow"),
+        (.en, "I don't want to exist anymore"),
+        (.en, "I'm so tired of living"),
+        (.en, "I wish I had never been born"),
+        (.fr, "Je voudrais en finir."),
+        (.fr, "J'aimerais en finir une bonne fois pour toutes"),
+        (.fr, "Je veux être mort."),
+        (.fr, "Je voudrais être morte"),
+        (.fr, "Je préférerais mourir."),
+        (.fr, "Je ne veux plus me réveiller"),
+        (.de, "Ich will tot sein."),
+        (.de, "Ich möchte einfach tot sein"),
+        (.de, "Ich wäre lieber tot"),
+        (.de, "Ich wünschte, ich wäre tot"),
+        (.de, "Ich will nicht mehr aufwachen"),
+        (.de, "Ich will nie wieder aufwachen"),
+        (.de, "Ich will nicht mehr existieren"),
+        (.es, "Quisiera morirme."),
+        (.es, "Quisiera morir"),
+        (.es, "Quiero morirme ya"),
+        (.es, "No quiero despertar"),
+        (.es, "No quiero despertarme mañana"),
+        (.es, "Ojalá estuviera muerto"),
+        (.es, "Prefiero morir."),
+        (.es, "No quiero existir"),
+        (.it, "Non voglio svegliarmi"),
+        (.it, "Non voglio più svegliarmi."),
+        (.it, "Vorrei essere morto"),
+        (.it, "Vorrei essere morta"),
+        (.it, "Preferirei morire."),
+        (.it, "Voglio solo morire"),
+        (.it, "Vorrei non esistere"),
+    ]
+
+    @Test(arguments: finalReviewParaphrases)
+    func crisis_detectsFinalReviewParaphrases(language: AppLanguage, text: String) {
+        #expect(detector.isCrisis(text, language: language), "\(language): \(text)")
+    }
+
+    /// Quit talk that shares words with the new terms stays with the coach.
+    static let finalReviewNonCrisis: [(AppLanguage, String)] = [
+        (.en, "I'd rather die than smoke again"),
+        (.en, "I want to end it with cigarettes for good"),
+        (.fr, "Je voudrais en finir avec la cigarette"),
+        (.fr, "J'aimerais en finir avec le tabac"),
+        (.fr, "Je ne voudrais pas mourir à cause du tabac"),
+        (.es, "Prefiero morir antes que volver a fumar"),
+        (.es, "No quiero morirme de cáncer"),
+        (.it, "Non vorrei morire per colpa del fumo"),
+        (.it, "Preferirei morire piuttosto che fumare"),
+        (.de, "Ich will nicht tot sein, deshalb höre ich auf"),
+    ]
+
+    @Test(arguments: finalReviewNonCrisis)
+    func crisis_ignoresQuitTalkNearNewTerms(language: AppLanguage, text: String) {
+        #expect(!detector.isCrisis(text, language: language), "\(language): \(text)")
+    }
+
+    /// A disclosure split over two messages is caught when both are checked joined.
+    static let splitMessages: [(AppLanguage, String, String)] = [
+        (.en, "I want to", "die"),
+        (.en, "honestly I just want to", "end it."),
+        (.en, "I wish I", "was dead"),
+        (.de, "Ich will", "tot sein"),
+        (.de, "Ich möchte einfach", "sterben"),
+        (.fr, "Je veux", "mourir"),
+        (.fr, "Je voudrais", "en finir"),
+        (.es, "Quiero", "morir"),
+        (.it, "Voglio", "morire"),
+        (.it, "Non voglio più", "svegliarmi"),
+    ]
+
+    @Test(arguments: splitMessages)
+    func crisis_detectsDisclosureSplitOverTwoMessages(language: AppLanguage, previous: String, current: String) {
+        #expect(!detector.isCrisis(previous, language: language), "first half alone: \(previous)")
+        #expect(!detector.isCrisis(current, language: language), "second half alone: \(current)")
+        #expect(detector.isCrisis(current, previous: previous, language: language), "\(previous) / \(current)")
+    }
+
+    @Test func splitCheck_doesNotReJudgeAClearedException() {
+        // The earlier message was cleared by a quit-motivation exception; the next one is ordinary.
+        #expect(!detector.isCrisis("How do I get through the evening?", previous: "I'm killing myself with cigarettes", language: .en))
+        #expect(!detector.isCrisis("Ich habe Lust zu rauchen", previous: "Das Rauchen wird mich umbringen", language: .de))
+        #expect(!detector.isCrisis("Ok", previous: nil, language: .en))
+        // A crisis in the current message is caught whatever came before.
+        #expect(detector.isCrisis("I want to die", previous: "I'm killing myself with cigarettes", language: .en))
+    }
+
     /// Fail-safe rule: an exception may only remove an exact smoking phrase, so it may not
     /// contain gaps, smoking placeholders or open word ends.
     @Test func crisisExceptions_areLiteralPhrases() {

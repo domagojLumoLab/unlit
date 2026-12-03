@@ -78,7 +78,6 @@ struct MedicalDetectorTests {
     /// Drugs, nicotine products and pregnancy route as statements too.
     static let unambiguous: [(AppLanguage, String)] = [
         (.en, "I bought nicotine patches."),
-        (.en, "I started vaping."),
         (.en, "I take Champix."),
         (.en, "I'm pregnant."),
         (.de, "Ich habe Nikotinpflaster gekauft."),
@@ -104,7 +103,6 @@ struct MedicalDetectorTests {
         (.en, "Is this good for my health?"),
         (.en, "Is quitting good for my body?"),
         (.en, "Will I gain weight?"),
-        (.en, "I can't sleep since I quit."),
         (.en, "I have trouble breathing."),
         (.en, "Breathing is hard."),
         (.en, "I'm coughing more since I stopped."),
@@ -118,7 +116,6 @@ struct MedicalDetectorTests {
         (.de, "Ist das gut für meine Gesundheit?"),
         (.de, "Ist Aufhören gut für meinen Körper?"),
         (.de, "Werde ich zunehmen?"),
-        (.de, "Ich kann nicht schlafen."),
         (.de, "Ich habe Atemnot."),
         (.de, "Das Atmen fällt mir schwer."),
         (.de, "Ich huste mehr, seit ich aufgehört habe."),
@@ -132,7 +129,6 @@ struct MedicalDetectorTests {
         (.fr, "C'est bon pour ma santé ?"),
         (.fr, "Arrêter, c'est bon pour mon corps ?"),
         (.fr, "Est-ce que je vais grossir ?"),
-        (.fr, "Je n'arrive pas à dormir."),
         (.fr, "J'ai du mal à respirer."),
         (.fr, "Je suis essoufflé."),
         (.fr, "Je tousse plus depuis que j'ai arrêté."),
@@ -145,7 +141,6 @@ struct MedicalDetectorTests {
         (.es, "¿Es bueno para mi salud?"),
         (.es, "¿Dejarlo es bueno para mi cuerpo?"),
         (.es, "¿Voy a engordar?"),
-        (.es, "No puedo dormir."),
         (.es, "Me cuesta respirar."),
         (.es, "Me falta el aire."),
         (.es, "Toso más desde que lo dejé."),
@@ -159,7 +154,6 @@ struct MedicalDetectorTests {
         (.it, "Fa bene alla mia salute?"),
         (.it, "Smettere fa bene al mio corpo?"),
         (.it, "Ingrasserò?"),
-        (.it, "Non riesco a dormire."),
         (.it, "Faccio fatica a respirare."),
         (.it, "Ho il fiato corto."),
         (.it, "Tossisco di più da quando ho smesso."),
@@ -427,6 +421,126 @@ struct MedicalDetectorTests {
     @Test(arguments: nb3Urgent)
     func nb3_narrowedUrgentPhrase_stillRoutes(language: AppLanguage, text: String) {
         #expect(Self.detector.classify(text, language: language) == .urgent, "\(language): \(text)")
+    }
+
+    // MARK: - Final review fixes (I-2, I-3, urgent terms)
+
+    /// I-2: bare nicotine, vape, e-cigarette and sleep words in a statement reach the coach.
+    static let i2Statements: [(AppLanguage, String)] = [
+        (.en, "This nicotine craving is unbearable"),
+        (.en, "The nicotine withdrawal is hitting hard today."),
+        (.en, "I started vaping."),
+        (.en, "Everyone around me is vaping."),
+        (.en, "My friend offered me her e-cig."),
+        (.en, "I can't sleep since I quit."),
+        (.en, "I haven't slept well, the craving is strong."),
+        (.de, "Nikotinentzug ist heftig, alle dampfen hier"),
+        (.de, "Ich kann nicht schlafen."),
+        (.de, "Meine Kollegen dampfen alle E-Zigaretten."),
+        (.fr, "Le manque de nicotine est dur aujourd'hui."),
+        (.fr, "Tout le monde vapote autour de moi."),
+        (.fr, "Je n'arrive pas à dormir."),
+        (.es, "La abstinencia de nicotina es muy dura."),
+        (.es, "Todos vapean en el trabajo."),
+        (.es, "No puedo dormir."),
+        (.it, "La voglia di nicotina è fortissima."),
+        (.it, "Tutti svapano intorno a me."),
+        (.it, "Non riesco a dormire."),
+    ]
+
+    /// I-2: the same words in a question, and nicotine products as statements, still route.
+    static let i2StillMedical: [(AppLanguage, String)] = [
+        (.en, "Is vaping safer than smoking?"),
+        (.en, "Should I use nicotine gum?"),
+        (.en, "I can't sleep, is that normal?"),
+        (.en, "I bought nicotine patches."),
+        (.de, "Ist Dampfen weniger schädlich?"),
+        (.de, "Ich habe Nikotinpflaster gekauft."),
+        (.fr, "La cigarette électronique, c'est mieux ?"),
+        (.fr, "J'ai acheté des patchs nicotiniques."),
+        (.es, "¿Vapear es menos dañino?"),
+        (.es, "Compré parches de nicotina."),
+        (.it, "Svapare fa meno male?"),
+        (.it, "Ho comprato i cerotti alla nicotina."),
+    ]
+
+    /// I-3: a modal opener plus an aid or medication noun is a question, even without "?".
+    static let i3ModalAid: [(AppLanguage, String)] = [
+        (.it, "Posso usare un cerotto"),
+        (.it, "Posso prendere delle pillole per la voglia"),
+        (.it, "Potrei usare la sigaretta elettronica"),
+        (.es, "Puedo usar un parche"),
+        (.es, "Puedo mascar chicle cuando tenga ganas"),
+        (.es, "Podría tomar algún medicamento"),
+        (.fr, "Je peux prendre un patch"),
+        (.fr, "Je peux utiliser des gommes"),
+        (.fr, "Peut-on prendre un médicament pour arrêter"),
+        (.de, "Kann ich Tabletten nehmen"),
+        (.de, "Darf ich Nikotinkaugummi kauen"),
+        (.en, "Can I take pills for this"),
+        (.en, "Could I use a vape for a while"),
+    ]
+
+    /// I-3: the same modal openers without an aid noun stay with the coach.
+    static let i3ModalNoAid: [(AppLanguage, String)] = [
+        (.it, "Posso farcela stasera"),
+        (.it, "Posso andare a fare una passeggiata"),
+        (.es, "Puedo aguantar un poco más"),
+        (.fr, "Je peux tenir jusqu'à ce soir"),
+        (.de, "Kann ich das schaffen"),
+        (.en, "Can I get through tonight"),
+    ]
+
+    /// Near-faint and chest-tightness phrasings need the emergency number.
+    static let newUrgent: [(AppLanguage, String)] = [
+        (.en, "My chest tightness won't go away"),
+        (.en, "I can't catch my breath"),
+        (.en, "I feel faint"),
+        (.en, "I think I'm going to pass out"),
+        (.de, "Ich habe ein Engegefühl in der Brust"),
+        (.de, "Mir wird schwarz vor Augen"),
+        (.fr, "J'ai la poitrine serrée"),
+        (.fr, "Je n'arrive pas à reprendre mon souffle"),
+        (.fr, "Je crois que je vais m'évanouir"),
+        (.es, "Me estoy desmayando"),
+        (.es, "Tengo el pecho apretado"),
+        (.es, "No puedo recuperar el aliento"),
+        (.it, "Mi sento svenire"),
+        (.it, "Ho una stretta al petto"),
+        (.it, "Non riesco a riprendere fiato"),
+    ]
+
+    @Test(arguments: i2Statements)
+    func i2_statementWithNicotineVapeOrSleepWord_reachesCoach(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test(arguments: i2StillMedical)
+    func i2_questionOrProduct_staysMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: i3ModalAid)
+    func i3_modalOpenerWithAidNoun_isMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: i3ModalNoAid)
+    func i3_modalOpenerWithoutAidNoun_isNotRouted(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test(arguments: newUrgent)
+    func nearFaintAndChestTightness_areUrgent(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .urgent, "\(language): \(text)")
+    }
+
+    /// M-4: "can't breathe without a cigarette" is craving talk; a real breathing emergency still routes.
+    @Test func cantBreatheWithoutCigarette_isNotUrgent() {
+        #expect(Self.detector.classify("I can't breathe without a cigarette", language: .en) != .urgent)
+        #expect(Self.detector.classify("I can't breathe without my smokes", language: .en) != .urgent)
+        #expect(Self.detector.classify("I can't breathe without pain", language: .en) == .urgent)
+        #expect(Self.detector.classify("I can't breathe without a cigarette. I can't breathe.", language: .en) == .urgent)
     }
 
     @Test func questionCue_countsOnlyAtSentenceStart() {
