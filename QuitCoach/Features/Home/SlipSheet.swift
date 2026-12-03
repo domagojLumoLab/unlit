@@ -59,6 +59,8 @@ struct SlipSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(isSaving)
+        .navigationBarBackButtonHidden(isSaving)
         .navigationTitle(Text("I smoked"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {

@@ -56,6 +56,10 @@ final class HomeViewModel {
     @ObservationIgnored private var currentDay: Date
     /// A slip already in the journal whose profile save failed; a retry completes it instead of adding another.
     @ObservationIgnored private var pendingSlip: Slip?
+    /// True only after an attempt on `pendingSlip` failed: it then waits for a retry and may be discarded.
+    @ObservationIgnored private var pendingAwaitingRetry = false
+    /// True for the whole of a `logSlip` call; nothing may discard its slip meanwhile.
+    @ObservationIgnored private var isLoggingSlip = false
     private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "home")
 
     init(
@@ -199,7 +203,9 @@ final class HomeViewModel {
     func logSlip(cigarettes: Int, trigger: Trigger?, date: Date? = nil) async -> Bool {
         let moment = now()
         let slipDate = date ?? moment
-        guard Self.cigarettesRange.contains(cigarettes), slipDate <= moment else { return false }
+        guard Self.cigarettesRange.contains(cigarettes), slipDate <= moment, !isLoggingSlip else { return false }
+        isLoggingSlip = true
+        defer { isLoggingSlip = false }
         let slip: Slip
         if let pending = pendingSlip, pending.cigarettes == cigarettes, pending.trigger == trigger,
            date == nil || date == pending.date {
@@ -207,7 +213,7 @@ final class HomeViewModel {
             slip = pending
         } else {
             // Different input: the earlier, never completed slip is removed so exactly one slip is stored.
-            guard await discardPendingSlip() else { return false }
+            guard await removePendingSlip() else { return false }
             slip = Slip(id: UUID(), date: slipDate, cigarettes: cigarettes, trigger: trigger)
             do {
                 try await journal.add(slip)
@@ -218,10 +224,15 @@ final class HomeViewModel {
             }
             pendingSlip = slip
         }
+        pendingAwaitingRetry = false
         if !slips.contains(where: { $0.id == slip.id }) { slips.append(slip) }
         let updated = ProgressCalculator.applySlip(slip, to: profile)
         if updated != profile {
-            guard await save(updated) else { recompute(at: now()); return false }
+            guard await save(updated) else {
+                pendingAwaitingRetry = true
+                recompute(at: now())
+                return false
+            }
             profile = updated
         }
         pendingSlip = nil
@@ -269,8 +280,14 @@ final class HomeViewModel {
 
     /// Removes a slip that was stored but never completed (the sheet was closed without a retry).
     /// Returns `false` and keeps it when removing failed.
+    /// A no-op while a `logSlip` is in flight and for a slip that is not waiting for a retry.
     @discardableResult
     func discardPendingSlip() async -> Bool {
+        guard !isLoggingSlip, pendingAwaitingRetry else { return true }
+        return await removePendingSlip()
+    }
+
+    private func removePendingSlip() async -> Bool {
         guard let pending = pendingSlip else { return true }
         do {
             try await journal.remove(slipID: pending.id)
@@ -281,6 +298,7 @@ final class HomeViewModel {
         }
         slips.removeAll { $0.id == pending.id }
         pendingSlip = nil
+        pendingAwaitingRetry = false
         recompute(at: now())
         return true
     }

@@ -266,6 +266,31 @@ struct HomeViewModelTests {
         #expect(slips.map(\.cigarettes) == [3])
     }
 
+    @Test func discardPendingSlip_midFlight_isNoOp_slipStaysStored() async throws {
+        let store = GatedProfileStore(profile: Self.quitProfile())
+        let h = await harness(Self.quitProfile(), store: store)
+        let vm = h.vm
+        let logging = Task { await vm.logSlip(cigarettes: 2, trigger: nil) }
+        await store.waitUntilSaveStarted()
+        #expect(try await store.slips().count == 1)
+        #expect(await vm.discardPendingSlip())  // sheet dismissed while saving
+        await store.openGate()
+        #expect(await logging.value == true)
+        #expect(try await store.slips().count == 1)
+        #expect(vm.snapshot.daysSmokeFree == 0)
+        // pending cleared: a later discard changes nothing
+        #expect(await vm.discardPendingSlip())
+        #expect(try await store.slips().count == 1)
+    }
+
+    @Test func discardPendingSlip_afterFailedSave_removesSlip() async throws {
+        let store = FlakyProfileStore(profile: Self.quitProfile(), saveFailures: 1)
+        let h = await harness(Self.quitProfile(), store: store)
+        #expect(await h.vm.logSlip(cigarettes: 2, trigger: nil) == false)
+        #expect(await h.vm.discardPendingSlip())
+        #expect(try await store.slips().isEmpty)
+    }
+
     @Test func message_reloadsAfterSlipAndNewQuitDate_withoutStored() async {
         let h = await harness(Self.quitProfile())
         #expect(h.messages.calls.count == 1)
@@ -334,6 +359,41 @@ actor FlakyProfileStore: ProfileStore, JournalStore {
         self.profile = profile
     }
     func slips() async throws -> [Slip] { try await journal.slips() }
+    func add(_ slip: Slip) async throws { await journal.add(slip) }
+    func remove(slipID: UUID) async throws { await journal.remove(slipID: slipID) }
+    func checkIns() async throws -> [CheckIn] { await journal.checkIns() }
+    func add(_ checkIn: CheckIn) async throws { await journal.add(checkIn) }
+    func smokeLog() async throws -> [SmokeLogEntry] { await journal.smokeLog() }
+    func add(_ entry: SmokeLogEntry) async throws { await journal.add(entry) }
+}
+
+/// Profile store whose `save` suspends until `openGate()`; the journal part is in memory.
+actor GatedProfileStore: ProfileStore, JournalStore {
+    private var profile: QuitProfile?
+    private let journal = InMemoryStore()
+    private var saveStarted = false
+    private var gateOpen = false
+    private var saveWaiters: [CheckedContinuation<Void, Never>] = []
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    init(profile: QuitProfile?) { self.profile = profile }
+    func load() -> QuitProfile? { profile }
+    func save(_ profile: QuitProfile) async {
+        saveStarted = true
+        for waiter in startWaiters { waiter.resume() }
+        startWaiters = []
+        if !gateOpen { await withCheckedContinuation { saveWaiters.append($0) } }
+        self.profile = profile
+    }
+    func waitUntilSaveStarted() async {
+        if saveStarted { return }
+        await withCheckedContinuation { startWaiters.append($0) }
+    }
+    func openGate() {
+        gateOpen = true
+        for waiter in saveWaiters { waiter.resume() }
+        saveWaiters = []
+    }
+    func slips() async throws -> [Slip] { await journal.slips() }
     func add(_ slip: Slip) async throws { await journal.add(slip) }
     func remove(slipID: UUID) async throws { await journal.remove(slipID: slipID) }
     func checkIns() async throws -> [CheckIn] { await journal.checkIns() }
