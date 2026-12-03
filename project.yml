@@ -32,8 +32,12 @@ targets:
       - path: QuitCoach
         excludes:
           - Resources/Licenses
+          - Resources/PrivacyInfo.xcprivacy
       # The Gemma attribution shows this file's full text in About.
       - path: QuitCoach/Resources/Licenses
+        buildPhase: resources
+      # Privacy manifest (required-reason APIs, no tracking, no collected data); copied to the bundle root.
+      - path: QuitCoach/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     info:
       path: QuitCoach/Info.plist

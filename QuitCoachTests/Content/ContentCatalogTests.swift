@@ -268,4 +268,24 @@ struct ContentCatalogTests {
             }
         }
     }
+
+    /// Final review I-6: the bundled privacy manifest declares no tracking, no collected data and a
+    /// reason for every required-reason API category the app uses.
+    @Test func privacyManifest_isBundled_withNoTrackingAndRequiredReasons() throws {
+        let url = try #require(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try #require(
+            try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        #expect(plist["NSPrivacyTracking"] as? Bool == false)
+        #expect((plist["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
+        let types = (plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]]) ?? []
+        var reasons: [String: [String]] = [:]
+        for entry in types {
+            if let type = entry["NSPrivacyAccessedAPIType"] as? String {
+                reasons[type] = entry["NSPrivacyAccessedAPITypeReasons"] as? [String]
+            }
+        }
+        #expect(reasons["NSPrivacyAccessedAPICategoryUserDefaults"] == ["CA92.1"])
+        #expect(reasons["NSPrivacyAccessedAPICategoryDiskSpace"] == ["E174.1"])
+        #expect(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"] == ["C617.1"])
+    }
 }
