@@ -1,0 +1,219 @@
+import Testing
+import Foundation
+import Combine
+@testable import QuitCoach
+
+@MainActor
+struct MorningMessageSchedulerTests {
+    static let catalog = ContentCatalog()
+    nonisolated static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }()
+    /// 2026-12-03 06:00 UTC, before the 08:00 slot, so today's slot is the first of the seven.
+    nonisolated static let now = Date(timeIntervalSince1970: 1_796_277_600)
+
+    static func quitProfile(streakStart: Date, reasons: [String] = ["my daughter"]) -> QuitProfile {
+        QuitProfile(
+            phase: .quit, streakStart: streakStart, cigarettesPerDay: 20, cigarettesPerPack: 20,
+            packPrice: 6, currencyCode: "EUR", reasons: reasons, savingsAccrualStart: streakStart
+        )
+    }
+
+    struct Harness {
+        let scheduler: MorningMessageScheduler
+        let center: FakeNotificationCenter
+        let store: InMemoryStore
+        let model: ScriptedCoachModel?
+    }
+
+    func harness(
+        profile: QuitProfile?,
+        model: ScriptedCoachModel?,
+        authorized: Bool = true,
+        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
+    ) -> Harness {
+        let store = InMemoryStore(profile: profile)
+        let center = FakeNotificationCenter(authorized: authorized)
+        let coach = CoachService(
+            model: model, catalog: Self.catalog, filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE"
+        )
+        let defaults = UserDefaults(suiteName: "scheduler-tests-\(UUID().uuidString)")!
+        let scheduler = MorningMessageScheduler(
+            coach: coach, profiles: store, journal: store, messages: store, notifications: center,
+            catalog: Self.catalog, language: .en, calendar: Self.calendar, defaults: defaults,
+            clock: { Self.now }, debounceScheduler: DispatchQueue.main, debounceInterval: debounceInterval
+        )
+        return Harness(scheduler: scheduler, center: center, store: store, model: model)
+    }
+
+    let aiTokens = ["Good morning. ", "Keep going today."]
+
+    // MARK: - Brief tests
+
+    @Test func refresh_schedules7Notifications() async throws {
+        let h = harness(
+            profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)),
+            model: ScriptedCoachModel(tokens: aiTokens)
+        )
+        await h.scheduler.refresh(now: Self.now)
+        let items = h.center.items
+        #expect(items.count == 7)
+        #expect(Set(items.map(\.id)).count == 7)
+        #expect(items.allSatisfy { $0.at.hour == 8 && $0.at.minute == 0 })
+        #expect(items.map(\.at.day) == [3, 4, 5, 6, 7, 8, 9])
+        #expect(items.allSatisfy { $0.body == "Good morning. Keep going today." })
+        let stored = try await h.store.messages(from: .distantPast, to: .distantFuture)
+        #expect(stored.count == 7)
+        #expect(stored.allSatisfy { $0.isAIGenerated })
+    }
+
+    @Test func aiFailure_usesTemplate_stillSchedules7() async throws {
+        let model = ScriptedCoachModel(tokens: ["x"], failAfter: 0)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.items.count == 7)
+        #expect(h.center.items.allSatisfy { !$0.body.isEmpty && !$0.body.contains("{") })
+        let stored = try await h.store.messages(from: .distantPast, to: .distantFuture)
+        #expect(stored.count == 7)
+        #expect(stored.allSatisfy { !$0.isAIGenerated })
+    }
+
+    @Test func noModel_usesTemplate_stillSchedules7() async {
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: nil)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.items.count == 7)
+    }
+
+    @Test func notificationsDenied_todayMessageStillAvailable() async {
+        let h = harness(
+            profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)),
+            model: ScriptedCoachModel(tokens: aiTokens), authorized: false
+        )
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.items.isEmpty)
+        let message = await h.scheduler.todayMessage(now: Self.now)
+        #expect(!message.text.isEmpty)
+        #expect(message.date == Self.calendar.startOfDay(for: Self.now))
+    }
+
+    @Test func profileChange_regeneratesFuture() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let start = Self.now.addingTimeInterval(-3 * 86400)
+        let h = harness(profile: Self.quitProfile(streakStart: start), model: model)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.streamCalls == 7)
+
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.streamCalls == 7, "existing AI messages are not regenerated")
+
+        try await h.store.save(Self.quitProfile(streakStart: start, reasons: ["my health"]))
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.streamCalls == 14, "a changed profile regenerates all seven days")
+    }
+
+    @Test func foregroundAndProfileBurst_debouncedToOneRefresh() async throws {
+        let h = harness(
+            profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)),
+            model: nil, debounceInterval: .milliseconds(50)
+        )
+        let foreground = PassthroughSubject<Void, Never>()
+        let profileChanges = PassthroughSubject<QuitProfile, Never>()
+        h.scheduler.bindAutoRefresh(
+            foreground: foreground.eraseToAnyPublisher(), profileChanges: profileChanges.eraseToAnyPublisher()
+        )
+        foreground.send()
+        profileChanges.send(Self.quitProfile(streakStart: Self.now))
+        while h.center.removeAllCalls == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(h.center.removeAllCalls == 1)
+        #expect(h.center.items.count == 7)
+    }
+
+    // MARK: - Rulings and rules
+
+    @Test func emptyFact_dropsFactSentence_inTemplateAndPrompt() async {
+        // 5 minutes smoke-free: before the first recovery fact.
+        let profile = Self.quitProfile(streakStart: Self.now.addingTimeInterval(-300))
+        #expect(Self.catalog.fact(forHours: 5.0 / 60, language: .en) == nil)
+
+        let template = harness(profile: profile, model: nil)
+        let message = await template.scheduler.todayMessage(now: Self.now)
+        #expect(!message.text.contains("{"), "\(message.text)")
+        #expect(!message.text.contains(" ."), "\(message.text)")
+        #expect(!message.text.contains("  "), "\(message.text)")
+        #expect(!message.text.contains(": ."), "\(message.text)")
+        #expect(message.text.hasSuffix(".") || message.text.hasSuffix("!"), "\(message.text)")
+
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let ai = harness(profile: profile, model: model)
+        _ = await ai.scheduler.todayMessage(now: Self.now)
+        #expect(model.lastUser?.contains("recovery fact") == false)
+        #expect(model.lastUser?.contains("Today:") == false)
+    }
+
+    @Test func projection_eachDayUsesThatDaysSnapshot() async {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        // streak started exactly 3 days before today's start: today = day 3.
+        let start = Self.calendar.startOfDay(for: Self.now).addingTimeInterval(-3 * 86400)
+        let h = harness(profile: Self.quitProfile(streakStart: start), model: model)
+        await h.scheduler.refresh(now: Self.now)
+        let bodies = h.center.items.map(\.body)
+        #expect(bodies.count == 7)
+        // Fallback rendering would show the day number; use a template run for visible numbers.
+        let templated = harness(profile: Self.quitProfile(streakStart: start), model: nil)
+        await templated.scheduler.refresh(now: Self.now)
+        let days = templated.center.items.map(\.body)
+        for (offset, body) in days.enumerated() {
+            #expect(body.contains("\(3 + offset)"), "\(body)")
+        }
+    }
+
+    @Test func preparing_countsDownToQuitDate() async {
+        let quit = Self.calendar.startOfDay(for: Self.now).addingTimeInterval(3 * 86400)
+        let profile = QuitProfile(
+            phase: .preparing(quitDate: quit), cigarettesPerDay: 20, cigarettesPerPack: 20,
+            packPrice: 6, currencyCode: "EUR", reasons: ["my daughter"]
+        )
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: profile, model: model)
+        await h.scheduler.refresh(now: Self.now)
+        let bodies = h.center.items.map(\.body)
+        #expect(bodies.count == 7)
+        #expect(bodies[0].contains("3 days"), "\(bodies[0])")
+        #expect(bodies[1].contains("2 days"), "\(bodies[1])")
+        #expect(bodies[2].contains("1 day"), "\(bodies[2])")
+        #expect(bodies.allSatisfy { !$0.contains("{") })
+        #expect(bodies[3] == "Good morning. Keep going today.", "the quit date is reached on day 4")
+        #expect(model.streamCalls == 4, "countdown days are templates; AI only from the quit date on")
+    }
+
+    @Test func todayMessage_generatesWhenMissing_andReusesStored() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        let first = await h.scheduler.todayMessage(now: Self.now)
+        #expect(first.isAIGenerated)
+        let second = await h.scheduler.todayMessage(now: Self.now)
+        #expect(second == first)
+        #expect(model.streamCalls == 1)
+    }
+
+    @Test func afterMorningSlot_firstNotificationIsTomorrow_andTodayIsGenerated() async throws {
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: nil)
+        let late = Self.now.addingTimeInterval(4 * 3600) // 10:00
+        await h.scheduler.refresh(now: late)
+        #expect(h.center.items.map(\.at.day) == [4, 5, 6, 7, 8, 9, 10])
+        let stored = try await h.store.messages(from: .distantPast, to: .distantFuture)
+        #expect(stored.count == 8, "today's message is generated too, for the Today screen")
+    }
+
+    @Test func noProfile_refreshSchedulesNothing_todayMessageNotEmpty() async {
+        let h = harness(profile: nil, model: nil)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.items.isEmpty)
+        let message = await h.scheduler.todayMessage(now: Self.now)
+        #expect(!message.text.isEmpty)
+    }
+}

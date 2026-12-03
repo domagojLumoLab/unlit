@@ -1,0 +1,295 @@
+import BackgroundTasks
+import Combine
+import Foundation
+import os
+
+/// Generates the next 7 morning messages ahead of time and schedules them as local notifications,
+/// because a local notification cannot run the on-device model when it fires.
+///
+/// - Each day's message comes from the progress snapshot projected to that day (`now` = that day's
+///   delivery time) and the recovery fact reached by then. AI text goes through `CoachService`
+///   (safety layer included); without a model, or on any failure, the `morning` template is used.
+/// - Before the quit date the message is a countdown ("still X days"), not an AI text.
+/// - Messages are stored, so `todayMessage` works with notifications denied. Existing AI messages are
+///   kept unless the profile (or the slip log) changed since they were generated.
+/// - Generation is one item at a time, so an SOS or craving request is only ever queued behind the
+///   current item, never behind the whole batch.
+@MainActor
+final class MorningMessageScheduler {
+    static let backgroundTaskIdentifier = "com.lumolab.quitcoach.refresh"
+    static let defaultMorningTime = DateComponents(hour: 8, minute: 0)
+    /// Default for the evening reminder (scheduled by the settings flow, Task 13).
+    static let defaultEveningTime = DateComponents(hour: 21, minute: 0)
+
+    private static let idPrefix = "morning-"
+    private static let days = 7
+    private static let fingerprintKey = "MorningMessageScheduler.fingerprint"
+    private static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "morning")
+
+    /// Changed in Settings (Task 13); applies from the next `refresh`.
+    var morningTime: DateComponents
+
+    private let coach: CoachService
+    private let profiles: any ProfileStore
+    private let journal: any JournalStore
+    private let messages: any MessageStore
+    private let notifications: any NotificationCenterClient
+    private let catalog: ContentCatalog
+    private let language: AppLanguage
+    private let calendar: Calendar
+    private let defaults: UserDefaults
+    private let clock: @Sendable () -> Date
+    private let debounceScheduler: DispatchQueue
+    private let debounceInterval: DispatchQueue.SchedulerTimeType.Stride
+    private var cancellables = Set<AnyCancellable>()
+    private var inFlight: Task<Void, Never>?
+
+    init(
+        coach: CoachService,
+        profiles: any ProfileStore,
+        journal: any JournalStore,
+        messages: any MessageStore,
+        notifications: any NotificationCenterClient,
+        catalog: ContentCatalog,
+        language: AppLanguage,
+        calendar: Calendar = .current,
+        morningTime: DateComponents = MorningMessageScheduler.defaultMorningTime,
+        defaults: UserDefaults = .standard,
+        clock: @escaping @Sendable () -> Date = { Date() },
+        debounceScheduler: DispatchQueue = .main,
+        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
+    ) {
+        self.coach = coach
+        self.profiles = profiles
+        self.journal = journal
+        self.messages = messages
+        self.notifications = notifications
+        self.catalog = catalog
+        self.language = language
+        self.calendar = calendar
+        self.morningTime = morningTime
+        self.defaults = defaults
+        self.clock = clock
+        self.debounceScheduler = debounceScheduler
+        self.debounceInterval = debounceInterval
+    }
+
+    // MARK: - Refresh
+
+    /// Generates (or reuses) the messages for the next 7 delivery times and schedules them.
+    /// Overlapping calls run one after another.
+    func refresh(now: Date) async {
+        let previous = inFlight
+        let task = Task { @MainActor in
+            await previous?.value
+            await self.performRefresh(now: now)
+        }
+        inFlight = task
+        await task.value
+    }
+
+    private func performRefresh(now: Date) async {
+        guard let profile = try? await profiles.load() else {
+            await notifications.removeAll(prefix: Self.idPrefix)
+            return
+        }
+        let slips = (try? await journal.slips()) ?? []
+        let today = calendar.startOfDay(for: now)
+        let slots = deliveryDates(after: now)
+        let slotDays = slots.map { calendar.startOfDay(for: $0) }
+
+        let fingerprint = Self.fingerprint(profile: profile, slips: slips, language: language)
+        let changed = defaults.string(forKey: Self.fingerprintKey) != fingerprint
+        let stored = (try? await messages.messages(from: today, to: slotDays.last ?? today)) ?? []
+        let storedByDay = Dictionary(stored.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+
+        // The Today screen needs today's message even once today's slot has passed.
+        var targets = slots.map { ($0, calendar.startOfDay(for: $0)) }
+        if !slotDays.contains(today) { targets.insert((now, today), at: 0) }
+
+        var result: [MorningMessage] = []
+        for (moment, day) in targets {
+            if !changed, let existing = storedByDay[day], existing.isAIGenerated {
+                result.append(existing)
+            } else {
+                result.append(await generate(for: moment, day: day, profile: profile, slips: slips))
+            }
+        }
+        do {
+            try await messages.replaceMessages(result)
+            defaults.set(fingerprint, forKey: Self.fingerprintKey)
+        } catch {
+            Self.log.error("Saving morning messages failed: \(String(describing: error))")
+        }
+
+        await notifications.removeAll(prefix: Self.idPrefix)
+        guard await notifications.requestAuthorization() else { return }
+        let byDay = Dictionary(result.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+        for slot in slots {
+            guard let message = byDay[calendar.startOfDay(for: slot)] else { continue }
+            let at = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
+            do {
+                try await notifications.add(id: Self.notificationID(for: slot, calendar: calendar), title: "Quit Coach", body: message.text, at: at)
+            } catch {
+                Self.log.error("Scheduling notification failed: \(String(describing: error))")
+            }
+        }
+    }
+
+    /// The next 7 occurrences of `morningTime` strictly after `now`.
+    private func deliveryDates(after now: Date) -> [Date] {
+        var dates: [Date] = []
+        var day = calendar.startOfDay(for: now)
+        while dates.count < Self.days {
+            if let slot = calendar.date(
+                bySettingHour: morningTime.hour ?? 8, minute: morningTime.minute ?? 0, second: 0, of: day
+            ), slot > now {
+                dates.append(slot)
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return dates
+    }
+
+    private static func notificationID(for slot: Date, calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: slot)
+        return String(format: "%@%04d-%02d-%02d", idPrefix, c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    private static func fingerprint(profile: QuitProfile, slips: [Slip], language: AppLanguage) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let data = (try? encoder.encode(profile)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        return "\(data)|slips:\(slips.count):\(slips.map(\.date).max()?.timeIntervalSince1970 ?? 0)|\(language.rawValue)"
+    }
+
+    // MARK: - Today
+
+    /// Today's stored message, or one generated now. Never empty, with or without notification permission.
+    func todayMessage(now: Date) async -> MorningMessage {
+        let today = calendar.startOfDay(for: now)
+        if let stored = try? await messages.messages(from: today, to: today).first { return stored }
+        guard let profile = try? await profiles.load() else { return placeholderMessage(day: today) }
+        let slips = (try? await journal.slips()) ?? []
+        let message = await generate(for: now, day: today, profile: profile, slips: slips)
+        try? await messages.replaceMessages([message])
+        return message
+    }
+
+    /// Greeting for a person who has not set up a profile yet.
+    private func placeholderMessage(day: Date) -> MorningMessage {
+        let template = catalog.fallback(.morning, language: language, index: 0)
+        let text = CoachService.render(template, values: [
+            "day": "0",
+            "money": CoachFormat.money(0, currencyCode: "EUR", language: language),
+            "reason": nil,
+            "fact": nil,
+        ])
+        return MorningMessage(date: day, text: text, isAIGenerated: false)
+    }
+
+    // MARK: - Generation
+
+    private func generate(for moment: Date, day: Date, profile: QuitProfile, slips: [Slip]) async -> MorningMessage {
+        // The profile as it will be on that day (a quit date may be reached in between).
+        let projected = ProgressCalculator.reachQuitDateIfNeeded(profile: profile, now: moment)
+        if case .preparing(let quitDate) = projected.phase {
+            let left = calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: moment), to: calendar.startOfDay(for: quitDate)
+            ).day ?? 0
+            let text = Countdown.text(daysLeft: max(0, left), reason: profile.reasons.first, language: language)
+            return MorningMessage(date: day, text: text, isAIGenerated: false)
+        }
+        let snapshot = ProgressCalculator.snapshot(profile: projected, slips: slips, now: moment, calendar: calendar)
+        // Before the first milestone there is no fact; the sentence is dropped (template and prompt).
+        let fact = catalog.fact(forHours: snapshot.hoursSmokeFree, language: language)
+        var reply: CoachReply?
+        for await event in coach.run(.morning(snapshot: snapshot, profile: projected, fact: fact)) {
+            if case .finished(let finished) = event { reply = finished }
+        }
+        guard let reply, !reply.text.isEmpty else {
+            return placeholderMessage(day: day)
+        }
+        return MorningMessage(date: day, text: reply.text, isAIGenerated: reply.source == .ai)
+    }
+
+    // MARK: - Auto refresh
+
+    /// Refreshes on foreground and on profile changes, debounced to one run per burst.
+    func bindAutoRefresh(foreground: AnyPublisher<Void, Never>, profileChanges: AnyPublisher<QuitProfile, Never>) {
+        // Combine ↔ async: two long-lived event streams (foreground notification and profile changes)
+        // must be merged and debounced in time, which Combine does in one pipeline; the sink then
+        // hops into async/await, because `refresh` suspends on the stores and the model.
+        cancellables = [
+            foreground
+                .merge(with: profileChanges.map { _ in () })
+                .debounce(for: debounceInterval, scheduler: debounceScheduler)
+                .sink { @Sendable [weak self, clock] _ in
+                    Task { @MainActor in await self?.refresh(now: clock()) }
+                },
+        ]
+    }
+
+    // MARK: - Background refresh
+
+    /// Call once during launch, before the app finishes launching.
+    func registerBackgroundRefresh() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, using: nil) { [weak self, clock] task in
+            let completion = BackgroundTaskCompletion(task)
+            let work = Task { @MainActor in
+                await self?.refresh(now: clock())
+                self?.scheduleBackgroundRefresh()
+                completion.finish(success: !Task.isCancelled)
+            }
+            task.expirationHandler = { work.cancel() }
+        }
+    }
+
+    /// Asks the system for a refresh around the next morning slot minus an hour of slack.
+    func scheduleBackgroundRefresh() {
+        let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
+        request.earliestBeginDate = clock().addingTimeInterval(12 * 3600)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            Self.log.error("Background refresh request failed: \(String(describing: error))")
+        }
+    }
+}
+
+/// `BGTask` is not `Sendable`; `setTaskCompleted` is documented as callable from any thread.
+private struct BackgroundTaskCompletion: @unchecked Sendable {
+    let task: BGTask
+    init(_ task: BGTask) { self.task = task }
+    func finish(success: Bool) { task.setTaskCompleted(success: success) }
+}
+
+/// Pre-quit-date messages: a countdown with the person's first reason.
+enum Countdown {
+    static func text(daysLeft: Int, reason: String?, language: AppLanguage) -> String {
+        let strings = Strings.for(language)
+        let head = daysLeft == 0
+            ? strings.today
+            : strings.inDays.replacingOccurrences(of: "{n}", with: "\(daysLeft) \(daysLeft == 1 ? strings.one : strings.many)")
+        let cleaned = reason?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".!?;,:"))
+        guard let cleaned, !cleaned.isEmpty else { return head }
+        return head + " " + strings.reason.replacingOccurrences(of: "{r}", with: cleaned)
+    }
+
+    private struct Strings {
+        let one: String, many: String, inDays: String, today: String, reason: String
+
+        static func `for`(_ language: AppLanguage) -> Strings {
+            switch language {
+            case .en: Strings(one: "day", many: "days", inDays: "Good morning! Your quit day is in {n}.", today: "Good morning! Today is your quit day.", reason: "Remember why: {r}.")
+            case .de: Strings(one: "Tag", many: "Tagen", inDays: "Guten Morgen! Dein Rauchstopp-Tag ist in {n}.", today: "Guten Morgen! Heute ist dein Rauchstopp-Tag.", reason: "Denk an deinen Grund: {r}.")
+            case .fr: Strings(one: "jour", many: "jours", inDays: "Bonjour ! Votre jour d'arrêt est dans {n}.", today: "Bonjour ! Aujourd'hui, c'est votre jour d'arrêt.", reason: "Rappelez-vous pourquoi : {r}.")
+            case .es: Strings(one: "día", many: "días", inDays: "¡Buenos días! Tu día para dejar de fumar es en {n}.", today: "¡Buenos días! Hoy es tu día para dejar de fumar.", reason: "Recuerda por qué: {r}.")
+            case .it: Strings(one: "giorno", many: "giorni", inDays: "Buongiorno! Il tuo giorno per smettere è tra {n}.", today: "Buongiorno! Oggi è il tuo giorno per smettere.", reason: "Ricorda perché: {r}.")
+            }
+        }
+    }
+}

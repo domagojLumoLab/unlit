@@ -27,6 +27,13 @@ targets:
     platform: iOS
     sources:
       - QuitCoach
+    info:
+      path: QuitCoach/Info.plist
+      properties:
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.lumolab.quitcoach.refresh
+        UIBackgroundModes:
+          - fetch
     entitlements:
       path: QuitCoach/QuitCoach.entitlements
       properties:
