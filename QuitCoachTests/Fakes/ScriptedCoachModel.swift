@@ -23,6 +23,7 @@ final class ScriptedCoachModel: CoachModel {
     let loadDelay: Duration
     let failAfter: Int?
     private let calls = Mutex(Calls())
+    private let producers = Mutex<[Task<Void, Never>]>([])
 
     init(
         tokens: [String],
@@ -75,7 +76,13 @@ final class ScriptedCoachModel: CoachModel {
                 }
             }
             continuation.onTermination = { _ in task.cancel() }
+            self.producers.withLock { $0.append(task) }
         }
+    }
+
+    func waitUntilIdle() async {
+        let tasks = producers.withLock { $0 }
+        for task in tasks { await task.value }
     }
 
     func unload() async {}

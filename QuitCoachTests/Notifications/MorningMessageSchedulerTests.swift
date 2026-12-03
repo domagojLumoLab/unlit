@@ -1,6 +1,7 @@
 import Testing
 import Foundation
 import Combine
+import Synchronization
 @testable import QuitCoach
 
 @MainActor
@@ -209,6 +210,55 @@ struct MorningMessageSchedulerTests {
         #expect(stored.count == 8, "today's message is generated too, for the Today screen")
     }
 
+    // MARK: - Background refresh (no AI)
+
+    @Test func backgroundRefresh_neverCallsModel_stillSchedules7() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        await h.scheduler.refresh(now: Self.now, allowAI: false)
+        #expect(model.streamCalls == 0)
+        #expect(model.loadCalls == 0)
+        #expect(h.center.items.count == 7)
+        #expect(h.center.items.allSatisfy { !$0.body.isEmpty && !$0.body.contains("{") })
+    }
+
+    @Test func backgroundRefresh_keepsStoredAIMessages_templatesForMissingDays() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.streamCalls == 7)
+        // A day later only the 7th day is new; the six stored AI messages are kept.
+        await h.scheduler.refresh(now: Self.now.addingTimeInterval(86400), allowAI: false)
+        #expect(model.streamCalls == 7)
+        let bodies = h.center.items.map(\.body)
+        #expect(bodies.count == 7)
+        #expect(bodies.prefix(6).allSatisfy { $0 == "Good morning. Keep going today." })
+        #expect(bodies[6] != "Good morning. Keep going today.", "the missing day got a template")
+    }
+
+    @Test func backgroundTask_completesExactlyOnce_whenWorkFinishes() async throws {
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: nil)
+        let results = Results()
+        let expire = h.scheduler.startBackgroundRefresh { results.add($0) }
+        while results.values.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        expire() // expiration after completion must not complete a second time
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(results.values == [true])
+        #expect(h.center.items.count == 7)
+    }
+
+    @Test func backgroundTask_expiration_completesImmediatelyAndOnce() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        let results = Results()
+        let expire = h.scheduler.startBackgroundRefresh { results.add($0) }
+        expire()
+        #expect(results.values == [false], "completed at expiration, without waiting for the work")
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(results.values == [false], "work finishing later does not complete again")
+        #expect(model.streamCalls == 0)
+    }
+
     @Test func noProfile_refreshSchedulesNothing_todayMessageNotEmpty() async {
         let h = harness(profile: nil, model: nil)
         await h.scheduler.refresh(now: Self.now)
@@ -216,4 +266,10 @@ struct MorningMessageSchedulerTests {
         let message = await h.scheduler.todayMessage(now: Self.now)
         #expect(!message.text.isEmpty)
     }
+}
+
+final class Results: Sendable {
+    private let lock = Mutex<[Bool]>([])
+    var values: [Bool] { lock.withLock { $0 } }
+    func add(_ value: Bool) { lock.withLock { $0.append(value) } }
 }

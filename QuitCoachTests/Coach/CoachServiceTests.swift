@@ -10,7 +10,8 @@ struct CoachServiceTests {
         _ model: CoachModel?,
         language: AppLanguage = .en,
         regionCode: String? = "DE",
-        timeout: Duration = .seconds(20)
+        timeout: Duration = .seconds(20),
+        idleTimeout: Duration = .seconds(10)
     ) -> CoachService {
         CoachService(
             model: model,
@@ -19,7 +20,8 @@ struct CoachServiceTests {
             crisis: CrisisDetectorTests.sharedDetector,
             language: language,
             regionCode: regionCode,
-            timeout: timeout
+            timeout: timeout,
+            idleTimeout: idleTimeout
         )
     }
 
@@ -281,6 +283,61 @@ struct CoachServiceTests {
         #expect(model.streamCalls == 1)
     }
 
+    @Test func cancelledGeneration_holdsGateUntilProducerEnds_beforeNextRunStarts() async throws {
+        let model = LingeringModel(lingerFor: .milliseconds(250))
+        let coach = service(model)
+        let first = Task { await collect(coach.run(craving)) }
+        while model.log.isEmpty { await Task.yield() }
+        let second = Task { await collect(coach.run(craving)) }
+        first.cancel()
+        _ = await first.value
+        let reply = await second.value.reply
+        #expect(reply?.source == .ai)
+        #expect(model.log.prefix(3) == ["start1", "end1", "start2"], "\(model.log)")
+        #expect(model.maxConcurrentProducers == 1)
+    }
+
+    @Test func timedOutGeneration_holdsGateUntilProducerEnds_beforeNextRunStarts() async throws {
+        // The first run times out at 100 ms while its producer lingers until 150 ms.
+        let model = LingeringModel(lingerFor: .milliseconds(150))
+        let coach = service(model, timeout: .milliseconds(100))
+        let first = await collect(coach.run(craving))
+        #expect(first.reply?.source == .fallback, "the first run timed out")
+        _ = await collect(coach.run(craving))
+        #expect(model.log.prefix(3) == ["start1", "end1", "start2"], "\(model.log)")
+        #expect(model.maxConcurrentProducers == 1)
+    }
+
+    @Test func neverTerminatingProducer_doesNotDeadlockQueue() async throws {
+        let model = LingeringModel(lingerFor: .seconds(60))
+        let coach = service(model, idleTimeout: .milliseconds(150))
+        let clock = ContinuousClock()
+        let start = clock.now
+        let first = Task { await collect(coach.run(craving)) }
+        while model.log.isEmpty { await Task.yield() }
+        let second = Task { await collect(coach.run(craving)) }
+        first.cancel()
+        _ = await first.value
+        while !model.log.contains("start2") {
+            #expect(clock.now - start < .seconds(5), "queue deadlocked")
+            if clock.now - start >= .seconds(5) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.log.contains("start2"), "the queue moved on after the bounded wait")
+        model.stopAll()
+        _ = await second.value
+    }
+
+    @Test func prepareRacingRun_loadsExactlyOnce() async throws {
+        let model = SingleLoadModel()
+        let coach = service(model)
+        let run = Task { await collect(coach.run(craving)) }
+        while model.loadEntries == 0 { await Task.yield() }
+        await coach.prepare()
+        _ = await run.value
+        #expect(model.realLoads == 1)
+    }
+
     @Test func prepare_nilModel_isNoOp() async {
         await service(nil).prepare()
     }
@@ -302,6 +359,94 @@ final class LoadIgnoringCancellationModel: CoachModel {
     func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
         counts.withLock { $0.stream += 1 }
         return AsyncThrowingStream { $0.yield("Breathe."); $0.finish() }
+    }
+
+    func unload() async {}
+}
+
+/// Producer ignores cancellation for `lingerFor` after being started, like a GPU generation that
+/// cannot be interrupted. `log` records "startN"/"endN" in order.
+final class LingeringModel: CoachModel {
+    private struct State {
+        var log: [String] = []
+        var started = 0
+        var active = 0
+        var maxActive = 0
+        var tasks: [Task<Void, Never>] = []
+        var stopped = false
+    }
+
+    private let state = Mutex(State())
+    let lingerFor: Duration
+    init(lingerFor: Duration) { self.lingerFor = lingerFor }
+
+    var log: [String] { state.withLock { $0.log } }
+    var maxConcurrentProducers: Int { state.withLock { $0.maxActive } }
+    func stopAll() { state.withLock { $0.stopped = true } }
+
+    func load() async throws {}
+
+    func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
+        let number = state.withLock { state -> Int in
+            state.started += 1
+            state.active += 1
+            state.maxActive = max(state.maxActive, state.active)
+            state.log.append("start\(state.started)")
+            return state.started
+        }
+        return AsyncThrowingStream { continuation in
+            // Detached from the consumer: `onTermination` deliberately does not cancel it.
+            let task = Task.detached { [self] in
+                let deadline = ContinuousClock.now.advanced(by: lingerFor)
+                while ContinuousClock.now < deadline, !self.state.withLock({ $0.stopped }) {
+                    try? await Task.sleep(for: .milliseconds(10))
+                }
+                self.state.withLock { state in
+                    state.active -= 1
+                    state.log.append("end\(number)")
+                }
+                continuation.yield("Breathe.")
+                continuation.finish()
+            }
+            self.state.withLock { $0.tasks.append(task) }
+        }
+    }
+
+    func waitUntilIdle() async {
+        let tasks = state.withLock { $0.tasks }
+        for task in tasks { await task.value }
+    }
+
+    func unload() async {}
+}
+
+/// `load()` mimics `MLXCoachModel`'s unguarded check-then-load: two overlapping calls both load.
+final class SingleLoadModel: CoachModel {
+    private struct State {
+        var loaded = false
+        var entries = 0
+        var realLoads = 0
+    }
+
+    private let state = Mutex(State())
+    var loadEntries: Int { state.withLock { $0.entries } }
+    var realLoads: Int { state.withLock { $0.realLoads } }
+
+    func load() async throws {
+        let already = state.withLock { state -> Bool in
+            state.entries += 1
+            return state.loaded
+        }
+        if already { return }
+        try await Task.sleep(for: .milliseconds(100))
+        state.withLock { state in
+            state.realLoads += 1
+            state.loaded = true
+        }
+    }
+
+    func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { $0.yield("Breathe."); $0.finish() }
     }
 
     func unload() async {}

@@ -14,6 +14,9 @@ final class MLXCoachModel: CoachModel {
     private let modelDirectory: URL
     private let localModelDirectory: URL?
     private let container = Mutex<ModelContainer?>(nil)
+    /// The single in-flight load; concurrent `load()` callers await it instead of loading again.
+    private let loading = Mutex<Task<Void, Error>?>(nil)
+    private let generations = Mutex<[Task<Void, Never>]>([])
 
     /// - Parameter localModelDirectory: a finished download (the URL from
     ///   `ModelState.ready`). When set, loading reads from it and never touches
@@ -27,6 +30,20 @@ final class MLXCoachModel: CoachModel {
 
     func load() async throws {
         if container.withLock({ $0 }) != nil { return }
+        // Created under the lock, so two callers can never start two loads of the weights.
+        let task = loading.withLock { current -> Task<Void, Error> in
+            if let current { return current }
+            let task = Task { try await self.performLoad() }
+            current = task
+            return task
+        }
+        // The load itself is unstructured: one caller being cancelled must not cancel it for the others.
+        try await task.value
+    }
+
+    private func performLoad() async throws {
+        defer { loading.withLock { $0 = nil } }
+        if container.withLock({ $0 }) != nil { return }
         // Registry entries carry model-specific settings (e.g. Gemma 4's
         // `<turn|>` end-of-turn token); unknown ids get a plain configuration.
         let configuration = LLMRegistry.shared.configuration(id: modelID)
@@ -37,6 +54,12 @@ final class MLXCoachModel: CoachModel {
             configuration: configuration
         )
         container.withLock { $0 = loaded }
+    }
+
+    func waitUntilIdle() async {
+        let tasks = generations.withLock { $0 }
+        for task in tasks { await task.value }
+        generations.withLock { current in current.removeAll { task in tasks.contains { $0 == task } } }
     }
 
     func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
@@ -65,6 +88,7 @@ final class MLXCoachModel: CoachModel {
                 }
             }
             continuation.onTermination = { _ in task.cancel() }
+            generations.withLock { $0.append(task) }
         }
     }
 

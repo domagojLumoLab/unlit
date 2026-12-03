@@ -2,6 +2,7 @@ import BackgroundTasks
 import Combine
 import Foundation
 import os
+import Synchronization
 
 /// Generates the next 7 morning messages ahead of time and schedules them as local notifications,
 /// because a local notification cannot run the on-device model when it fires.
@@ -78,17 +79,22 @@ final class MorningMessageScheduler {
 
     /// Generates (or reuses) the messages for the next 7 delivery times and schedules them.
     /// Overlapping calls run one after another.
-    func refresh(now: Date) async {
+    ///
+    /// `allowAI: false` (background refresh) never touches the model: stored messages are kept and
+    /// missing or stale days get the template, so the 7 notifications are re-scheduled quickly and the
+    /// model is left for the next foreground refresh. Cancelling the caller cancels the refresh.
+    func refresh(now: Date, allowAI: Bool = true) async {
         let previous = inFlight
         let task = Task { @MainActor in
             await previous?.value
-            await self.performRefresh(now: now)
+            await self.performRefresh(now: now, allowAI: allowAI)
         }
         inFlight = task
-        await task.value
+        // Unstructured task above (so queued refreshes chain), hence cancellation is forwarded by hand.
+        await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     }
 
-    private func performRefresh(now: Date) async {
+    private func performRefresh(now: Date, allowAI: Bool) async {
         guard let profile = try? await profiles.load() else {
             await notifications.removeAll(prefix: Self.idPrefix)
             return
@@ -100,6 +106,7 @@ final class MorningMessageScheduler {
 
         let fingerprint = Self.fingerprint(profile: profile, slips: slips, language: language)
         let changed = defaults.string(forKey: Self.fingerprintKey) != fingerprint
+        // Without AI, only a changed profile makes a stored message stale.
         let stored = (try? await messages.messages(from: today, to: slotDays.last ?? today)) ?? []
         let storedByDay = Dictionary(stored.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
 
@@ -109,15 +116,18 @@ final class MorningMessageScheduler {
 
         var result: [MorningMessage] = []
         for (moment, day) in targets {
-            if !changed, let existing = storedByDay[day], existing.isAIGenerated {
+            if Task.isCancelled { return }
+            if !changed, let existing = storedByDay[day], existing.isAIGenerated || !allowAI {
                 result.append(existing)
             } else {
-                result.append(await generate(for: moment, day: day, profile: profile, slips: slips))
+                result.append(await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: allowAI))
             }
         }
+        if Task.isCancelled { return }
         do {
             try await messages.replaceMessages(result)
-            defaults.set(fingerprint, forKey: Self.fingerprintKey)
+            // After a template-only pass the fingerprint stays old, so the next foreground refresh regenerates with AI.
+            if allowAI { defaults.set(fingerprint, forKey: Self.fingerprintKey) }
         } catch {
             Self.log.error("Saving morning messages failed: \(String(describing: error))")
         }
@@ -191,7 +201,9 @@ final class MorningMessageScheduler {
 
     // MARK: - Generation
 
-    private func generate(for moment: Date, day: Date, profile: QuitProfile, slips: [Slip]) async -> MorningMessage {
+    private func generate(
+        for moment: Date, day: Date, profile: QuitProfile, slips: [Slip], allowAI: Bool = true
+    ) async -> MorningMessage {
         // The profile as it will be on that day (a quit date may be reached in between).
         let projected = ProgressCalculator.reachQuitDateIfNeeded(profile: profile, now: moment)
         if case .preparing(let quitDate) = projected.phase {
@@ -204,8 +216,12 @@ final class MorningMessageScheduler {
         let snapshot = ProgressCalculator.snapshot(profile: projected, slips: slips, now: moment, calendar: calendar)
         // Before the first milestone there is no fact; the sentence is dropped (template and prompt).
         let fact = catalog.fact(forHours: snapshot.hoursSmokeFree, language: language)
+        let task = CoachTask.morning(snapshot: snapshot, profile: projected, fact: fact)
+        guard allowAI else {
+            return MorningMessage(date: day, text: coach.templateReply(for: task).text, isAIGenerated: false)
+        }
         var reply: CoachReply?
-        for await event in coach.run(.morning(snapshot: snapshot, profile: projected, fact: fact)) {
+        for await event in coach.run(task) {
             if case .finished(let finished) = event { reply = finished }
         }
         guard let reply, !reply.text.isEmpty else {
@@ -235,18 +251,39 @@ final class MorningMessageScheduler {
 
     /// Call once during launch, before the app finishes launching.
     func registerBackgroundRefresh() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, using: nil) { [weak self, clock] task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, using: nil) { [weak self] task in
             let completion = BackgroundTaskCompletion(task)
-            let work = Task { @MainActor in
-                await self?.refresh(now: clock())
-                self?.scheduleBackgroundRefresh()
-                completion.finish(success: !Task.isCancelled)
+            guard let self else {
+                completion.finish(success: false)
+                return
             }
-            task.expirationHandler = { work.cancel() }
+            let expire = MainActor.assumeIsolated {
+                // Queue the next run first, as Apple recommends, so it survives an expiration.
+                self.scheduleBackgroundRefresh()
+                return self.startBackgroundRefresh { completion.finish(success: $0) }
+            }
+            task.expirationHandler = expire
         }
     }
 
-    /// Asks the system for a refresh around the next morning slot minus an hour of slack.
+    /// Starts a template-only refresh and returns the expiration handler. `complete` is called exactly
+    /// once: with `true` when the work finishes, or with `false` at expiration, which also cancels the work.
+    func startBackgroundRefresh(complete: @escaping @Sendable (Bool) -> Void) -> @Sendable () -> Void {
+        let once = OneShot(complete)
+        let clock = self.clock
+        // The BGTask launch handler is not async, so the refresh runs in a Task; the handler returned
+        // below is what lets the system's expiration stop it.
+        let work = Task { @MainActor [weak self] in
+            await self?.refresh(now: clock(), allowAI: false)
+            once.fire(!Task.isCancelled)
+        }
+        return {
+            work.cancel()
+            once.fire(false)
+        }
+    }
+
+    /// Asks the system for a refresh at least 12 hours from now (the system picks the actual time).
     func scheduleBackgroundRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
         request.earliestBeginDate = clock().addingTimeInterval(12 * 3600)
@@ -255,6 +292,22 @@ final class MorningMessageScheduler {
         } catch {
             Self.log.error("Background refresh request failed: \(String(describing: error))")
         }
+    }
+}
+
+/// Runs its action at most once, whichever caller comes first.
+final class OneShot: Sendable {
+    private let action: @Sendable (Bool) -> Void
+    private let fired = Mutex(false)
+
+    init(_ action: @escaping @Sendable (Bool) -> Void) { self.action = action }
+
+    func fire(_ success: Bool) {
+        let first = fired.withLock { fired -> Bool in
+            defer { fired = true }
+            return !fired
+        }
+        if first { action(success) }
     }
 }
 

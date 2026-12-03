@@ -31,6 +31,7 @@ final class CoachService: Sendable {
     private let language: AppLanguage
     private let regionCode: String?
     private let timeout: Duration
+    private let idleTimeout: Duration
     private let builder = PromptBuilder()
     private let warmup = Mutex(WarmupState.idle)
     private let fallbackCounter = Mutex(0)
@@ -52,7 +53,8 @@ final class CoachService: Sendable {
         crisis: CrisisDetector,
         language: AppLanguage,
         regionCode: String?,
-        timeout: Duration = .seconds(20)
+        timeout: Duration = .seconds(20),
+        idleTimeout: Duration = .seconds(10)
     ) {
         self.model = model
         self.catalog = catalog
@@ -61,6 +63,7 @@ final class CoachService: Sendable {
         self.language = language
         self.regionCode = regionCode
         self.timeout = timeout
+        self.idleTimeout = idleTimeout
     }
 
     // MARK: - Warm-up
@@ -88,22 +91,45 @@ final class CoachService: Sendable {
     }
 
     private func warmUp(_ model: any CoachModel) async {
+        // The warm-up's load and generation take the same gate as every run, so a run racing
+        // `prepare()` at launch can never load the weights twice in parallel.
         do {
-            try await model.load()
+            try await gate.acquire()
         } catch {
-            Self.log.error("Warm-up load failed: \(String(describing: error))")
             warmup.withLock { $0 = .idle }
             return
         }
+        var loaded = false
         do {
-            try await gate.acquire()
-            defer { gate.release() }
+            try await model.load()
+            loaded = true
             let stream = model.stream(system: builder.system(language: language), user: "Hi", maxTokens: Self.warmupMaxTokens)
             for try await _ in stream {}
         } catch {
-            Self.log.error("Warm-up generation failed: \(String(describing: error))")
+            Self.log.error("Warm-up failed: \(String(describing: error))")
         }
-        warmup.withLock { $0 = .done }
+        await releaseWhenIdle(model)
+        // A failed load leaves it retryable; a failed generation after a good load does not.
+        warmup.withLock { $0 = loaded ? .done : .idle }
+    }
+
+    /// Releases the gate only once the model has really stopped generating, so the next queued
+    /// generation never starts its prefill while the previous one is still on the GPU. The wait is
+    /// bounded by `idleTimeout`: a model whose generation never terminates is logged and abandoned
+    /// rather than blocking every later run forever (they would then overlap it).
+    private func releaseWhenIdle(_ model: any CoachModel) async {
+        // Unstructured tasks, so the wait is not cut short when the calling task was cancelled.
+        let finished = OneShotSignal()
+        let idle = Task { await model.waitUntilIdle(); finished.fire(true) }
+        let timer = Task { [idleTimeout] in
+            try? await Task.sleep(for: idleTimeout)
+            finished.fire(false)
+        }
+        let becameIdle = await finished.value()
+        idle.cancel()
+        timer.cancel()
+        if !becameIdle { Self.log.error("Model still generating after \(String(describing: self.idleTimeout)); releasing the gate anyway") }
+        gate.release()
     }
 
     /// Waits for a warm-up already in flight; never starts one.
@@ -143,19 +169,25 @@ final class CoachService: Sendable {
                 try Task.checkCancellation()
                 // Queued here, so an SOS or craving run waits for at most the generation in progress.
                 try await self.gate.acquire()
-                defer { self.gate.release() }
+            } catch {
+                race.resolve(.failed(String(describing: error)))
+                return
+            }
+            do {
                 try await model.load()
                 // A cancelled consumer must not start a generation, even if `load()` ignored cancellation.
                 try Task.checkCancellation()
                 var text = ""
                 for try await token in model.stream(system: system, user: prompt.text, maxTokens: Self.maxTokens) {
-                    guard race.emit(token, to: continuation) else { return }
+                    guard race.emit(token, to: continuation) else { break }
                     text += token
                 }
                 race.resolve(.completed(text))
             } catch {
                 race.resolve(.failed(String(describing: error)))
             }
+            // Held until the model's producer has really stopped, even after a timeout or cancel.
+            await self.releaseWhenIdle(model)
         }
         let timer = Task { [timeout] in
             do {
@@ -209,6 +241,9 @@ final class CoachService: Sendable {
             : "\(template) \(line.name): \(line.phone)"
         return CoachReply(text: text, source: .crisis)
     }
+
+    /// The template reply for `task`, with no model involved (background refresh, no AI).
+    func templateReply(for task: CoachTask) -> CoachReply { fallbackReply(for: task) }
 
     private func fallbackReply(for task: CoachTask) -> CoachReply {
         let text: String
@@ -330,6 +365,37 @@ private final class GenerationGate: Sendable {
             return state.waiters.removeFirst()
         }
         next?.continuation.resume()
+    }
+}
+
+/// Fires once with the first value; later `fire`s are ignored.
+private final class OneShotSignal: Sendable {
+    private struct State: ~Copyable {
+        var value: Bool?
+        var waiter: CheckedContinuation<Bool, Never>?
+    }
+
+    private let state = Mutex(State())
+
+    func fire(_ value: Bool) {
+        let waiter: CheckedContinuation<Bool, Never>? = state.withLock { state in
+            guard state.value == nil else { return nil }
+            state.value = value
+            defer { state.waiter = nil }
+            return state.waiter
+        }
+        waiter?.resume(returning: value)
+    }
+
+    func value() async -> Bool {
+        await withCheckedContinuation { continuation in
+            let ready: Bool? = state.withLock { state in
+                if let value = state.value { return value }
+                state.waiter = continuation
+                return nil
+            }
+            if let ready { continuation.resume(returning: ready) }
+        }
     }
 }
 
