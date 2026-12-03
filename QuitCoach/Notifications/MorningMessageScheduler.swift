@@ -22,6 +22,8 @@ final class MorningMessageScheduler {
     /// Default for the evening reminder (`EveningReminder`, changed in Settings).
     nonisolated static let defaultEveningTime = DateComponents(hour: 21, minute: 0)
 
+    /// The brand name; it is not translated.
+    nonisolated static let notificationTitle = "Unlit"
     private static let idPrefix = "morning-"
     private static let days = 7
     private static let fingerprintKey = "MorningMessageScheduler.fingerprint"
@@ -139,7 +141,7 @@ final class MorningMessageScheduler {
             guard let message = byDay[calendar.startOfDay(for: slot)] else { continue }
             let at = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
             do {
-                try await notifications.add(id: Self.notificationID(for: slot, calendar: calendar), title: "Quit Coach", body: message.text, at: at)
+                try await notifications.add(id: Self.notificationID(for: slot, calendar: calendar), title: Self.notificationTitle, body: message.text, at: at)
             } catch {
                 Self.log.error("Scheduling notification failed: \(String(describing: error))")
             }
@@ -219,7 +221,7 @@ final class MorningMessageScheduler {
             let left = calendar.dateComponents(
                 [.day], from: calendar.startOfDay(for: moment), to: calendar.startOfDay(for: quitDate)
             ).day ?? 0
-            let text = Countdown.text(daysLeft: max(0, left), reason: profile.reasons.first, language: language)
+            let text = catalog.countdownText(daysLeft: max(0, left), reason: profile.reasons.first, language: language)
             return MorningMessage(date: day, text: text, isAIGenerated: false)
         }
         let snapshot = ProgressCalculator.snapshot(profile: projected, slips: slips, now: moment, calendar: calendar)
@@ -344,33 +346,4 @@ private struct BackgroundTaskCompletion: @unchecked Sendable {
     let task: any BackgroundTaskProtocol
     init(_ task: any BackgroundTaskProtocol) { self.task = task }
     func finish(success: Bool) { task.setTaskCompleted(success: success) }
-}
-
-/// Pre-quit-date messages: a countdown with the person's first reason.
-enum Countdown {
-    static func text(daysLeft: Int, reason: String?, language: AppLanguage) -> String {
-        let strings = Strings.for(language)
-        let head = daysLeft == 0
-            ? strings.today
-            : strings.inDays.replacingOccurrences(of: "{n}", with: "\(daysLeft) \(daysLeft == 1 ? strings.one : strings.many)")
-        let cleaned = reason?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .trimmingCharacters(in: CharacterSet(charactersIn: ".!?;,:"))
-        guard let cleaned, !cleaned.isEmpty else { return head }
-        return head + " " + strings.reason.replacingOccurrences(of: "{r}", with: cleaned)
-    }
-
-    private struct Strings {
-        let one: String, many: String, inDays: String, today: String, reason: String
-
-        static func `for`(_ language: AppLanguage) -> Strings {
-            switch language {
-            case .en: Strings(one: "day", many: "days", inDays: "Good morning! Your quit day is in {n}.", today: "Good morning! Today is your quit day.", reason: "Remember why: {r}.")
-            case .de: Strings(one: "Tag", many: "Tagen", inDays: "Guten Morgen! Dein Rauchstopp-Tag ist in {n}.", today: "Guten Morgen! Heute ist dein Rauchstopp-Tag.", reason: "Denk an deinen Grund: {r}.")
-            case .fr: Strings(one: "jour", many: "jours", inDays: "Bonjour ! Votre jour d'arrêt est dans {n}.", today: "Bonjour ! Aujourd'hui, c'est votre jour d'arrêt.", reason: "Rappelez-vous pourquoi : {r}.")
-            case .es: Strings(one: "día", many: "días", inDays: "¡Buenos días! Tu día para dejar de fumar es en {n}.", today: "¡Buenos días! Hoy es tu día para dejar de fumar.", reason: "Recuerda por qué: {r}.")
-            case .it: Strings(one: "giorno", many: "giorni", inDays: "Buongiorno! Il tuo giorno per smettere è tra {n}.", today: "Buongiorno! Oggi è il tuo giorno per smettere.", reason: "Ricorda perché: {r}.")
-            }
-        }
-    }
 }

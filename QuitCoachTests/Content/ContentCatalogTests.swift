@@ -108,4 +108,62 @@ struct ContentCatalogTests {
             }
         }
     }
+
+    // MARK: - Countdown (before the quit date)
+
+    @Test func countdownKinds_haveTemplatesInAllFiveLanguages() {
+        for language in AppLanguage.allCases {
+            for kind in [FallbackKind.countdown, .countdownToday] {
+                let raw = catalog.rawFallbackVariants(kind: kind, language: language) ?? []
+                #expect(Set(raw).count >= 5, "\(kind) \(language)")
+                for text in raw {
+                    #expect(text.contains("{reason}"), "\(kind) \(language): \(text)")
+                    #expect(text.contains("{days}") == (kind == .countdown), "\(kind) \(language): \(text)")
+                }
+            }
+            for count in [1, 2, 5] {
+                #expect(!catalog.countdownUnit(daysLeft: count, language: language).isEmpty, "\(language) \(count)")
+            }
+            #expect(catalog.countdownUnit(daysLeft: 1, language: language) != catalog.countdownUnit(daysLeft: 2, language: language))
+        }
+    }
+
+    @Test func countdownText_inEveryLanguage_namesTheDaysAndTheReason() {
+        for language in AppLanguage.allCases {
+            for left in [1, 3] {
+                let text = catalog.countdownText(daysLeft: left, reason: "my kids.", language: language)
+                let unit = catalog.countdownUnit(daysLeft: left, language: language)
+                #expect(text.contains("\(left) \(unit)"), "\(language): \(text)")
+                #expect(text.contains("my kids"), "\(language): \(text)")
+                #expect(!text.contains("my kids.."), "trailing punctuation is trimmed: \(text)")
+                #expect(!text.contains("{"), "\(language): \(text)")
+            }
+            let today = catalog.countdownText(daysLeft: 0, reason: nil, language: language)
+            #expect(!today.isEmpty && !today.contains("{"), "\(language): \(today)")
+            #expect(!today.contains("  "), "\(language): \(today)")
+        }
+    }
+
+    @Test func countdownText_englishWording() {
+        let one = catalog.countdownText(daysLeft: 1, reason: " Health! ", language: .en)
+        #expect(one.contains("1 day") && !one.contains("1 days"), "\(one)")
+        #expect(one.contains("Health") && !one.contains("Health!"))
+        let many = catalog.countdownText(daysLeft: 3, reason: nil, language: .en)
+        #expect(many.contains("3 days"))
+        #expect(!many.lowercased().contains("reason"), "no dangling reason sentence: \(many)")
+        let today = catalog.countdownText(daysLeft: 0, reason: "Health", language: .en)
+        #expect(today.lowercased().contains("today") || today.lowercased().contains("here"), "\(today)")
+    }
+
+    @Test func countdownKinds_containNoForbiddenTerms() {
+        let filter = SafetyFilter()
+        for language in AppLanguage.allCases {
+            for kind in [FallbackKind.countdown, .countdownToday] {
+                for text in catalog.rawFallbackVariants(kind: kind, language: language) ?? [] {
+                    let verdict = filter.check(reply: text, language: language, allowedNumbers: [])
+                    #expect(verdict == .ok, "\(kind) \(language): \(text) -> \(verdict)")
+                }
+            }
+        }
+    }
 }

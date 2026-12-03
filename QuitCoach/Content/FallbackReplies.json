@@ -220,5 +220,101 @@
       "A domande come questa risponde meglio un medico o un farmacista che conosce la tua salute. Chiedi a loro.",
       "Porta questa domanda al tuo medico o a un farmacista. Potranno risponderti in sicurezza e in base alla tua situazione personale."
     ]
+  },
+  "countdown": {
+    "en": [
+      "Good morning! Your quit day is in {days}. Remember why: {reason}.",
+      "Morning! You're getting ready, and your quit day is in {days}. Your reason: {reason}.",
+      "Hello! In {days} it's your quit day. Keep this in mind today: {reason}.",
+      "A new day begins. Your quit day is in {days}, and there's no rush. What matters to you: {reason}.",
+      "Hi there! Your quit day is in {days}. You can think of this whenever you need it: {reason}."
+    ],
+    "de": [
+      "Guten Morgen! Dein Rauchstopp-Tag ist in {days}. Denk an deinen Grund: {reason}.",
+      "Morgen! Du bereitest dich vor, und dein Rauchstopp-Tag ist in {days}. Dein Grund: {reason}.",
+      "Hallo! In {days} ist dein Rauchstopp-Tag. Behalte heute im Kopf: {reason}.",
+      "Ein neuer Tag beginnt. Dein Rauchstopp-Tag ist in {days}, und du musst dich nicht hetzen. Das ist dir wichtig: {reason}.",
+      "Hallo! Dein Rauchstopp-Tag ist in {days}. Du kannst daran denken, wann immer du es brauchst: {reason}."
+    ],
+    "fr": [
+      "Bonjour ! Ton jour d'arrêt est dans {days}. Rappelle-toi pourquoi : {reason}.",
+      "Salut ! Tu te prépares, et ton jour d'arrêt est dans {days}. Ta raison : {reason}.",
+      "Bonjour ! Dans {days}, c'est ton jour d'arrêt. Garde ceci en tête aujourd'hui : {reason}.",
+      "Une nouvelle journée commence. Ton jour d'arrêt est dans {days}, sans te presser. Ce qui compte pour toi : {reason}.",
+      "Coucou ! Ton jour d'arrêt est dans {days}. Tu peux y penser quand tu en as besoin : {reason}."
+    ],
+    "es": [
+      "¡Buenos días! Tu día para dejar de fumar es en {days}. Recuerda por qué: {reason}.",
+      "¡Buen día! Te estás preparando, y tu día para dejar de fumar es en {days}. Tu motivo: {reason}.",
+      "¡Hola! En {days} llega tu día para dejar de fumar. Ten presente hoy: {reason}.",
+      "Empieza un nuevo día. Tu día para dejar de fumar es en {days}, sin prisa. Lo que te importa: {reason}.",
+      "¡Hola! Tu día para dejar de fumar es en {days}. Puedes pensar en esto cuando lo necesites: {reason}."
+    ],
+    "it": [
+      "Buongiorno! Il tuo giorno per smettere è tra {days}. Ricorda perché: {reason}.",
+      "Buongiorno! Ti stai preparando, e il tuo giorno per smettere è tra {days}. Il tuo motivo: {reason}.",
+      "Ciao! Tra {days} arriva il tuo giorno per smettere. Tieni a mente oggi: {reason}.",
+      "Inizia un nuovo giorno. Il tuo giorno per smettere è tra {days}, senza fretta. Ciò che conta per te: {reason}.",
+      "Ciao! Il tuo giorno per smettere è tra {days}. Puoi pensarci quando ti serve: {reason}."
+    ]
+  },
+  "countdownToday": {
+    "en": [
+      "Good morning! Today is your quit day. Remember why: {reason}.",
+      "Morning! Your quit day is here. Your reason: {reason}.",
+      "Hello, and welcome to your quit day. Keep this in mind: {reason}.",
+      "Today is the day you chose. Take it one hour at a time. What matters to you: {reason}.",
+      "Good morning. It's your quit day, and you're ready for it. Hold on to this: {reason}."
+    ],
+    "de": [
+      "Guten Morgen! Heute ist dein Rauchstopp-Tag. Denk an deinen Grund: {reason}.",
+      "Morgen! Dein Rauchstopp-Tag ist da. Dein Grund: {reason}.",
+      "Hallo und willkommen an deinem Rauchstopp-Tag. Behalte im Kopf: {reason}.",
+      "Heute ist der Tag, den du dir ausgesucht hast. Nimm ihn Stunde für Stunde. Das ist dir wichtig: {reason}.",
+      "Guten Morgen. Es ist dein Rauchstopp-Tag, und du bist bereit dafür. Halte an diesem Gedanken fest: {reason}."
+    ],
+    "fr": [
+      "Bonjour ! Aujourd'hui, c'est ton jour d'arrêt. Rappelle-toi pourquoi : {reason}.",
+      "Salut ! Ton jour d'arrêt est arrivé. Ta raison : {reason}.",
+      "Bonjour, et bienvenue dans ton jour d'arrêt. Garde ceci en tête : {reason}.",
+      "Aujourd'hui, c'est le jour que tu as choisi. Avance heure après heure. Ce qui compte pour toi : {reason}.",
+      "Bonjour. C'est ton jour d'arrêt, et tu as tout ce qu'il faut pour le vivre. Accroche-toi à ceci : {reason}."
+    ],
+    "es": [
+      "¡Buenos días! Hoy es tu día para dejar de fumar. Recuerda por qué: {reason}.",
+      "¡Buen día! Ha llegado tu día para dejar de fumar. Tu motivo: {reason}.",
+      "Hola. Hoy empieza tu camino sin tabaco. Ten presente: {reason}.",
+      "Hoy es el día que elegiste. Ve hora a hora. Lo que te importa: {reason}.",
+      "Buenos días. Es tu día para dejar de fumar, y tienes lo necesario para vivirlo. Aférrate a esto: {reason}."
+    ],
+    "it": [
+      "Buongiorno! Oggi è il tuo giorno per smettere. Ricorda perché: {reason}.",
+      "Ciao! È arrivato il tuo giorno per smettere. Il tuo motivo: {reason}.",
+      "Ciao, e buon inizio nel tuo giorno per smettere. Tieni a mente: {reason}.",
+      "Oggi è il giorno che hai scelto. Vai un'ora alla volta. Ciò che conta per te: {reason}.",
+      "Buongiorno. È il tuo giorno per smettere, e hai ciò che serve per viverlo. Aggrappati a questo: {reason}."
+    ]
+  },
+  "countdownUnit": {
+    "en": [
+      "day",
+      "days"
+    ],
+    "de": [
+      "Tag",
+      "Tagen"
+    ],
+    "fr": [
+      "jour",
+      "jours"
+    ],
+    "es": [
+      "día",
+      "días"
+    ],
+    "it": [
+      "giorno",
+      "giorni"
+    ]
   }
 }

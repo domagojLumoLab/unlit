@@ -2,6 +2,8 @@ import Foundation
 
 enum FallbackKind: String, CaseIterable, Sendable {
     case morning, craving, eveningGood, eveningSlip, crisis, medical
+    /// Before the quit date: "your quit day is in {days}" (`countdown`), or on the day itself.
+    case countdown, countdownToday
 }
 
 struct RecoveryFact: Decodable, Equatable, Sendable {
@@ -68,6 +70,30 @@ struct ContentCatalog: Sendable {
         guard !list.isEmpty else { return "" }
         let wrapped = ((index % list.count) + list.count) % list.count
         return list[wrapped]
+    }
+
+    /// The unit after the number in a countdown, "day" or "days" (in the case that follows "in" in
+    /// every language, e.g. German "Tag" / "Tagen"). The list holds the singular, then the plural.
+    func countdownUnit(daysLeft: Int, language: AppLanguage) -> String {
+        let units = fallbacks["countdownUnit"]?[language.rawValue]
+            ?? fallbacks["countdownUnit"]?[AppLanguage.en.rawValue] ?? []
+        guard units.count == 2 else { return "" }
+        return daysLeft == 1 ? units[0] : units[1]
+    }
+
+    /// The pre-quit-date morning message: a countdown with the person's first reason. The variant
+    /// follows the number of days, so consecutive mornings read differently. Without a reason the
+    /// reason sentence is dropped.
+    func countdownText(daysLeft: Int, reason: String?, language: AppLanguage) -> String {
+        let left = max(0, daysLeft)
+        let cleaned = reason?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".!?;,:"))
+        let template = fallback(left == 0 ? .countdownToday : .countdown, language: language, index: left)
+        return CoachService.render(template, values: [
+            "days": "\(left) \(countdownUnit(daysLeft: left, language: language))",
+            "reason": cleaned,
+        ])
     }
 
     func crisisLine(regionCode: String?) -> CrisisLine {
