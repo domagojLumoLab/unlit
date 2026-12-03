@@ -4,23 +4,34 @@ import Testing
 @testable import QuitCoach
 
 private final class FakeFetcher: ModelFetcher, @unchecked Sendable {
-    var fractions: [Double] = []
-    var error: Error?
-    private(set) var calls = 0
+    var files = [RemoteFile(path: "config.json", size: 100), RemoteFile(path: "sub/weights.bin", size: 300)]
+    /// Per-call sleep before the fetch finishes (non-cooperative: cancellation is swallowed).
+    var delays: [Duration] = []
+    var failOnce: (path: String, error: Error)?
+    var listError: Error?
+    private(set) var fetched: [String] = []
     private(set) var wifiOnlyValues: [Bool] = []
 
-    func download(
-        repo: String, to directory: URL, wifiOnly: Bool,
-        progress: @escaping @Sendable (Double) -> Void
-    ) async throws {
-        calls += 1
+    func listFiles(repo: String, wifiOnly: Bool) async throws -> [RemoteFile] {
         wifiOnlyValues.append(wifiOnly)
-        for fraction in fractions {
-            progress(fraction)
-            try await Task.sleep(for: .milliseconds(40))
+        if let listError { throw listError }
+        return files
+    }
+
+    func fetch(
+        repo: String, file: RemoteFile, to destination: URL, wifiOnly: Bool,
+        progress: @escaping @Sendable (Int64) -> Void
+    ) async throws {
+        fetched.append(file.path)
+        let call = fetched.count - 1
+        progress(file.size / 2)
+        try? await Task.sleep(for: call < delays.count ? delays[call] : .milliseconds(40))
+        if let failure = failOnce, failure.path == file.path {
+            failOnce = nil
+            throw failure.error
         }
-        if let error { throw error }
-        try Data("x".utf8).write(to: directory.appending(path: "config.json"))
+        progress(file.size)
+        try Data(count: Int(file.size)).write(to: destination)
     }
 }
 
@@ -52,7 +63,6 @@ struct ModelDownloadServiceTests {
 
     @Test func progress_publishesFractions_thenReady() async {
         let fetcher = FakeFetcher()
-        fetcher.fractions = [0.25, 0.5, 1.0]
         let service = makeService(fetcher)
         var seen: [ModelState] = []
         let cancellable = service.state.sink { seen.append($0) }
@@ -61,11 +71,12 @@ struct ModelDownloadServiceTests {
         cancellable.cancel()
 
         #expect(seen.first == .notDownloaded)
-        #expect(seen.contains(.downloading(fraction: 0.5)))
+        #expect(seen.contains(.downloading(fraction: 0.625)))
         guard case .ready(let url) = final else { Issue.record("not ready: \(final)"); return }
-        #expect(FileManager.default.fileExists(atPath: url.appending(path: "config.json").path))
+        #expect(FileManager.default.fileExists(atPath: url.appending(path: "sub/weights.bin").path))
         #expect((try? url.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup == true)
         #expect(fetcher.wifiOnlyValues == [true])
+        #expect(fetcher.fetched == ["config.json", "sub/weights.bin"])
     }
 
     @Test func noSpace_failsBeforeDownloading() {
@@ -75,35 +86,77 @@ struct ModelDownloadServiceTests {
         var latest: ModelState = .notDownloaded
         _ = service.state.sink { latest = $0 }
         guard case .failed = latest else { Issue.record("expected failed: \(latest)"); return }
-        #expect(fetcher.calls == 0)
+        #expect(fetcher.fetched.isEmpty)
     }
 
     @Test func fetcherThrowsOffline_goesToWaitingForWiFi() async {
         let fetcher = FakeFetcher()
-        fetcher.error = URLError(.notConnectedToInternet)
+        fetcher.listError = URLError(.notConnectedToInternet)
         let service = makeService(fetcher)
         service.start()
         let final = await waitFor(service) { $0 == .waitingForWiFi }
         #expect(final == .waitingForWiFi)
     }
 
-    @Test func restartAfterFailure_resumes() async {
+    @Test func restartAfterFailure_resumes_withoutRefetchingCompleteFiles() async {
         let fetcher = FakeFetcher()
-        fetcher.error = URLError(.notConnectedToInternet)
+        fetcher.failOnce = ("sub/weights.bin", URLError(.networkConnectionLost))
         let service = makeService(fetcher)
         service.start()
         _ = await waitFor(service) { $0 == .waitingForWiFi }
+        #expect(fetcher.fetched == ["config.json", "sub/weights.bin"])
 
-        fetcher.error = nil
         service.start()
         let final = await waitFor(service) { if case .ready = $0 { true } else { false } }
         guard case .ready = final else { Issue.record("not ready: \(final)"); return }
-        #expect(fetcher.calls == 2)
+        // config.json was complete on disk and is not fetched again.
+        #expect(fetcher.fetched == ["config.json", "sub/weights.bin", "sub/weights.bin"])
+    }
+
+    @Test func partialFile_isNotTreatedAsComplete() async throws {
+        let fetcher = FakeFetcher()
+        let service = makeService(fetcher)
+        let dir = root.appending(path: "gemma-4-e2b-it-4bit")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data(count: 50).write(to: dir.appending(path: "config.json")) // wrong size
+        service.start()
+        _ = await waitFor(service) { if case .ready = $0 { true } else { false } }
+        #expect(fetcher.fetched.contains("config.json"))
+    }
+
+    @Test func cancelThenImmediateStart_lateOldRunDoesNotCorruptState() async {
+        let fetcher = FakeFetcher()
+        // Old run's first fetch ends late (and normally); the new run's is slower still.
+        fetcher.delays = [.milliseconds(80), .milliseconds(400), .milliseconds(40)]
+        let service = makeService(fetcher)
+        var seen: [ModelState] = []
+        let cancellable = service.state.sink { seen.append($0) }
+        service.start()
+        try? await Task.sleep(for: .milliseconds(20))
+        service.cancel()
+        service.start()
+        try? await Task.sleep(for: .milliseconds(200)) // old run has finished by now
+        guard case .downloading = seen.last else {
+            Issue.record("old run changed state: \(String(describing: seen.last))"); return
+        }
+        let final = await waitFor(service) { if case .ready = $0 { true } else { false } }
+        cancellable.cancel()
+        guard case .ready = final else { Issue.record("not ready: \(final)"); return }
+        // After the restart, state never went back to 0.x progress from the old run
+        // nor to notDownloaded: sequence is notDownloaded, d(0), notDownloaded (cancel), d(0), ...
+        let cancelIndex = seen.dropFirst().firstIndex(of: .notDownloaded) ?? 0
+        let afterRestart = seen.dropFirst(cancelIndex + 2) // skip cancel and the new run's d(0)
+        #expect(!afterRestart.contains(.notDownloaded), "\(seen)")
+    }
+
+    @Test func deviceFreeSpace_createsMissingDirectory() {
+        let missing = root.appending(path: "fresh/Application Support")
+        #expect(!FileManager.default.fileExists(atPath: missing.path))
+        #expect(ModelDownloadService.deviceFreeSpace(at: missing) > 0)
     }
 
     @Test func existingModelOnDisk_isReadyImmediately() async {
         let fetcher = FakeFetcher()
-        fetcher.fractions = [1.0]
         let first = makeService(fetcher)
         first.start()
         _ = await waitFor(first) { if case .ready = $0 { true } else { false } }
@@ -112,6 +165,6 @@ struct ModelDownloadServiceTests {
         var latest: ModelState = .notDownloaded
         _ = second.state.sink { latest = $0 }
         guard case .ready = latest else { Issue.record("expected ready: \(latest)"); return }
-        #expect(fetcher.calls == 1)
+        #expect(fetcher.fetched.count == 2)
     }
 }

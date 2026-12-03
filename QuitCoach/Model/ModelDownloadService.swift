@@ -9,12 +9,22 @@ protocol ModelDownloading: AnyObject {
     func deleteModel() throws
 }
 
+struct RemoteFile: Equatable, Sendable {
+    let path: String
+    let size: Int64
+}
+
+/// Lists a repo's files and downloads one file at a time, so the service can
+/// skip files that are already complete on disk.
 protocol ModelFetcher: Sendable {
-    func download(
+    func listFiles(repo: String, wifiOnly: Bool) async throws -> [RemoteFile]
+    /// Writes the whole file to `destination`; `progress` reports bytes of this file.
+    func fetch(
         repo: String,
-        to directory: URL,
+        file: RemoteFile,
+        to destination: URL,
         wifiOnly: Bool,
-        progress: @escaping @Sendable (Double) -> Void
+        progress: @escaping @Sendable (Int64) -> Void
     ) async throws
 }
 
@@ -33,7 +43,9 @@ final class ModelDownloadService: ModelDownloading {
     private let modelDirectory: URL
 
     private let subject: CurrentValueSubject<ModelState, Never>
-    private let progressSubject = PassthroughSubject<Double, Never>()
+    /// (run, fraction); values from superseded runs are dropped.
+    private let progressSubject = PassthroughSubject<(run: Int, fraction: Double), Never>()
+    private var currentRun = 0
     private var progressSubscription: AnyCancellable?
     private var task: Task<Void, Never>?
 
@@ -45,7 +57,7 @@ final class ModelDownloadService: ModelDownloading {
     init(
         fetcher: any ModelFetcher,
         fileManager: FileManager = .default,
-        freeSpace: @escaping () -> Int64 = ModelDownloadService.deviceFreeSpace,
+        freeSpace: @escaping () -> Int64 = { ModelDownloadService.deviceFreeSpace(at: .applicationSupportDirectory) },
         repo: String = ModelDownloadService.defaultRepo,
         rootDirectory: URL = URL.applicationSupportDirectory.appending(path: "Models"),
         progressThrottle: TimeInterval = 0.25
@@ -62,17 +74,21 @@ final class ModelDownloadService: ModelDownloading {
         // second (leading + latest value), which a plain loop would not give us.
         progressSubscription = progressSubject
             .throttle(for: .seconds(progressThrottle), scheduler: DispatchQueue.main, latest: true)
-            .sink { [weak self] fraction in
-                guard let self, case .downloading = self.subject.value else { return }
-                self.subject.send(.downloading(fraction: fraction))
+            .sink { [weak self] update in
+                guard let self, update.run == self.currentRun,
+                      case .downloading = self.subject.value else { return }
+                self.subject.send(.downloading(fraction: update.fraction))
             }
 
         if isModelOnDisk { subject.send(.ready(modelDirectory)) }
     }
 
-    nonisolated static func deviceFreeSpace() -> Int64 {
-        let values = try? URL.applicationSupportDirectory
-            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+    /// Free bytes on the volume holding `directory`. The directory is created
+    /// first: on a fresh install Application Support may not exist yet, and a
+    /// failed lookup must not read as "0 bytes free".
+    nonisolated static func deviceFreeSpace(at directory: URL) -> Int64 {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let values = try? directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         return values?.volumeAvailableCapacityForImportantUsage ?? 0
     }
 
@@ -85,7 +101,9 @@ final class ModelDownloadService: ModelDownloading {
             subject.send(.ready(modelDirectory))
             return
         }
-        guard freeSpace() >= Self.requiredFreeSpace else {
+        // Partial files already on disk need no space again.
+        let needed = max(0, Self.requiredFreeSpace - bytesOnDisk())
+        guard freeSpace() >= needed else {
             subject.send(.failed("Nema dovoljno slobodnog prostora. Potrebno je 3 GB."))
             return
         }
@@ -97,25 +115,63 @@ final class ModelDownloadService: ModelDownloading {
         }
         subject.send(.downloading(fraction: 0))
 
-        let fetcher = fetcher
-        let repo = repo
-        let directory = modelDirectory
-        // Combine ↔ async: the callback is @Sendable and may run off the main
-        // actor; Combine subjects are thread-safe, so it can feed the subject.
-        nonisolated(unsafe) let progressSubject = progressSubject
+        // Run token: a cancelled run may still finish late; only the current
+        // run may publish state, write files into place or report progress.
+        currentRun += 1
+        let run = currentRun
         task = Task { [weak self] in
             do {
-                try await fetcher.download(repo: repo, to: directory, wifiOnly: true) { fraction in
-                    progressSubject.send(min(max(fraction, 0), 1))
-                }
-                self?.finish()
+                try await self?.download(run: run)
+                self?.finish(run: run)
             } catch {
-                self?.handle(error)
+                self?.handle(error, run: run)
             }
         }
     }
 
+    /// Fetches every file that is not yet complete on disk, one at a time.
+    private func download(run: Int) async throws {
+        let fetcher = fetcher
+        let repo = repo
+        let root = modelDirectory
+        removeStalePartFiles()
+        let files = try await fetcher.listFiles(repo: repo, wifiOnly: true)
+        let total = max(files.reduce(0) { $0 + $1.size }, 1)
+        var completed: Int64 = 0
+        // Combine subjects are thread-safe, so the @Sendable callback may feed it.
+        nonisolated(unsafe) let progressSubject = progressSubject
+
+        for file in files {
+            try Task.checkCancellation()
+            let destination = root.appending(path: file.path)
+            if existingSize(at: destination) == file.size {
+                completed += file.size
+                continue
+            }
+            let temporary = root.appending(path: file.path + ".part-\(run)")
+            try fileManager.createDirectory(
+                at: temporary.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let base = completed
+            // Combine ↔ async: the per-file download reports bytes through a
+            // @Sendable callback, possibly off the main actor; each value goes
+            // into the throttled progress subject tagged with this run.
+            try await fetcher.fetch(
+                repo: repo, file: file, to: temporary, wifiOnly: true
+            ) { bytes in
+                let fraction = Double(base + min(max(bytes, 0), file.size)) / Double(total)
+                progressSubject.send((run, fraction))
+            }
+            // Move into place only when the file is complete and the run is current.
+            try Task.checkCancellation()
+            guard run == currentRun else { throw CancellationError() }
+            try? fileManager.removeItem(at: destination)
+            try fileManager.moveItem(at: temporary, to: destination)
+            completed += file.size
+        }
+    }
+
     func cancel() {
+        currentRun += 1
         task?.cancel()
         task = nil
         if case .downloading = subject.value { subject.send(.notDownloaded) }
@@ -135,6 +191,26 @@ final class ModelDownloadService: ModelDownloading {
         fileManager.fileExists(atPath: modelDirectory.appending(path: Self.completionMarker).path)
     }
 
+    private func existingSize(at url: URL) -> Int64? {
+        (try? fileManager.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value
+    }
+
+    private func bytesOnDisk() -> Int64 {
+        guard let enumerator = fileManager.enumerator(at: modelDirectory, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
+        var total: Int64 = 0
+        for case let url as URL in enumerator {
+            total += Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        }
+        return total
+    }
+
+    private func removeStalePartFiles() {
+        guard let enumerator = fileManager.enumerator(at: modelDirectory, includingPropertiesForKeys: nil) else { return }
+        for case let url as URL in enumerator where url.lastPathComponent.contains(".part-") {
+            try? fileManager.removeItem(at: url)
+        }
+    }
+
     private func prepareDirectory() throws {
         try fileManager.createDirectory(at: modelDirectory, withIntermediateDirectories: true)
         var directory = modelDirectory
@@ -143,8 +219,8 @@ final class ModelDownloadService: ModelDownloading {
         try directory.setResourceValues(values)
     }
 
-    private func finish() {
-        guard case .downloading = subject.value else { return }
+    private func finish(run: Int) {
+        guard run == currentRun, case .downloading = subject.value else { return }
         task = nil
         let marker = modelDirectory.appending(path: Self.completionMarker)
         guard fileManager.createFile(atPath: marker.path, contents: Data()) else {
@@ -154,8 +230,8 @@ final class ModelDownloadService: ModelDownloading {
         subject.send(.ready(modelDirectory))
     }
 
-    private func handle(_ error: Error) {
-        guard case .downloading = subject.value else { return } // cancelled
+    private func handle(_ error: Error, run: Int) {
+        guard run == currentRun, case .downloading = subject.value else { return } // stale or cancelled
         task = nil
         if error is CancellationError {
             subject.send(.notDownloaded)

@@ -1,32 +1,59 @@
 import Foundation
 import HuggingFace
 
-/// Downloads a model snapshot with swift-huggingface's `HubClient` over a
+/// Lists and downloads single files with swift-huggingface's `HubClient` over a
 /// `URLSession` that refuses expensive (cellular, hotspot) and constrained
-/// (Low Data Mode) networks when `wifiOnly` is set.
+/// (Low Data Mode) networks when `wifiOnly` is set. File-by-file granularity
+/// lets `ModelDownloadService` skip files that are already complete.
 struct HubModelFetcher: ModelFetcher {
-    func download(
-        repo: String,
-        to directory: URL,
-        wifiOnly: Bool,
-        progress: @escaping @Sendable (Double) -> Void
-    ) async throws {
-        guard let repoID = Repo.ID(rawValue: repo) else {
-            throw CocoaError(.fileReadInvalidFileName)
+    func listFiles(repo: String, wifiOnly: Bool) async throws -> [RemoteFile] {
+        let repoID = try Self.repoID(repo)
+        let (client, session) = Self.makeClient(wifiOnly: wifiOnly)
+        defer { session.finishTasksAndInvalidate() }
+        return try await client.listFiles(in: repoID).compactMap { entry in
+            guard entry.type == .file, let size = entry.effectiveSize else { return nil }
+            return RemoteFile(path: entry.path, size: Int64(size))
         }
+    }
+
+    func fetch(
+        repo: String,
+        file: RemoteFile,
+        to destination: URL,
+        wifiOnly: Bool,
+        progress: @escaping @Sendable (Int64) -> Void
+    ) async throws {
+        let repoID = try Self.repoID(repo)
+        let (client, session) = Self.makeClient(wifiOnly: wifiOnly)
+        defer { session.finishTasksAndInvalidate() }
+
+        // Combine ↔ async: HubClient reports through a `Progress` object, not
+        // an async sequence; a small polling task turns it into callbacks that
+        // the service feeds into its Combine progress pipeline.
+        let tracker = Progress(totalUnitCount: file.size)
+        let poller = Task {
+            while !Task.isCancelled {
+                progress(tracker.completedUnitCount)
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+        defer { poller.cancel() }
+        _ = try await client.downloadFile(
+            at: file.path, from: repoID, to: destination, progress: tracker)
+    }
+
+    private static func repoID(_ repo: String) throws -> Repo.ID {
+        guard let id = Repo.ID(rawValue: repo) else { throw CocoaError(.fileReadInvalidFileName) }
+        return id
+    }
+
+    private static func makeClient(wifiOnly: Bool) -> (HubClient, URLSession) {
         let configuration = URLSessionConfiguration.default
         configuration.allowsExpensiveNetworkAccess = !wifiOnly
         configuration.allowsConstrainedNetworkAccess = !wifiOnly
         configuration.waitsForConnectivity = false
         let session = URLSession(configuration: configuration)
-        defer { session.finishTasksAndInvalidate() }
-
-        // No HubCache: files land as a plain directory the MLX loader can read.
-        let client = HubClient(session: session, cache: nil)
-        _ = try await client.downloadSnapshot(
-            of: repoID,
-            to: directory,
-            progressHandler: { @MainActor in progress($0.fractionCompleted) }
-        )
+        // No HubCache: files land as plain files the MLX loader can read.
+        return (HubClient(session: session, cache: nil), session)
     }
 }
