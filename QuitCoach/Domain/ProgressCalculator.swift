@@ -38,15 +38,16 @@ enum ProgressCalculator {
         return profile.bankedSavings + max(0, accrued - spent)
     }
 
-    /// `totalSmokeFreeDays` is the calendar days since `savingsAccrualStart` minus the distinct
-    /// calendar days on which a slip was logged since then (never negative). When there is no
+    /// `totalSmokeFreeDays` is the completed calendar days since `savingsAccrualStart` minus the distinct
+    /// calendar days before today on which a slip was logged since then (never negative). When there is no
     /// accrual start it falls back to `daysSmokeFree`. Days smoke-free before a `setNewQuitDate`
     /// pause are not stored in the profile, so they are not included.
     static func snapshot(profile: QuitProfile, slips: [Slip], now: Date, calendar: Calendar) -> ProgressSnapshot {
         let days: Int
         let hours: Double
         let notSmoked: Int
-        if let start = profile.streakStart {
+        let isQuit = profile.phase == .quit
+        if isQuit, let start = profile.streakStart {
             days = calendarDays(from: start, to: now, calendar: calendar)
             hours = max(0, now.timeIntervalSince(start) / 3600)
             let raw = days * profile.cigarettesPerDay - slipCigarettes(slips, after: start, now: now)
@@ -61,7 +62,7 @@ enum ProgressCalculator {
         if let accrual = profile.savingsAccrualStart {
             let span = calendarDays(from: accrual, to: now, calendar: calendar)
             let slipDays = Set(
-                slips.filter { $0.date > accrual && $0.date <= now }
+                slips.filter { $0.date > accrual && $0.date < calendar.startOfDay(for: now) }
                     .map { calendar.startOfDay(for: $0.date) }
             ).count
             total = max(0, span - slipDays)
@@ -78,24 +79,25 @@ enum ProgressCalculator {
         )
     }
 
-    /// `restart` resets the streak to the slip date; `continueAndLog` leaves the profile unchanged.
-    /// Savings are never touched here.
+    /// `restart` moves the streak start forward to the slip date; a slip earlier than the current
+    /// streak start (backdated, or before the quit date) never moves it backwards. While preparing,
+    /// the streak is untouched. `continueAndLog` leaves the profile unchanged. Slips dated in the
+    /// future are the caller's responsibility. Savings are never touched here.
     static func applySlip(_ slip: Slip, to profile: QuitProfile) -> QuitProfile {
         var p = profile
-        if profile.relapseMode == .restart {
-            p.streakStart = slip.date
-        }
+        guard profile.phase == .quit, profile.relapseMode == .restart else { return p }
+        p.streakStart = max(profile.streakStart ?? slip.date, slip.date)
         return p
     }
 
     /// Banks current savings (net of slips), stops accrual and enters the preparing phase.
-    /// `slips` and `calendar` are needed to compute the net current savings.
+    /// `slips` and `calendar` are required to compute the net current savings.
     static func setNewQuitDate(
         _ date: Date,
         profile: QuitProfile,
         now: Date,
-        slips: [Slip] = [],
-        calendar: Calendar = .current
+        slips: [Slip],
+        calendar: Calendar
     ) -> QuitProfile {
         var p = profile
         p.bankedSavings = money(profile: profile, slips: slips, now: now, calendar: calendar)

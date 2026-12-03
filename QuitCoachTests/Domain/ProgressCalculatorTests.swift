@@ -52,7 +52,7 @@ struct ProgressCalculatorTests {
         #expect(s.moneySaved >= before.moneySaved - Decimal(string: "0.25")!)
         #expect(s.moneySaved == Decimal(string: "24.75")!)
         #expect(s.cigarettesNotSmoked == 0)
-        #expect(s.totalSmokeFreeDays == 4)
+        #expect(s.totalSmokeFreeDays == 5)
     }
 
     @Test func slip_continue_keepsDays() {
@@ -96,10 +96,59 @@ struct ProgressCalculatorTests {
     }
 
     @Test func dstAndTimezone_dayCountStable() {
-        let start = date(2026, 3, 29, 23, 30, tz: "Europe/Zagreb")
-        let now = date(2026, 3, 31, 8, 0, tz: "America/New_York")
-        let s = ProgressCalculator.snapshot(profile: profile(start: start), slips: [], now: now, calendar: calendar("America/New_York"))
-        #expect(s.daysSmokeFree == 2)
+        // Zagreb: 30 Mar 00:30 (CEST, after the 29 Mar DST switch). New York: 29 Mar 18:30.
+        let start = date(2026, 3, 30, 0, 30, tz: "Europe/Zagreb")
+        // New York: 31 Mar 03:00 (= Zagreb 31 Mar 09:00).
+        let now = date(2026, 3, 31, 3, 0, tz: "America/New_York")
+        let p = profile(start: start)
+        let ny = ProgressCalculator.snapshot(profile: p, slips: [], now: now, calendar: calendar("America/New_York"))
+        #expect(ny.daysSmokeFree == 2)
+        let zagreb = ProgressCalculator.snapshot(profile: p, slips: [], now: now, calendar: calendar("Europe/Zagreb"))
+        #expect(zagreb.daysSmokeFree == 1)
+    }
+
+    @Test func slip_backdated_doesNotLengthenStreak() {
+        let p = profile(start: date(2026, 3, 1, 9))
+        let late = Slip(id: UUID(), date: date(2026, 3, 5, 9), cigarettes: 1, trigger: nil)
+        let backdated = Slip(id: UUID(), date: date(2026, 3, 3, 9), cigarettes: 1, trigger: nil)
+        let afterLate = ProgressCalculator.applySlip(late, to: p)
+        #expect(afterLate.streakStart == late.date)
+        let afterBackdated = ProgressCalculator.applySlip(backdated, to: afterLate)
+        #expect(afterBackdated.streakStart == late.date)
+    }
+
+    @Test func slip_beforeQuitDate_doesNotMoveStreakStart() {
+        let quit = date(2026, 3, 10, 8)
+        let p = profile(start: quit)
+        let slip = Slip(id: UUID(), date: date(2026, 3, 2, 8), cigarettes: 1, trigger: nil)
+        #expect(ProgressCalculator.applySlip(slip, to: p).streakStart == quit)
+    }
+
+    @Test func slip_today_doesNotReduceTotalSmokeFreeDays() {
+        let now = date(2026, 3, 6, 9)
+        let p = profile(start: date(2026, 3, 1, 9), mode: .continueAndLog)
+        let today = Slip(id: UUID(), date: date(2026, 3, 6, 8), cigarettes: 1, trigger: nil)
+        let earlier = Slip(id: UUID(), date: date(2026, 3, 3, 12), cigarettes: 1, trigger: nil)
+        let a = ProgressCalculator.snapshot(profile: p, slips: [today], now: now, calendar: calendar())
+        #expect(a.totalSmokeFreeDays == 5)
+        let b = ProgressCalculator.snapshot(profile: p, slips: [today, earlier], now: now, calendar: calendar())
+        #expect(b.totalSmokeFreeDays == 4)
+    }
+
+    @Test func preparing_slipAndSnapshot_reportNoStreak() {
+        var p = profile(start: date(2026, 3, 1, 9))
+        p.phase = .preparing(quitDate: date(2026, 3, 20, 8))
+        p.bankedSavings = 15
+        p.savingsAccrualStart = nil
+        let slip = Slip(id: UUID(), date: date(2026, 3, 5, 9), cigarettes: 1, trigger: nil)
+        let after = ProgressCalculator.applySlip(slip, to: p)
+        #expect(after.streakStart == p.streakStart)
+        // streakStart left over from before must not produce a streak while preparing
+        let s = ProgressCalculator.snapshot(profile: after, slips: [slip], now: date(2026, 3, 8, 9), calendar: calendar())
+        #expect(s.daysSmokeFree == 0)
+        #expect(s.hoursSmokeFree == 0)
+        #expect(s.cigarettesNotSmoked == 0)
+        #expect(s.moneySaved == 15)
     }
 
     @Test func futureStreakStart_neverNegative() {
