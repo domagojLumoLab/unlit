@@ -293,6 +293,15 @@ struct MorningMessageSchedulerTests {
         #expect(h.center.items.count == 7)
     }
 
+    @Test func invalidMorningTime_deliveryDatesTerminate_withNoSlots() {
+        // `bySettingHour: 25` returns nil for every day; the search must give up, not loop forever.
+        let h = harness(profile: nil, model: nil)
+        h.scheduler.morningTime = DateComponents(hour: 25, minute: 0)
+        #expect(h.scheduler.deliveryDates(after: Self.now).isEmpty)
+        h.scheduler.morningTime = DateComponents(hour: 8, minute: 0)
+        #expect(h.scheduler.deliveryDates(after: Self.now).count == 7)
+    }
+
     @Test func noProfile_refreshSchedulesNothing_todayMessageNotEmpty() async {
         let h = harness(profile: nil, model: nil)
         await h.scheduler.refresh(now: Self.now)

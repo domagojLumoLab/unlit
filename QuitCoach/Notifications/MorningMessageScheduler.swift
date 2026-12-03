@@ -146,16 +146,20 @@ final class MorningMessageScheduler {
         }
     }
 
-    /// The next 7 occurrences of `morningTime` strictly after `now`.
-    private func deliveryDates(after now: Date) -> [Date] {
+    /// The next 7 occurrences of `morningTime` strictly after `now`. A time the calendar cannot build
+    /// (an hour or minute out of range) yields no slot for any day, so the search is bounded: it
+    /// looks at most `days + 1` days ahead and then returns what it found.
+    func deliveryDates(after now: Date) -> [Date] {
         var dates: [Date] = []
         var day = calendar.startOfDay(for: now)
-        while dates.count < Self.days {
+        // Today's slot may already have passed, hence one more day than `days`.
+        for _ in 0...Self.days {
             if let slot = calendar.date(
                 bySettingHour: morningTime.hour ?? 8, minute: morningTime.minute ?? 0, second: 0, of: day
             ), slot > now {
                 dates.append(slot)
             }
+            if dates.count == Self.days { break }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
