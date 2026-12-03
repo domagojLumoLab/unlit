@@ -32,11 +32,20 @@ struct ContentCatalogTests {
     @Test func everyFallbackKind_hasAtLeastFivePerLanguage() {
         for kind in FallbackKind.allCases {
             for language in AppLanguage.allCases {
-                let variants = Set((0..<5).map { catalog.fallback(kind, language: language, index: $0) })
-                #expect(variants.count == 5, "\(kind) \(language)")
-                #expect(!variants.contains(""))
+                let raw = catalog.rawFallbackVariants(kind: kind, language: language)
+                #expect(raw != nil, "\(kind) has no own entry for \(language)")
+                #expect(Set(raw ?? []).count >= 5, "\(kind) \(language)")
+                #expect(!(raw ?? []).contains(""))
             }
         }
+    }
+
+    @Test func rawFallbackCheck_reportsMissingLanguage() throws {
+        let json = #"{"crisis":{"en":["a","b","c","d","e"]}}"#
+        let table = try JSONDecoder().decode([String: [String: [String]]].self, from: Data(json.utf8))
+        #expect(ContentCatalog.rawVariants(in: table, kind: .crisis, language: .en)?.count == 5)
+        #expect(ContentCatalog.rawVariants(in: table, kind: .crisis, language: .it) == nil)
+        #expect(ContentCatalog.rawVariants(in: table, kind: .medical, language: .en) == nil)
     }
 
     @Test func morningTemplates_havePlaceholders() {

@@ -77,7 +77,19 @@ struct ContentCatalog: Sendable {
         return line
     }
 
+    /// The language's own variants, with no English fallback; nil when the entry is missing.
+    func rawFallbackVariants(kind: FallbackKind, language: AppLanguage) -> [String]? {
+        Self.rawVariants(in: fallbacks, kind: kind, language: language)
+    }
+
+    static func rawVariants(in table: [String: [String: [String]]], kind: FallbackKind, language: AppLanguage) -> [String]? {
+        table[kind.rawValue]?[language.rawValue]
+    }
+
+    /// Runtime lookup; falls back to English for resilience.
     private func variants(_ kind: FallbackKind, _ language: AppLanguage) -> [String] {
-        fallbacks[kind.rawValue]?[language.rawValue] ?? fallbacks[kind.rawValue]?[AppLanguage.en.rawValue] ?? []
+        rawFallbackVariants(kind: kind, language: language)
+            ?? rawFallbackVariants(kind: kind, language: .en)
+            ?? []
     }
 }
