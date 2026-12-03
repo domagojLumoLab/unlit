@@ -81,7 +81,8 @@ struct AppEnvironment {
             profiles: store, journal: store, messages: store,
             notifications: SystemNotificationCenterClient(), catalog: catalog, language: language,
             coachService: coach,
-            modelDownload: ModelDownloadService(fetcher: HubModelFetcher(), repo: repo, rootDirectory: root)
+            modelDownload: ModelDownloadService(
+                fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: WiFiAvailability.live())
         )
     }
 

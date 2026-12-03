@@ -41,12 +41,86 @@ struct ModelDownloadServiceTests {
     private let root = FileManager.default.temporaryDirectory
         .appending(path: "ModelDownloadServiceTests-\(UUID().uuidString)")
 
+    private let defaults = UserDefaults(suiteName: "ModelDownloadServiceTests-\(UUID().uuidString)")!
+
     private func makeService(
-        _ fetcher: FakeFetcher, freeSpace: Int64 = 10_000_000_000
+        _ fetcher: FakeFetcher, freeSpace: Int64 = 10_000_000_000,
+        wifi: AnyPublisher<Bool, Never> = Empty().eraseToAnyPublisher()
     ) -> ModelDownloadService {
         ModelDownloadService(
             fetcher: fetcher, freeSpace: { freeSpace },
-            rootDirectory: root, progressThrottle: 0.01)
+            rootDirectory: root, progressThrottle: 0.01, defaults: defaults, wifiAvailable: wifi)
+    }
+
+    // MARK: - Final review I-4: resume
+
+    @Test func waitingForWiFi_resumesWhenWiFiAppears() async {
+        let fetcher = FakeFetcher()
+        fetcher.failOnce = ("sub/weights.bin", URLError(.notConnectedToInternet))
+        let wifi = PassthroughSubject<Bool, Never>()
+        let service = makeService(fetcher, wifi: wifi.eraseToAnyPublisher())
+        service.start()
+        _ = await waitFor(service) { $0 == .waitingForWiFi }
+        wifi.send(false) // still cellular: nothing happens
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(fetcher.fetched == ["config.json", "sub/weights.bin"])
+
+        wifi.send(true)
+        let final = await waitFor(service) { if case .ready = $0 { true } else { false } }
+        guard case .ready = final else { Issue.record("not ready: \(final)"); return }
+        #expect(fetcher.fetched == ["config.json", "sub/weights.bin", "sub/weights.bin"])
+    }
+
+    @Test func relaunch_resumeIfNeeded_continuesAWantedDownload() async {
+        let fetcher = FakeFetcher()
+        fetcher.failOnce = ("sub/weights.bin", URLError(.networkConnectionLost))
+        let first = makeService(fetcher)
+        first.start()
+        _ = await waitFor(first) { $0 == .waitingForWiFi }
+
+        // A new process: the state starts as .notDownloaded, the "wanted" flag survives.
+        let second = makeService(fetcher)
+        second.resumeIfNeeded()
+        let final = await waitFor(second) { if case .ready = $0 { true } else { false } }
+        guard case .ready = final else { Issue.record("not ready: \(final)"); return }
+        // config.json was already complete and is not fetched again.
+        #expect(fetcher.fetched == ["config.json", "sub/weights.bin", "sub/weights.bin"])
+    }
+
+    @Test func resumeIfNeeded_neverStartsADownloadNobodyAskedFor() async {
+        let fetcher = FakeFetcher()
+        let wifi = PassthroughSubject<Bool, Never>()
+        let service = makeService(fetcher, wifi: wifi.eraseToAnyPublisher())
+        service.resumeIfNeeded()
+        wifi.send(true)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(fetcher.fetched.isEmpty)
+        #expect(fetcher.wifiOnlyValues.isEmpty)
+    }
+
+    @Test func cancelledOrDeleted_doesNotResume() async throws {
+        let fetcher = FakeFetcher()
+        fetcher.delays = [.milliseconds(300)]
+        let wifi = PassthroughSubject<Bool, Never>()
+        let service = makeService(fetcher, wifi: wifi.eraseToAnyPublisher())
+        service.start()
+        try? await Task.sleep(for: .milliseconds(20))
+        service.cancel()
+        wifi.send(true)
+        service.resumeIfNeeded()
+        try? await Task.sleep(for: .milliseconds(50))
+        var latest: ModelState = .downloading(fraction: 0)
+        let sub = service.state.sink { latest = $0 }
+        #expect(latest == .notDownloaded)
+
+        service.start()
+        _ = await waitFor(service) { if case .ready = $0 { true } else { false } }
+        try service.deleteModel()
+        service.resumeIfNeeded()
+        wifi.send(true)
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(latest == .notDownloaded)
+        sub.cancel()
     }
 
     private func waitFor(

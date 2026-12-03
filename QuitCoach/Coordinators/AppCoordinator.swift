@@ -64,6 +64,8 @@ final class AppCoordinator {
             return
         }
         bindLaunchServicesOnce()
+        // A download the person started (onboarding, Settings) and did not cancel picks up again.
+        environment.modelDownload.resumeIfNeeded()
         flow = profile == nil ? .onboarding : .main
         // Notification permission and the first refresh wait for the end of onboarding.
         if profile != nil {
@@ -106,11 +108,13 @@ final class AppCoordinator {
                 }
             },
             // Combine ↔ async: back in the foreground the coach may use the model again; the warm-up
-            // is re-armed (it is a no-op once done) because a background cancel may have cut it short.
+            // is re-armed (it is a no-op once done) because a background cancel may have cut it short,
+            // and an unfinished model download resumes (iOS drops it while the app is suspended).
             foreground.sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     coach.resume()
                     self?.startModelWarmUp()
+                    self?.environment.modelDownload.resumeIfNeeded()
                 }
             },
         ]

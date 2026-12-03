@@ -11,10 +11,12 @@ final class FakeModelDownloader: ModelDownloading {
     private(set) var startCalls = 0
     private(set) var cancelCalls = 0
     private(set) var deleteCalls = 0
+    private(set) var resumeCalls = 0
     struct DeleteError: Error {}
     var deleteFails = false
     func start() { startCalls += 1 }
     func cancel() { cancelCalls += 1 }
+    func resumeIfNeeded() { resumeCalls += 1 }
     func deleteModel() throws {
         deleteCalls += 1
         if deleteFails { throw DeleteError() }
@@ -196,6 +198,19 @@ struct CoordinatorTests {
 
         foreground.send()
         #expect(!coach.isSuspended)
+    }
+
+    /// Final review I-4: an unfinished download resumes on launch and on every foreground.
+    @Test func startAndForeground_resumeTheModelDownload() async throws {
+        let downloader = FakeModelDownloader(.waitingForWiFi)
+        let foreground = PassthroughSubject<Void, Never>()
+        let coordinator = AppCoordinator(
+            environment: .test(downloader: downloader), scheduleBackgroundRefresh: {},
+            foreground: foreground.eraseToAnyPublisher())
+        await coordinator.start()
+        #expect(downloader.resumeCalls == 1)
+        foreground.send()
+        #expect(downloader.resumeCalls == 2)
     }
 
     @Test func launchInBackground_suspendsCoach() async {

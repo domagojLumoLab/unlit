@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import Network
 
 @MainActor
 protocol ModelDownloading: AnyObject {
@@ -7,6 +8,9 @@ protocol ModelDownloading: AnyObject {
     func start()
     func cancel()
     func deleteModel() throws
+    /// Restarts a download the person asked for and did not cancel or delete, when it is not running
+    /// or done (launch, foreground). Does nothing otherwise.
+    func resumeIfNeeded()
 }
 
 struct RemoteFile: Equatable, Sendable {
@@ -32,6 +36,12 @@ protocol ModelFetcher: Sendable {
 
 /// Downloads the coach model once, Wi-Fi only, and publishes its state.
 /// The app keeps working without AI while the state is anything but `.ready`.
+///
+/// Resuming: once the person started the download (onboarding, Settings, Retry) it is "wanted"
+/// (stored in `UserDefaults`) until they cancel it or delete the model. A wanted download that is not
+/// running or done restarts by itself: when usable Wi-Fi appears (`wifiAvailable`, an `NWPathMonitor`
+/// in the app) and on launch and foreground (`resumeIfNeeded()`, called by `AppCoordinator`). Files
+/// already complete on disk are never fetched again.
 @MainActor
 final class ModelDownloadService: ModelDownloading {
     nonisolated static let requiredFreeSpace: Int64 = 3_000_000_000
@@ -39,12 +49,15 @@ final class ModelDownloadService: ModelDownloading {
     nonisolated static var requiredFreeSpaceGB: Int { Int(requiredFreeSpace / 1_000_000_000) }
     static let defaultRepo = "mlx-community/gemma-4-e2b-it-4bit"
     static let completionMarker = ".download-complete"
+    static let wantedKey = "ModelDownloadService.wanted"
 
     private let fetcher: any ModelFetcher
     private let fileManager: FileManager
     private let freeSpace: () -> Int64
     private let repo: String
     private let modelDirectory: URL
+    private let defaults: UserDefaults
+    private var wifiSubscription: AnyCancellable?
 
     private let subject: CurrentValueSubject<ModelState, Never>
     /// (run, fraction); values from superseded runs are dropped.
@@ -64,9 +77,12 @@ final class ModelDownloadService: ModelDownloading {
         freeSpace: @escaping () -> Int64 = { ModelDownloadService.deviceFreeSpace(at: .applicationSupportDirectory) },
         repo: String = ModelDownloadService.defaultRepo,
         rootDirectory: URL = URL.applicationSupportDirectory.appending(path: "Models"),
-        progressThrottle: TimeInterval = 0.25
+        progressThrottle: TimeInterval = 0.25,
+        defaults: UserDefaults = .standard,
+        wifiAvailable: AnyPublisher<Bool, Never> = Empty().eraseToAnyPublisher()
     ) {
         self.fetcher = fetcher
+        self.defaults = defaults
         self.fileManager = fileManager
         self.freeSpace = freeSpace
         self.repo = repo
@@ -85,6 +101,29 @@ final class ModelDownloadService: ModelDownloading {
             }
 
         if isModelOnDisk { subject.send(.ready(modelDirectory)) }
+
+        // Combine ↔ async: network reachability is a long-lived stream of path changes; each time
+        // usable Wi-Fi appears, a wanted download that is waiting restarts (the download itself is async).
+        // The publisher delivers on the main queue.
+        wifiSubscription = wifiAvailable
+            .filter { $0 }
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated { self?.resumeIfNeeded() }
+            }
+    }
+
+    /// True once the person asked for the model, until they cancel or delete it.
+    private var isWanted: Bool {
+        get { defaults.bool(forKey: Self.wantedKey) }
+        set { defaults.set(newValue, forKey: Self.wantedKey) }
+    }
+
+    func resumeIfNeeded() {
+        guard isWanted else { return }
+        switch subject.value {
+        case .notDownloaded, .waitingForWiFi, .failed(.network): start()
+        case .downloading, .ready, .failed(.notEnoughSpace), .failed(.other): return
+        }
     }
 
     /// Free bytes on the volume holding `directory`. The directory is created
@@ -97,6 +136,7 @@ final class ModelDownloadService: ModelDownloading {
     }
 
     func start() {
+        isWanted = true
         switch subject.value {
         case .downloading, .ready: return
         case .notDownloaded, .waitingForWiFi, .failed: break
@@ -174,7 +214,9 @@ final class ModelDownloadService: ModelDownloading {
         }
     }
 
+    /// Stops the download; it no longer resumes by itself.
     func cancel() {
+        isWanted = false
         currentRun += 1
         task?.cancel()
         task = nil
@@ -182,7 +224,7 @@ final class ModelDownloadService: ModelDownloading {
     }
 
     func deleteModel() throws {
-        cancel()
+        cancel() // also clears "wanted": a deleted model never comes back by itself
         if fileManager.fileExists(atPath: modelDirectory.path) {
             try fileManager.removeItem(at: modelDirectory)
         }
@@ -257,5 +299,29 @@ final class ModelDownloadService: ModelDownloading {
         default:
             return false
         }
+    }
+}
+
+/// Whether usable Wi-Fi (or Ethernet) is available: a satisfied path that is neither expensive
+/// (cellular, personal hotspot) nor constrained (Low Data Mode). Same rule as the download's
+/// Wi-Fi-only session (`HubModelFetcher`).
+enum WiFiAvailability {
+    static func live() -> AnyPublisher<Bool, Never> {
+        let subject = CurrentValueSubject<Bool?, Never>(nil)
+        let monitor = NWPathMonitor()
+        // Combine subjects are thread-safe; the monitor reports on its own queue.
+        nonisolated(unsafe) let sink = subject
+        monitor.pathUpdateHandler = { path in
+            sink.send(path.status == .satisfied && !path.isExpensive && !path.isConstrained)
+        }
+        monitor.start(queue: DispatchQueue(label: "com.lumolab.quitcoach.wifi"))
+        // Combine ↔ async: path updates arrive on the monitor's queue; they are hopped to the main
+        // queue for the main-actor download service. The monitor lives as long as the subscription.
+        return subject
+            .compactMap { $0 }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .handleEvents(receiveCancel: { monitor.cancel() })
+            .eraseToAnyPublisher()
     }
 }
