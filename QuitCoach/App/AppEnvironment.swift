@@ -1,0 +1,112 @@
+import Combine
+import Foundation
+
+/// The app's services, wired once at launch. Later view models get what they need from here.
+@MainActor
+struct AppEnvironment {
+    let profiles: any ProfileStore
+    let journal: any JournalStore
+    let messages: any MessageStore
+    let notifications: any NotificationCenterClient
+    let catalog: ContentCatalog
+    let language: AppLanguage
+    let coachService: CoachService
+    let modelDownload: any ModelDownloading
+    let scheduler: MorningMessageScheduler
+
+    /// Profile changes (onboarding, settings, slips) that the scheduler reacts to.
+    private let profileChangeSubject = PassthroughSubject<QuitProfile, Never>()
+    var profileChanges: AnyPublisher<QuitProfile, Never> { profileChangeSubject.eraseToAnyPublisher() }
+
+    init(
+        profiles: any ProfileStore,
+        journal: any JournalStore,
+        messages: any MessageStore,
+        notifications: any NotificationCenterClient,
+        catalog: ContentCatalog,
+        language: AppLanguage,
+        coachService: CoachService,
+        modelDownload: any ModelDownloading,
+        defaults: UserDefaults = .standard
+    ) {
+        self.profiles = profiles
+        self.journal = journal
+        self.messages = messages
+        self.notifications = notifications
+        self.catalog = catalog
+        self.language = language
+        self.coachService = coachService
+        self.modelDownload = modelDownload
+        scheduler = MorningMessageScheduler(
+            coach: coachService, profiles: profiles, journal: journal, messages: messages,
+            notifications: notifications, catalog: catalog, language: language, defaults: defaults
+        )
+    }
+
+    func publishProfileChange(_ profile: QuitProfile) { profileChangeSubject.send(profile) }
+
+    /// The closure view models (Tasks 11 and 13) receive instead of the environment.
+    var onProfileChange: (QuitProfile) -> Void {
+        { [profileChangeSubject] in profileChangeSubject.send($0) }
+    }
+
+    // MARK: - Live
+
+    static func live() -> AppEnvironment {
+        let store: SwiftDataStore
+        do {
+            store = try SwiftDataStore(inMemory: false)
+        } catch {
+            // The app still has to open; data of this session is not persisted.
+            // swiftlint:disable:next force_try
+            store = try! SwiftDataStore(inMemory: true)
+        }
+        let language = AppLanguage.resolve(preferred: Locale.preferredLanguages)
+        let catalog = ContentCatalog()
+        let repo = ModelDownloadService.defaultRepo
+        let root = URL.applicationSupportDirectory.appending(path: "Models")
+        // Same folder `ModelDownloadService` writes to; loading fails (template fallback) until it is complete.
+        let modelDirectory = root.appending(path: repo.split(separator: "/").last.map(String.init) ?? repo)
+        let model = MLXCoachModel(modelID: repo, modelDirectory: root, localModelDirectory: modelDirectory)
+        let coach = CoachService(
+            model: model, catalog: catalog, filter: SafetyFilter(), crisis: CrisisDetector(),
+            language: language, regionCode: Locale.current.region?.identifier
+        )
+        return AppEnvironment(
+            profiles: store, journal: store, messages: store,
+            notifications: SystemNotificationCenterClient(), catalog: catalog, language: language,
+            coachService: coach,
+            modelDownload: ModelDownloadService(fetcher: HubModelFetcher(), repo: repo, rootDirectory: root)
+        )
+    }
+
+    #if DEBUG
+    /// In-memory store, no model, no system notifications: for SwiftUI previews.
+    static func preview() -> AppEnvironment {
+        // swiftlint:disable:next force_try
+        let store = try! SwiftDataStore(inMemory: true)
+        let catalog = ContentCatalog()
+        let coach = CoachService(
+            model: nil, catalog: catalog, filter: SafetyFilter(), crisis: CrisisDetector(),
+            language: .en, regionCode: "DE"
+        )
+        return AppEnvironment(
+            profiles: store, journal: store, messages: store, notifications: PreviewNotificationCenter(),
+            catalog: catalog, language: .en, coachService: coach,
+            modelDownload: ModelDownloadService(
+                fetcher: HubModelFetcher(), rootDirectory: URL.temporaryDirectory.appending(path: "PreviewModels")
+            ),
+            defaults: UserDefaults(suiteName: "preview-\(UUID().uuidString)") ?? .standard
+        )
+    }
+    #endif
+}
+
+#if DEBUG
+private struct PreviewNotificationCenter: NotificationCenterClient {
+    func requestAuthorization() async -> Bool { false }
+    func pendingIDs() async -> [String] { [] }
+    func add(id: String, title: String, body: String, at: DateComponents) async throws {}
+    func removeAll(prefix: String) async {}
+}
+#endif

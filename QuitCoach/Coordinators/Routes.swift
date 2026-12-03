@@ -1,0 +1,28 @@
+import Foundation
+
+enum AppFlow: Equatable {
+    case onboarding, main
+}
+
+enum OnboardingStep: Hashable {
+    case phase, quitDate, smokingHabits, reasons, notifications, modelDownload
+}
+
+/// What the person chose on the first onboarding step.
+enum PhaseChoice: Equatable {
+    case alreadyQuit(since: Date)
+    case quitOn(Date)
+}
+
+enum MainTab: Hashable {
+    case home, checkIn, settings
+}
+
+enum MainRoute: Hashable, Identifiable {
+    case sos, slip, recoveryTimeline, about
+    #if DEBUG
+    case modelLab
+    #endif
+
+    var id: Self { self }
+}
