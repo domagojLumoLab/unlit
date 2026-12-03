@@ -110,19 +110,69 @@ struct ContentCatalogTests {
         }
     }
 
-    /// The names of the regional lines are proper names of the services (or the number itself) and are
-    /// shown as they are in every language; any new entry has to be added here on purpose.
-    @Test func regionalCrisisLineNames_areProperNames() {
-        let expected: [String: String] = [
-            "DE": "TelefonSeelsorge", "AT": "TelefonSeelsorge", "CH": "Die Dargebotene Hand",
-            "FR": "3114 - Numéro national de prévention du suicide",
-            "ES": "Línea 024 de atención a la conducta suicida", "IT": "Telefono Amico",
-            "GB": "Samaritans", "IE": "Samaritans", "US": "988 Suicide & Crisis Lifeline",
-            "CA": "988 Suicide Crisis Helpline",
-        ]
-        for (region, name) in expected {
+    /// A regional line is named in the user's language where the service has an official name in it, and
+    /// by its primary name otherwise.
+    @Test func regionalCrisisLineNames_followTheLanguage_withFallbackToThePrimaryName() {
+        func name(_ region: String, _ language: AppLanguage) -> String {
+            catalog.crisisLine(regionCode: region, language: language).name
+        }
+        // Switzerland: three official names.
+        #expect(name("CH", .de) == "Die Dargebotene Hand")
+        #expect(name("CH", .en) == "Die Dargebotene Hand")
+        #expect(name("CH", .es) == "Die Dargebotene Hand")
+        #expect(name("CH", .fr) == "La Main Tendue")
+        #expect(name("CH", .it) == "Telefono Amico")
+        // Canada: an official French name.
+        #expect(name("CA", .fr) == "9-8-8 : Ligne d'aide en cas de crise de suicide")
+        #expect(name("CA", .en) == "988 Suicide Crisis Helpline")
+        #expect(name("CA", .de) == "988 Suicide Crisis Helpline")
+        // United States: an official Spanish name.
+        #expect(name("US", .es) == "Línea 988 de Prevención del Suicidio y Crisis")
+        #expect(name("US", .en) == "988 Suicide & Crisis Lifeline")
+        #expect(name("US", .fr) == "988 Suicide & Crisis Lifeline")
+        // Lines with one official name keep it everywhere.
+        for language in AppLanguage.allCases {
+            #expect(name("DE", language) == "TelefonSeelsorge")
+            #expect(name("AT", language) == "TelefonSeelsorge")
+            #expect(name("FR", language) == "3114 - Numéro national de prévention du suicide")
+            #expect(name("ES", language) == "Línea 024 de atención a la conducta suicida")
+            #expect(name("IT", language) == "Telefono Amico")
+            #expect(name("GB", language) == "Samaritans")
+            #expect(name("IE", language) == "Samaritans")
+        }
+        for region in ["DE", "AT", "CH", "FR", "ES", "IT", "GB", "IE", "US", "CA"] {
             for language in AppLanguage.allCases {
-                #expect(catalog.crisisLine(regionCode: region, language: language).name == name, "\(region) \(language)")
+                #expect(!name(region, language).isEmpty, "\(region) \(language)")
+            }
+        }
+    }
+
+    // MARK: - Typography of the content files
+
+    /// No "--", and no hyphen glued to a space inside a phrase ("Parle- leur"). German suspended hyphens
+    /// ("Geschmacks- und Geruchssinn") are correct and allowed.
+    @Test func contentStrings_haveNoBrokenHyphens() throws {
+        func strings(_ file: String) throws -> [(String, String)] {
+            let url = try #require(Bundle.main.url(forResource: file, withExtension: "json"))
+            let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+            switch object {
+            case let table as [String: [String: [String]]]:
+                return table.flatMap { kind, byLanguage in byLanguage.flatMap { lang, list in list.map { (lang, "\(kind): \($0)") } } }
+            case let facts as [[String: Any]]:
+                return facts.flatMap { fact in ((fact["text"] as? [String: String]) ?? [:]).map { ($0.key, $0.value) } }
+            default:
+                return []
+            }
+        }
+        let glued = try Regex(#"[\p{L}\p{N}]-\s|\s-[\p{L}\p{N}]"#)
+        for file in ["FallbackReplies", "RecoveryFacts"] {
+            let all = try strings(file)
+            #expect(all.count > 50, "\(file)")
+            for (language, text) in all {
+                #expect(!text.contains("--"), "\(file) \(language): \(text)")
+                if language != "de" {
+                    #expect(text.firstMatch(of: glued) == nil, "\(file) \(language): \(text)")
+                }
             }
         }
     }

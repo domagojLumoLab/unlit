@@ -28,7 +28,7 @@ struct ContentCatalog: Sendable {
     let facts: [RecoveryFact]
     private let fallbacks: [String: [String: [String]]]
     private let defaultCrisisLine: DefaultCrisisLine
-    private let crisisLines: [String: CrisisLine]
+    private let crisisLines: [String: RegionalCrisisLine]
 
     /// The line for a region without its own: one number, named in each language.
     private struct DefaultCrisisLine: Decodable {
@@ -37,9 +37,17 @@ struct ContentCatalog: Sendable {
         let url: URL
     }
 
+    /// A regional line: its primary name, plus the official names it has in other app languages.
+    private struct RegionalCrisisLine: Decodable {
+        let name: String
+        let names: [String: String]?
+        let phone: String
+        let url: URL
+    }
+
     private struct CrisisFile: Decodable {
         let `default`: DefaultCrisisLine
-        let regions: [String: CrisisLine]
+        let regions: [String: RegionalCrisisLine]
     }
 
     init(bundle: Bundle = .main) {
@@ -103,15 +111,15 @@ struct ContentCatalog: Sendable {
         ])
     }
 
-    /// The line for a region. The names of regional lines are proper names and stay as they are; the
-    /// default line (112) is named in `language`.
+    /// The line for a region, named in `language` where the service has an official name in it and by its
+    /// primary name otherwise. The default line (112) is named in each language.
     func crisisLine(regionCode: String?, language: AppLanguage) -> CrisisLine {
         guard let code = regionCode?.uppercased(), let line = crisisLines[code] else {
             let name = defaultCrisisLine.names[language.rawValue]
                 ?? defaultCrisisLine.names[AppLanguage.en.rawValue] ?? ""
             return CrisisLine(name: name, phone: defaultCrisisLine.phone, url: defaultCrisisLine.url)
         }
-        return line
+        return CrisisLine(name: line.names?[language.rawValue] ?? line.name, phone: line.phone, url: line.url)
     }
 
     /// The language's own variants, with no English fallback; nil when the entry is missing.

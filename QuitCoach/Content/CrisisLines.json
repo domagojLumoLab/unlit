@@ -3,13 +3,13 @@
   "regions": {
     "DE": {"name":"TelefonSeelsorge","phone":"0800 111 0 111","url":"https://www.telefonseelsorge.de"},
     "AT": {"name":"TelefonSeelsorge","phone":"142","url":"https://www.telefonseelsorge.at"},
-    "CH": {"name":"Die Dargebotene Hand","phone":"143","url":"https://www.143.ch"},
+    "CH": {"name":"Die Dargebotene Hand","names":{"fr":"La Main Tendue","it":"Telefono Amico"},"phone":"143","url":"https://www.143.ch"},
     "FR": {"name":"3114 - Numéro national de prévention du suicide","phone":"3114","url":"https://3114.fr"},
     "ES": {"name":"Línea 024 de atención a la conducta suicida","phone":"024","url":"https://www.sanidad.gob.es"},
     "IT": {"name":"Telefono Amico","phone":"02 2327 2327","url":"https://www.telefonoamico.it"},
     "GB": {"name":"Samaritans","phone":"116 123","url":"https://www.samaritans.org"},
     "IE": {"name":"Samaritans","phone":"116 123","url":"https://www.samaritans.ie"},
-    "US": {"name":"988 Suicide & Crisis Lifeline","phone":"988","url":"https://988lifeline.org"},
-    "CA": {"name":"988 Suicide Crisis Helpline","phone":"988","url":"https://988.ca"}
+    "US": {"name":"988 Suicide & Crisis Lifeline","names":{"es":"Línea 988 de Prevención del Suicidio y Crisis"},"phone":"988","url":"https://988lifeline.org"},
+    "CA": {"name":"988 Suicide Crisis Helpline","names":{"fr":"9-8-8 : Ligne d'aide en cas de crise de suicide"},"phone":"988","url":"https://988.ca"}
   }
 }
