@@ -96,7 +96,7 @@ struct CoachServiceTests {
 
     @Test func run_eveningCrisis_neverCallsModel_usesDefaultLineWithoutRegion() async {
         let model = ScriptedCoachModel(tokens: ["Hi"])
-        let task = CoachTask.evening(userText: "Ich will sterben", snapshot: PromptBuilderTests.snapshot())
+        let task = CoachTask.evening(userText: "Ich will sterben", snapshot: PromptBuilderTests.snapshot(), slippedToday: false)
         let result = await collect(service(model, language: .de, regionCode: nil).run(task))
         #expect(model.streamCalls == 0)
         #expect(result.reply?.source == .crisis)
@@ -141,13 +141,34 @@ struct CoachServiceTests {
     }
 
     @Test func run_eveningNilModel_returnsEveningFallback() async {
-        let task = CoachTask.evening(userText: "Good day.", snapshot: PromptBuilderTests.snapshot())
+        let task = CoachTask.evening(userText: "Good day.", snapshot: PromptBuilderTests.snapshot(), slippedToday: false)
         let result = await collect(service(nil).run(task))
         let good = (0..<Self.catalog.fallbackCount(.eveningGood, language: .en)).map {
             Self.catalog.fallback(.eveningGood, language: .en, index: $0)
         }
         #expect(result.reply?.source == .fallback)
         #expect(good.contains(result.reply?.text ?? ""))
+    }
+
+    @Test func run_eveningSlippedNilModel_returnsEveningSlipFallback() async {
+        let task = CoachTask.evening(userText: "I smoked.", snapshot: PromptBuilderTests.snapshot(), slippedToday: true)
+        let result = await collect(service(nil).run(task))
+        let slip = (0..<Self.catalog.fallbackCount(.eveningSlip, language: .en)).map {
+            Self.catalog.fallback(.eveningSlip, language: .en, index: $0)
+        }
+        #expect(result.reply?.source == .fallback)
+        #expect(slip.contains(result.reply?.text ?? ""))
+    }
+
+    @Test func run_eveningSlipped_blockedAIReplyFallsBackToSlipTemplate() async {
+        let task = CoachTask.evening(userText: "I smoked.", snapshot: PromptBuilderTests.snapshot(), slippedToday: true)
+        let model = ScriptedCoachModel(tokens: ["Just one ", "more won't hurt."])
+        let result = await collect(service(model).run(task))
+        let slip = (0..<Self.catalog.fallbackCount(.eveningSlip, language: .en)).map {
+            Self.catalog.fallback(.eveningSlip, language: .en, index: $0)
+        }
+        #expect(result.reply?.source == .fallback)
+        #expect(slip.contains(result.reply?.text ?? ""))
     }
 
     // MARK: - Morning fallback rendering

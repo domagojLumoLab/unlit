@@ -98,9 +98,23 @@ struct PromptBuilderTests {
     }
 
     @Test func evening_includesTextAndDay() {
-        let task = CoachTask.evening(userText: "Hard day, but I held on.", snapshot: Self.snapshot(days: 5, money: 30))
+        let task = CoachTask.evening(
+            userText: "Hard day, but I held on.", snapshot: Self.snapshot(days: 5, money: 30), slippedToday: false)
         let prompt = builder.user(for: task, language: .fr)
         #expect(prompt.text.contains("Hard day, but I held on."))
         #expect(prompt.allowedNumbers.contains("5"))
+        #expect(!prompt.text.contains("smoked today"))
+    }
+
+    @Test func evening_afterSlip_asksForAKindReplyWithoutJudgement() {
+        let task = CoachTask.evening(
+            userText: "I smoked after work.", snapshot: Self.snapshot(days: 0, money: 30), slippedToday: true)
+        let prompt = builder.user(for: task, language: .en)
+        #expect(prompt.text.contains("I smoked after work."))
+        #expect(prompt.text.contains("smoked today"))
+        #expect(prompt.text.contains("without judgment"))
+        #expect(prompt.text.contains("fresh start"))
+        // No new numbers beyond the day count.
+        #expect(prompt.allowedNumbers == ["0"])
     }
 }

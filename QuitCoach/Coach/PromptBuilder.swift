@@ -9,7 +9,8 @@ struct ChatTurn: Equatable, Sendable {
 enum CoachTask: Sendable {
     case morning(snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?)
     case craving(userText: String, history: [ChatTurn])
-    case evening(userText: String, snapshot: ProgressSnapshot)
+    /// `slippedToday`: a slip or smoke log since the start of today; the reply is then slip-aware.
+    case evening(userText: String, snapshot: ProgressSnapshot, slippedToday: Bool)
 }
 
 extension AppLanguage {
@@ -85,8 +86,8 @@ struct PromptBuilder: Sendable {
             return morning(snapshot: snapshot, profile: profile, fact: fact, language: language)
         case let .craving(userText, history):
             return craving(userText: userText, history: history)
-        case let .evening(userText, snapshot):
-            return evening(userText: userText, snapshot: snapshot)
+        case let .evening(userText, snapshot, slippedToday):
+            return evening(userText: userText, snapshot: snapshot, slippedToday: slippedToday)
         }
     }
 
@@ -128,12 +129,20 @@ struct PromptBuilder: Sendable {
         return (lines.joined(separator: "\n"), [])
     }
 
-    private func evening(userText: String, snapshot: ProgressSnapshot) -> (text: String, allowedNumbers: Set<String>) {
-        let lines = [
+    private func evening(
+        userText: String, snapshot: ProgressSnapshot, slippedToday: Bool
+    ) -> (text: String, allowedNumbers: Set<String>) {
+        var lines = [
             "This is the person's evening check-in. Reply warmly to what they wrote about their day.",
             "Days smoke-free: \(snapshot.daysSmokeFree).",
-            "They wrote: \(userText)",
         ]
+        if slippedToday {
+            lines.append(
+                "The person smoked today. Respond without judgment: acknowledge it kindly, and remind them "
+                    + "that tomorrow is a fresh start and that you are here."
+            )
+        }
+        lines.append("They wrote: \(userText)")
         return (lines.joined(separator: "\n"), ["\(snapshot.daysSmokeFree)"])
     }
 }
