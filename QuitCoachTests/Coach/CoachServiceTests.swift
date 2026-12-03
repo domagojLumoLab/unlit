@@ -47,7 +47,7 @@ struct CoachServiceTests {
 
     let craving = CoachTask.craving(userText: "I really want a cigarette right now.", history: [])
 
-    // MARK: - Final review I-1 (second layer, split messages)
+    // MARK: - Final review I-1 (second layer, split messages) and I-5 (background)
 
     @Test func run_modelCrisisSentinel_becomesCrisisReply_andIsNeverShown() async {
         let model = ScriptedCoachModel(tokens: ["[CRI", "SIS]"])
@@ -96,6 +96,48 @@ struct CoachServiceTests {
         #expect(model.streamCalls == 0)
         #expect(coach.fixedReply(forUserText: "tot sein", previousUserText: "Ich will")?.source == .crisis)
         #expect(coach.fixedReply(forUserText: "tot sein") == nil)
+    }
+
+    @Test func suspend_cancelsRunInFlight_andWaitsForTheModelToStop() async throws {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "It passes. ", "You can. ", "Done."], tokenDelay: .milliseconds(200))
+        let coach = service(model)
+        let run = Task { await collect(coach.run(craving)) }
+        try await Task.sleep(for: .milliseconds(250))
+        #expect(model.streamCalls == 1)
+        coach.suspend()
+        let result = await run.value
+        #expect(result.reply?.source == .fallback)
+        // Released only once the producer stopped: nothing is generating any more.
+        await model.waitUntilIdle()
+        #expect(coach.isSuspended)
+    }
+
+    @Test func suspended_runsAnswerFromTemplates_andPrepareDoesNothing() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let coach = service(model)
+        coach.suspend()
+        await coach.prepare()
+        let result = await collect(coach.run(craving))
+        #expect(result.reply?.source == .fallback)
+        #expect(model.loadCalls == 0)
+        #expect(model.streamCalls == 0)
+        // Crisis routing still works while suspended.
+        #expect(await collect(coach.run(.craving(userText: "I want to die", history: []))).reply?.source == .crisis)
+
+        coach.resume()
+        let after = await collect(coach.run(craving))
+        #expect(after.reply?.source == .ai)
+    }
+
+    @Test func suspend_cancelsWarmUp() async {
+        let model = ScriptedCoachModel(tokens: ["Hi"], loadDelay: .milliseconds(300))
+        let coach = service(model)
+        let warm = Task { await coach.prepare() }
+        try? await Task.sleep(for: .milliseconds(50))
+        coach.suspend()
+        await warm.value
+        // The load was cut short (ScriptedCoachModel's sleep is cancellable), so no generation ran.
+        #expect(model.streamCalls == 0)
     }
 
     // MARK: - Brief tests

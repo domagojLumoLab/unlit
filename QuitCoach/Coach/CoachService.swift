@@ -39,6 +39,10 @@ struct CoachReply: Equatable, Sendable {
 ///   replaces the chunks it showed with it. An empty or failed reply, a missing model, no
 ///   `.finished` within `timeout` (counted from the gate) or within `deadline` (counted from the
 ///   call, covering warm-up, queue and generation) also yields a template.
+/// - `suspend()` (the app went to the background) cancels every generation and the warm-up, and
+///   until `resume()` no new one starts: runs answer from templates, `prepare()` does nothing.
+///   Cancelled work still leaves through the generation gate and `waitUntilIdle`, so nothing new
+///   reaches the GPU while the old generation winds down.
 final class CoachService: Sendable {
     static let maxTokens = 200
     static let warmupMaxTokens = 4
@@ -56,6 +60,10 @@ final class CoachService: Sendable {
     private let builder = PromptBuilder()
     private let warmup = Mutex(WarmupState.idle)
     private let fallbackCounter = Mutex(0)
+    /// Runs in flight, cancelled together by `suspend()`.
+    private let runs = Mutex<[UInt64: Task<Void, Never>]>([:])
+    private let nextRunID = Mutex<UInt64>(0)
+    private let suspended = Mutex(false)
     /// One model generation at a time: concurrent `run`s (and the warm-up) queue here in order.
     private let gate = GenerationGate()
     private static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "coach")
@@ -98,7 +106,7 @@ final class CoachService: Sendable {
     /// never thrown. Concurrent callers share one warm-up; after a successful load it never
     /// runs again. A failed load leaves it retryable.
     func prepare() async {
-        guard let model else { return }
+        guard let model, !isSuspended else { return }
         let task: Task<Void, Never>? = warmup.withLock { state in
             switch state {
             case .done:
@@ -128,6 +136,8 @@ final class CoachService: Sendable {
         do {
             try await model.load()
             loaded = true
+            // Suspended (background) while loading: no throw-away generation on the GPU.
+            try Task.checkCancellation()
             let stream = model.stream(system: builder.system(language: language), user: "Hi", maxTokens: Self.warmupMaxTokens)
             for try await _ in stream {}
         } catch {
@@ -166,22 +176,55 @@ final class CoachService: Sendable {
         await task?.value
     }
 
+    // MARK: - Background
+
+    var isSuspended: Bool { suspended.withLock { $0 } }
+
+    /// The app went to the background, where iOS refuses GPU work: cancels every run in flight and
+    /// the warm-up, and keeps new runs off the model until `resume()`.
+    func suspend() {
+        suspended.withLock { $0 = true }
+        let inFlight = runs.withLock { Array($0.values) }
+        inFlight.forEach { $0.cancel() }
+        let warming: Task<Void, Never>? = warmup.withLock { state in
+            if case .running(let task) = state { return task }
+            return nil
+        }
+        warming?.cancel()
+    }
+
+    /// Back in the foreground: the model may be used again.
+    func resume() {
+        suspended.withLock { $0 = false }
+    }
+
     // MARK: - Run
 
     func run(_ task: CoachTask) -> AsyncStream<CoachEvent> {
         AsyncStream { continuation in
-            let work = Task {
-                let reply = await self.reply(to: task, continuation: continuation)
-                continuation.yield(.finished(reply))
-                continuation.finish()
+            let id = nextRunID.withLock { value in
+                defer { value &+= 1 }
+                return value
             }
-            continuation.onTermination = { _ in work.cancel() }
+            // Registered under the lock before it can finish, so `suspend()` always sees it.
+            runs.withLock { runs in
+                runs[id] = Task {
+                    let reply = await self.reply(to: task, continuation: continuation)
+                    continuation.yield(.finished(reply))
+                    continuation.finish()
+                    _ = self.runs.withLock { $0.removeValue(forKey: id) }
+                }
+            }
+            if isSuspended { runs.withLock { $0[id] }?.cancel() }
+            continuation.onTermination = { [weak self] _ in
+                self?.runs.withLock { $0[id] }?.cancel()
+            }
         }
     }
 
     private func reply(to task: CoachTask, continuation: AsyncStream<CoachEvent>.Continuation) async -> CoachReply {
         if let fixed = fixedReplyIfNeeded(for: task) { return fixed }
-        guard let model else { return fallbackReply(for: task) }
+        guard let model, !isSuspended else { return fallbackReply(for: task) }
 
         let prompt = builder.user(for: task, language: language)
         let system = builder.system(language: language)
@@ -195,6 +238,12 @@ final class CoachService: Sendable {
                 try await self.gate.acquire()
             } catch {
                 race.resolve(.failed(String(describing: error)))
+                return
+            }
+            // Suspended (background) while queued: hand the gate on without touching the model.
+            if self.isSuspended {
+                race.resolve(.failed("suspended"))
+                self.gate.release()
                 return
             }
             // The timeout measures this run, not the time spent queued behind another generation:
@@ -449,6 +498,12 @@ private extension CoachTask {
         case .craving(let text, _), .evening(let text, _, _): text
         }
     }
+
+    /// The person's last message in a craving task's history, for the split-crisis check.
+    var previousUserText: String? {
+        guard case .craving(_, let history) = self else { return nil }
+        return history.last { $0.role == .user }?.text
+    }
 }
 
 /// FIFO mutual exclusion for model generations. Waiting is cancellation-aware: a cancelled
@@ -541,12 +596,6 @@ private final class OneShotSignal: Sendable {
             }
             if let ready { continuation.resume(returning: ready) }
         }
-    }
-
-    /// The person's last message in a craving task's history, for the split-crisis check.
-    var previousUserText: String? {
-        guard case .craving(_, let history) = self else { return nil }
-        return history.last { $0.role == .user }?.text
     }
 }
 

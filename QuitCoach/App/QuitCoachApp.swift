@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct QuitCoachApp: App {
@@ -8,7 +9,10 @@ struct QuitCoachApp: App {
         let environment = AppEnvironment.live()
         // BGTaskScheduler only accepts registration before the app finishes launching.
         environment.scheduler.registerBackgroundRefresh()
-        _coordinator = State(initialValue: AppCoordinator(environment: environment))
+        _coordinator = State(initialValue: AppCoordinator(
+            environment: environment,
+            isInBackground: { UIApplication.shared.applicationState == .background }
+        ))
     }
 
     var body: some Scene {

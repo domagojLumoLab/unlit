@@ -16,7 +16,8 @@ struct EveningReminder: Sendable {
     /// permission nothing is scheduled (Settings tells the person how to allow notifications).
     func schedule() async {
         await notifications.removeAll(prefix: Self.idPrefix)
-        guard await notifications.requestAuthorization() else { return }
+        // Never prompts: onboarding asks once (M-9).
+        guard await notifications.permission() == .authorized else { return }
         do {
             try await notifications.addDaily(
                 id: Self.requestID,

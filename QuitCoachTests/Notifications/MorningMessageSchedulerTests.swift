@@ -27,6 +27,7 @@ struct MorningMessageSchedulerTests {
         let center: FakeNotificationCenter
         let store: InMemoryStore
         let model: ScriptedCoachModel?
+        let coach: CoachService
     }
 
     func harness(
@@ -47,10 +48,54 @@ struct MorningMessageSchedulerTests {
             catalog: Self.catalog, language: .en, calendar: Self.calendar, defaults: defaults,
             clock: { Self.now }, debounceScheduler: DispatchQueue.main, debounceInterval: debounceInterval
         )
-        return Harness(scheduler: scheduler, center: center, store: store, model: model)
+        return Harness(scheduler: scheduler, center: center, store: store, model: model, coach: coach)
     }
 
     let aiTokens = ["Good morning. ", "Keep going today."]
+
+    // MARK: - Final review I-5: background cancellation
+
+    /// The app goes to the background mid-batch: the refresh stops, every message finished so far is
+    /// stored as AI text, and the next foreground refresh keeps them instead of starting over.
+    @Test func backgroundCancel_midBatch_keepsFinishedMessages_andNextRefreshReusesThem() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens, tokenDelay: .milliseconds(40))
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        let refresh = Task { await h.scheduler.refresh(now: Self.now) }
+        for _ in 0..<400 where model.streamCalls < 3 { try await Task.sleep(for: .milliseconds(5)) }
+        h.coach.suspend()
+        h.scheduler.cancelRefresh()
+        await refresh.value
+        let callsBefore = model.streamCalls
+        let ai = try await h.store.messages(from: .distantPast, to: .distantFuture).filter(\.isAIGenerated)
+        #expect(ai.count >= 2 && ai.count < 7, "finished days stored: \(ai.count)")
+        #expect(ai.allSatisfy { $0.text == "Good morning. Keep going today." })
+
+        h.coach.resume()
+        await h.scheduler.refresh(now: Self.now)
+        let all = try await h.store.messages(from: .distantPast, to: .distantFuture)
+        #expect(all.count == 7)
+        #expect(all.allSatisfy { $0.isAIGenerated })
+        // Only the missing days were generated again.
+        #expect(model.streamCalls - callsBefore == 7 - ai.count)
+        #expect(h.center.items.count == 7)
+    }
+
+    @Test func suspendedCoach_refreshNeverStreams() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        h.coach.suspend()
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.streamCalls == 0)
+        #expect(h.center.items.count == 7)
+    }
+
+    /// M-9: a refresh never shows the system permission prompt.
+    @Test func refresh_neverRequestsAuthorization() async {
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: nil)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.authorizationCalls == 0)
+        #expect(h.center.items.count == 7)
+    }
 
     // MARK: - Brief tests
 

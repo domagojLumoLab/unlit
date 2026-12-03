@@ -164,6 +164,47 @@ struct CoordinatorTests {
         #expect(submits == 1)
     }
 
+    // MARK: - Final review I-5: background
+
+    @Test func background_cancelsGeneration_andSuspendsCoach_untilForeground() async throws {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "It passes. ", "Done."], tokenDelay: .milliseconds(150))
+        let foreground = PassthroughSubject<Void, Never>()
+        let background = PassthroughSubject<Void, Never>()
+        let environment = AppEnvironment.test(profile: Self.profile, model: model, downloader: FakeModelDownloader(.notDownloaded))
+        let coordinator = AppCoordinator(
+            environment: environment, scheduleBackgroundRefresh: {},
+            foreground: foreground.eraseToAnyPublisher(), background: background.eraseToAnyPublisher())
+        await coordinator.start()
+        let coach = environment.coachService
+        let run = Task { () -> CoachReply? in
+            var reply: CoachReply?
+            for await event in coach.run(.craving(userText: "I want a cigarette", history: [])) {
+                if case .finished(let finished) = event { reply = finished }
+            }
+            return reply
+        }
+        for _ in 0..<400 where model.streamCalls == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        background.send()
+        #expect(coach.isSuspended)
+        #expect(await run.value?.source == .fallback)
+        let calls = model.streamCalls
+
+        // Nothing reaches the model while in the background.
+        environment.publishProfileChange(Self.profile)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.streamCalls == calls)
+
+        foreground.send()
+        #expect(!coach.isSuspended)
+    }
+
+    @Test func launchInBackground_suspendsCoach() async {
+        let environment = AppEnvironment.test(profile: Self.profile)
+        let coordinator = AppCoordinator(environment: environment, scheduleBackgroundRefresh: {}, isInBackground: { true })
+        await coordinator.start()
+        #expect(environment.coachService.isSuspended)
+    }
+
     @Test func start_withProfile_showsMain() async {
         let coordinator = AppCoordinator(environment: .test(profile: Self.profile))
         await coordinator.start()
@@ -181,7 +222,8 @@ struct CoordinatorTests {
         #expect(coordinator.flow == .main)
         #expect(try await environment.profiles.load() == Self.profile)
         #expect(received == [Self.profile])
-        #expect(center.authorizationCalls >= 1)
+        // Onboarding's notifications step asks; the refresh only checks the permission (M-9).
+        #expect(center.authorizationCalls == 0)
         #expect(!center.items.isEmpty)
         sub.cancel()
     }

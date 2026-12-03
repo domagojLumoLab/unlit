@@ -14,7 +14,8 @@ import Synchronization
 /// - Messages are stored, so `todayMessage` works with notifications denied. Existing AI messages are
 ///   kept unless the profile (or the slip log) changed since they were generated.
 /// - Generation is one item at a time, so an SOS or craving request is only ever queued behind the
-///   current item, never behind the whole batch.
+///   current item, never behind the whole batch. Each generated message is stored as soon as it is
+///   ready, so a refresh cut short (the app went to the background, `cancelRefresh()`) keeps what it made.
 @MainActor
 final class MorningMessageScheduler {
     nonisolated static let backgroundTaskIdentifier = "com.lumolab.quitcoach.refresh"
@@ -46,6 +47,8 @@ final class MorningMessageScheduler {
     private let debounceInterval: DispatchQueue.SchedulerTimeType.Stride
     private var cancellables = Set<AnyCancellable>()
     private var inFlight: Task<Void, Never>?
+    /// Every refresh not yet finished (queued ones included), for `cancelRefresh()`.
+    private var running: [UUID: Task<Void, Never>] = [:]
 
     init(
         coach: CoachService,
@@ -87,13 +90,22 @@ final class MorningMessageScheduler {
     /// model is left for the next foreground refresh. Cancelling the caller cancels the refresh.
     func refresh(now: Date, allowAI: Bool = true) async {
         let previous = inFlight
+        let id = UUID()
         let task = Task { @MainActor in
             await previous?.value
-            await self.performRefresh(now: now, allowAI: allowAI)
+            if !Task.isCancelled { await self.performRefresh(now: now, allowAI: allowAI) }
+            self.running[id] = nil
         }
         inFlight = task
+        running[id] = task
         // Unstructured task above (so queued refreshes chain), hence cancellation is forwarded by hand.
         await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+
+    /// Cancels every refresh in flight or queued (the app went to the background). Messages already
+    /// generated stay stored; a model run in progress is cancelled by `CoachService.suspend()`.
+    func cancelRefresh() {
+        running.values.forEach { $0.cancel() }
     }
 
     private func performRefresh(now: Date, allowAI: Bool) async {
@@ -107,14 +119,33 @@ final class MorningMessageScheduler {
         let slotDays = slots.map { calendar.startOfDay(for: $0) }
 
         let fingerprint = Self.fingerprint(profile: profile, slips: slips, language: language)
-        let changed = defaults.string(forKey: Self.fingerprintKey) != fingerprint
+        var changed = defaults.string(forKey: Self.fingerprintKey) != fingerprint
         // Without AI, only a changed profile makes a stored message stale.
         let stored = (try? await messages.messages(from: today, to: slotDays.last ?? today)) ?? []
-        let storedByDay = Dictionary(stored.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+        var storedByDay = Dictionary(stored.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
 
         // The Today screen needs today's message even once today's slot has passed.
         var targets = slots.map { ($0, calendar.startOfDay(for: $0)) }
         if !slotDays.contains(today) { targets.insert((now, today), at: 0) }
+
+        if changed, allowAI {
+            // Stale messages become templates first (no model, fast), and only then is the new
+            // fingerprint stored. A refresh cut short below (background) then leaves no old profile's
+            // AI text marked as current, and the next refresh keeps every AI message already made.
+            var templates: [MorningMessage] = []
+            for (moment, day) in targets {
+                templates.append(await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: false))
+            }
+            if Task.isCancelled { return }
+            do {
+                try await messages.replaceMessages(templates)
+                defaults.set(fingerprint, forKey: Self.fingerprintKey)
+                storedByDay = Dictionary(templates.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+                changed = false
+            } catch {
+                Self.log.error("Saving morning templates failed: \(String(describing: error))")
+            }
+        }
 
         var result: [MorningMessage] = []
         for (moment, day) in targets {
@@ -122,20 +153,23 @@ final class MorningMessageScheduler {
             if !changed, let existing = storedByDay[day], existing.isAIGenerated || !allowAI {
                 result.append(existing)
             } else {
-                result.append(await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: allowAI))
+                let message = await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: allowAI)
+                // Cut short mid-generation: the reply is a template made by the cancellation, not stored.
+                if Task.isCancelled { return }
+                result.append(message)
+                // Stored at once, so a refresh cut short by the background keeps every finished day.
+                do {
+                    try await messages.replaceMessages([message])
+                } catch {
+                    Self.log.error("Saving a morning message failed: \(String(describing: error))")
+                }
             }
         }
         if Task.isCancelled { return }
-        do {
-            try await messages.replaceMessages(result)
-            // After a template-only pass the fingerprint stays old, so the next foreground refresh regenerates with AI.
-            if allowAI { defaults.set(fingerprint, forKey: Self.fingerprintKey) }
-        } catch {
-            Self.log.error("Saving morning messages failed: \(String(describing: error))")
-        }
 
         await notifications.removeAll(prefix: Self.idPrefix)
-        guard await notifications.requestAuthorization() else { return }
+        // Never prompts here: onboarding asks once; a refresh must not pop the system dialog later (M-9).
+        guard await notifications.permission() == .authorized else { return }
         let byDay = Dictionary(result.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
         for slot in slots {
             guard let message = byDay[calendar.startOfDay(for: slot)] else { continue }
