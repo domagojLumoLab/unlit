@@ -96,4 +96,16 @@ struct ContentCatalogTests {
             #expect(catalog.crisisLine(regionCode: region).phone != "112", "\(region)")
         }
     }
+
+    @Test func fallbacks_containNoForbiddenTerms() {
+        let filter = SafetyFilter()
+        for kind in FallbackKind.allCases where kind != .crisis {
+            for language in AppLanguage.allCases {
+                for text in catalog.rawFallbackVariants(kind: kind, language: language) ?? [] {
+                    let verdict = filter.check(reply: text, language: language, allowedNumbers: [])
+                    #expect(verdict == .ok, "\(kind) \(language): \(text) -> \(verdict)")
+                }
+            }
+        }
+    }
 }

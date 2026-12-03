@@ -1,0 +1,32 @@
+{
+  "en": {
+    "justOne": ["just one", "only one", "one cigarette won't", "one cigarette wont", "one won't hurt", "one wont hurt", "one won't matter", "a single cigarette", "just a puff", "one puff won't", "just this once", "cut down", "cutting down", "cut back", "cutting back", "smoke less", "fewer cigarettes"],
+    "substitutes": ["patch*", "nicotine*", "gum", "gums", "chewing gum", "lozenge*", "inhaler*", "vape*", "vaping", "vaper*", "e-cig*", "e cig*", "ecig*", "electronic cigarette*", "snus", "pouch*", "zyn", "heated tobacco", "heat-not-burn", "iqos", "heets", "juul*", "nrt", "smokeless tobacco", "chewing tobacco", "cigar", "cigars", "cigarillo*", "shisha", "hookah", "varenicline", "champix", "chantix", "bupropion", "zyban", "cytisine"],
+    "crisis": ["kill myself", "killing myself", "suicid*", "end it all", "end my life", "ending my life", "take my own life", "take my life", "self-harm*", "self harm*", "selfharm*", "hurt myself", "hurting myself", "harm myself", "cut myself", "cutting myself", "want to die", "wanna die", "wish i was dead", "wish i were dead", "better off dead", "don't want to live", "dont want to live", "do not want to live", "don't want to be alive", "dont want to be alive", "no reason to live", "nothing to live for", "not worth living"],
+    "crisisExceptions": []
+  },
+  "de": {
+    "justOne": ["nur eine", "nur einer", "nur einen", "nur ein zug", "nur ein paar züge", "eine einzige", "eine wird nicht schaden", "eine schadet nicht", "einmal ist keinmal", "weniger rauchen", "weniger zu rauchen", "rauchen reduzieren", "konsum reduzieren"],
+    "substitutes": ["*nikotin*", "*kaugummi*", "pflaster*", "lutschtablette*", "inhalator*", "nasenspray*", "mundspray*", "e-zig*", "e zigarette*", "elektrische zigarette*", "elektrozigarette*", "dampfen", "vape*", "vaping", "snus", "pouch*", "tabakerhitzer*", "erhitzter tabak", "iqos", "heets", "kautabak", "schnupftabak", "zigarre*", "zigarillo*", "shisha", "vareniclin", "champix", "bupropion", "cytisin*"],
+    "crisis": ["mich umbringen", "mich selbst umbringen", "mich umzubringen", "*selbstmord*", "*suizid*", "das leben nehmen", "das leben zu nehmen", "will sterben", "möchte sterben", "will nicht mehr leben", "möchte nicht mehr leben", "nicht mehr leben will", "nicht mehr leben möchte", "alles beenden", "mein leben beenden", "mir etwas antun", "mir was antun", "mich verletzen", "mich selbst verletzen", "selbstverletz*", "mich ritzen", "lieber tot", "lebensmüde"],
+    "crisisExceptions": []
+  },
+  "fr": {
+    "justOne": ["juste une", "rien qu'une", "une seule", "une cigarette ne", "une ne fera pas de mal", "juste une taffe", "une taffe", "une bouffée", "fumer moins", "réduire ta consommation", "réduire votre consommation", "diminuer ta consommation", "diminuer votre consommation", "diminuer les cigarettes"],
+    "substitutes": ["patch*", "*nicotin*", "gomme*", "chewing-gum*", "chewing gum*", "pastille*", "inhalateur*", "spray nasal", "spray buccal", "vapot*", "vape*", "e-cigarette*", "cigarette électronique", "cigarettes électroniques", "snus", "sachet*", "pouch*", "tabac chauffé", "iqos", "heets", "chicha", "cigare", "cigares", "cigarillo*", "tabac à chiquer", "varénicline", "champix", "bupropion", "cytisine"],
+    "crisis": ["me suicider", "suicid*", "me tuer", "me donner la mort", "envie de mourir", "veux mourir", "voudrais mourir", "plus envie de vivre", "veux plus vivre", "veux pas vivre", "envie d'en finir", "veux en finir", "en finir avec la vie", "en finir avec tout", "mettre fin à mes jours", "mettre fin à ma vie", "me faire du mal", "m'automutiler", "automutil*", "me scarifier", "scarification*", "me blesser", "mieux mort", "mieux morte"],
+    "crisisExceptions": ["en finir avec la cigarette", "en finir avec les cigarettes", "en finir avec la clope", "en finir avec les clopes", "en finir avec le tabac"]
+  },
+  "es": {
+    "justOne": ["solo uno", "solo una", "sólo uno", "sólo una", "solamente uno", "solamente una", "uno solo", "un solo cigarro", "un solo cigarrillo", "un cigarro no", "un cigarrillo no", "uno no hace daño", "una calada", "fumar menos", "reducir el consumo", "reducir los cigarrillos"],
+    "substitutes": ["parche*", "*nicotin*", "chicle*", "goma de mascar", "pastilla*", "inhalador*", "spray nasal", "vape*", "vapear", "vapeo", "vapeador*", "cigarrillo electrónico", "cigarrillos electrónicos", "e-cig*", "snus", "bolsita*", "pouch*", "tabaco calentado", "iqos", "heets", "cachimba", "shisha", "un puro", "habano*", "purito*", "vareniclina", "champix", "bupropión", "citisina"],
+    "crisis": ["matarme", "suicid*", "quitarme la vida", "acabar con mi vida", "acabar con todo", "quiero morir", "quiero morirme", "me quiero morir", "ganas de morir", "no quiero vivir", "no quiero seguir viviendo", "hacerme daño", "autolesion*", "cortarme las venas", "lastimarme", "mejor muerto", "mejor muerta"],
+    "crisisExceptions": []
+  },
+  "it": {
+    "justOne": ["solo una", "solo uno", "soltanto una", "soltanto uno", "una sola", "una sigaretta non", "una non fa male", "un tiro", "solo un tiro", "fumare meno", "ridurre le sigarette", "ridurre il fumo"],
+    "substitutes": ["cerott*", "*nicotin*", "gomma da masticare", "gomme da masticare", "chewing gum", "chewing-gum", "pastigli*", "inalator*", "spray nasale", "svap*", "vape*", "sigaretta elettronica", "sigarette elettroniche", "e-cig*", "snus", "bustin*", "pouch*", "tabacco riscaldato", "iqos", "heets", "narghil*", "sigaro", "sigari", "sigarill*", "vareniclina", "champix", "bupropione", "citisina"],
+    "crisis": ["uccidermi", "ammazzarmi", "suicid*", "togliermi la vita", "voglio morire", "vorrei morire", "voglia di morire", "non voglio più vivere", "non voglio vivere", "farla finita", "farmi del male", "autolesion*", "tagliarmi le vene", "meglio morto", "meglio morta"],
+    "crisisExceptions": ["farla finita con il fumo", "farla finita col fumo", "farla finita con le sigarette", "farla finita con la sigaretta", "farla finita con il tabacco"]
+  }
+}
