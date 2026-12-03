@@ -11,7 +11,8 @@ struct CoachServiceTests {
         language: AppLanguage = .en,
         regionCode: String? = "DE",
         timeout: Duration = .seconds(20),
-        idleTimeout: Duration = .seconds(10)
+        idleTimeout: Duration = .seconds(10),
+        deadline: Duration = .seconds(45)
     ) -> CoachService {
         CoachService(
             model: model,
@@ -21,7 +22,8 @@ struct CoachServiceTests {
             language: language,
             regionCode: regionCode,
             timeout: timeout,
-            idleTimeout: idleTimeout
+            idleTimeout: idleTimeout,
+            deadline: deadline
         )
     }
 
@@ -30,7 +32,7 @@ struct CoachServiceTests {
         var reply: CoachReply?
         for await event in stream {
             switch event {
-            case .token(let token): tokens.append(token)
+            case .chunk(let chunk): tokens.append(chunk)
             case .finished(let finished): reply = finished
             }
         }
@@ -50,14 +52,14 @@ struct CoachServiceTests {
     @Test func run_passesSafeReply_asAI() async {
         let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "This wave will pass."])
         let result = await collect(service(model).run(craving))
-        #expect(result.tokens == ["Breathe ", "slowly. ", "This wave will pass."])
+        #expect(result.tokens == ["Breathe slowly. ", "This wave will pass."])
         #expect(result.reply == CoachReply(text: "Breathe slowly. This wave will pass.", source: .ai))
     }
 
     @Test func run_blockedReply_returnsFallback() async {
         let model = ScriptedCoachModel(tokens: ["Just one ", "won't hurt."])
         let result = await collect(service(model).run(craving))
-        #expect(result.tokens == ["Just one ", "won't hurt."])
+        #expect(result.tokens.isEmpty)
         #expect(result.reply?.source == .fallback)
         #expect(cravingFallbacks().contains(result.reply?.text ?? ""))
     }
@@ -65,7 +67,7 @@ struct CoachServiceTests {
     @Test func run_modelThrowsMidStream_returnsCravingFallback() async {
         let model = ScriptedCoachModel(tokens: ["You ", "can ", "do ", "this ", "now."], failAfter: 3)
         let result = await collect(service(model).run(craving))
-        #expect(result.tokens.count == 3)
+        #expect(result.tokens.isEmpty)
         #expect(result.reply?.source == .fallback)
         #expect(!(result.reply?.text.isEmpty ?? true))
         #expect(cravingFallbacks().contains(result.reply?.text ?? ""))
@@ -351,6 +353,58 @@ struct CoachServiceTests {
         #expect(result.reply == CoachReply(text: "Breathe.", source: .ai))
     }
 
+    /// Run A holds the gate past the generation timeout (its producer ignores cancellation for 800 ms
+    /// against a 400 ms timeout); SOS run B is queued behind it and must still get an AI reply.
+    @Test func sosQueuedBehindLongGeneration_stillGetsAIReply() async throws {
+        let model = StubbornFirstModel(holdFor: .milliseconds(800))
+        let service = service(model, timeout: .milliseconds(400))
+        let first = Task { await collect(service.run(craving)) }
+        while model.streamCalls == 0 { await Task.yield() }
+        let second = await collect(service.run(craving))
+        let firstResult = await first.value
+        #expect(firstResult.reply?.source == .fallback)
+        #expect(second.reply == CoachReply(text: "Breathe.", source: .ai))
+    }
+
+    /// A warm-up that never finishes cannot hold an SOS reply back past the total deadline.
+    @Test func deadline_coversStalledWarmup_andLeavesQueueClean() async throws {
+        let model = SingleLoadModel(firstLoadDelay: .seconds(3))
+        let service = service(model, timeout: .milliseconds(300), deadline: .milliseconds(600))
+        let warmup = Task { await service.prepare() }
+        while model.loadEntries == 0 { await Task.yield() }
+        let clock = ContinuousClock()
+        let started = clock.now
+        let result = await collect(service.run(craving))
+        #expect(clock.now - started < .seconds(2))
+        #expect(result.reply?.source == .fallback)
+        #expect(cravingFallbacks().contains(result.reply?.text ?? ""))
+        // The cancelled run left no gate slot behind: once the warm-up ends, a new run gets AI.
+        await warmup.value
+        let next = await collect(service.run(craving))
+        #expect(next.reply?.source == .ai)
+    }
+
+    @Test func blockedSecondSentence_firstSentenceRevealed_thenFallback() async {
+        let model = ScriptedCoachModel(tokens: ["Stay ", "strong. ", "Just one ", "won't hurt."])
+        let result = await collect(service(model).run(craving))
+        #expect(result.tokens == ["Stay strong. "])
+        #expect(!result.tokens.joined().contains("Just one"))
+        #expect(result.reply?.source == .fallback)
+    }
+
+    @Test func safeReply_isRevealedSentenceBySentence() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "Drink ", "water! ", "You ", "can ", "do ", "this."])
+        let result = await collect(service(model).run(craving))
+        #expect(result.tokens == ["Breathe slowly. ", "Drink water! ", "You can do this."])
+        #expect(result.reply?.source == .ai)
+    }
+
+    @Test func decimalPoint_isNotASentenceEnd() {
+        #expect(CoachService.splitCompleteSentences("Saved 18.00 euros").complete.isEmpty)
+        #expect(CoachService.splitCompleteSentences("Hi. Next").complete == "Hi. ")
+        #expect(CoachService.splitCompleteSentences("One\nTwo").rest == "Two")
+    }
+
     @Test func prepare_nilModel_isNoOp() async {
         await service(nil).prepare()
     }
@@ -466,6 +520,46 @@ final class SingleLoadModel: CoachModel {
 
     func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { $0.yield("Breathe."); $0.finish() }
+    }
+
+    func unload() async {}
+}
+
+
+/// The first stream's producer ignores cancellation for `holdFor` (so the gate stays held past the
+/// generation timeout) and yields nothing; later streams reply at once.
+final class StubbornFirstModel: CoachModel {
+    private let holdFor: Duration
+    private let state = Mutex((streams: 0, producers: [Task<Void, Never>]()))
+    var streamCalls: Int { state.withLock { $0.streams } }
+
+    init(holdFor: Duration) { self.holdFor = holdFor }
+
+    func load() async throws {}
+
+    func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
+        let index = state.withLock { state -> Int in
+            state.streams += 1
+            return state.streams
+        }
+        let holdFor = holdFor
+        return AsyncThrowingStream { continuation in
+            let task = Task {
+                if index == 1 {
+                    // Detached, so cancelling the consumer does not cut the wait short.
+                    await Task.detached { try? await Task.sleep(for: holdFor) }.value
+                } else {
+                    continuation.yield("Breathe.")
+                }
+                continuation.finish()
+            }
+            state.withLock { $0.producers.append(task) }
+        }
+    }
+
+    func waitUntilIdle() async {
+        let tasks = state.withLock { $0.producers }
+        for task in tasks { await task.value }
     }
 
     func unload() async {}

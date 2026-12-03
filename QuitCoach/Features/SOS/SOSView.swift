@@ -12,6 +12,7 @@ struct SOSView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if viewModel.crisisLine == nil { urgentHelpLink }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 24) {
@@ -31,12 +32,29 @@ struct SOSView: View {
         .background(Color(.systemGroupedBackground))
         .task { viewModel.bindInput(keystrokes.eraseToAnyPublisher()) }
         .onChange(of: draft) { keystrokes.send(draft) }
-        .onChange(of: viewModel.announcement) {
-            if let text = viewModel.announcement?.text {
-                AccessibilityNotification.Announcement(text).post()
-            }
+        .onDisappear {
+            breathing.stop()
+            viewModel.cancelPending()
         }
-        .onDisappear { breathing.stop() }
+    }
+
+    /// Pinned under the header, so it stays reachable until the crisis card is open.
+    private var urgentHelpLink: some View {
+        Button(action: viewModel.showHelp) {
+            Text("Need urgent help?")
+                .font(.footnote)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity)
+        .frame(minHeight: 44)
+    }
+
+    /// Queued after any announcement still being spoken, so two in a row are both heard.
+    static func announce(_ text: String) {
+        var spoken = AttributedString(text)
+        spoken.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(spoken).post()
     }
 
     private var header: some View {

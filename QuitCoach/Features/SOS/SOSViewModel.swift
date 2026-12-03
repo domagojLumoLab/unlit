@@ -8,12 +8,6 @@ import Observation
 @MainActor
 @Observable
 final class SOSViewModel {
-    /// A coach turn for VoiceOver; `id` makes two identical texts in a row still announce.
-    struct Announcement: Equatable {
-        let id: Int
-        let text: String
-    }
-
     static let maxExchanges = 6
     /// Earlier turns handed to the model with a new message: the previous exchange only.
     static let historyTurns = 2
@@ -27,7 +21,6 @@ final class SOSViewModel {
     private(set) var isStreaming = false
     /// True once the input has settled on text and the coach can answer it.
     private(set) var coachReady = false
-    private(set) var announcement: Announcement?
     /// Set by a crisis reply; resets only when a new SOS session (a new view model) opens.
     private(set) var isAILocked = false
 
@@ -43,7 +36,9 @@ final class SOSViewModel {
     /// The catalog's general fallback, shown with every crisis card.
     var helplineURL: URL { catalog.crisisLine(regionCode: nil).url }
 
-    var isInputDisabled: Bool { isAILocked || exchanges >= Self.maxExchanges }
+    /// Only a crisis locks the input. After the turn limit it stays on, so a crisis can still be
+    /// told; those messages get the crisis check and template replies, never the model.
+    var isInputDisabled: Bool { isAILocked }
     var limitReached: Bool { exchanges >= Self.maxExchanges }
 
     @ObservationIgnored private let coach: CoachService
@@ -52,7 +47,8 @@ final class SOSViewModel {
     @ObservationIgnored private let onClose: () -> Void
     @ObservationIgnored private let debounceInput: (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
     @ObservationIgnored private var exchanges = 0
-    @ObservationIgnored private var announcements = 0
+    /// Posts a VoiceOver announcement; each call is queued after the one before it.
+    @ObservationIgnored private let announcer: @MainActor (String) -> Void
     @ObservationIgnored private var stateSubscription: AnyCancellable?
     @ObservationIgnored private var inputSubscription: AnyCancellable?
     @ObservationIgnored private var sendTask: Task<Void, Never>?
@@ -65,8 +61,10 @@ final class SOSViewModel {
         regionCode: String?,
         modelState: AnyPublisher<ModelState, Never>,
         scheduler: S,
+        announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
+        self.announcer = announcer
         self.coach = coach
         self.catalog = catalog
         self.regionCode = regionCode
@@ -86,13 +84,16 @@ final class SOSViewModel {
         catalog: ContentCatalog,
         regionCode: String?,
         modelState: AnyPublisher<ModelState, Never>,
+        announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
         self.init(
             coach: coach, catalog: catalog, regionCode: regionCode, modelState: modelState,
-            scheduler: DispatchQueue.main, onClose: onClose)
+            scheduler: DispatchQueue.main, announcer: announcer, onClose: onClose)
     }
 
+    /// Best effort only: a running reply keeps this object alive, so `cancelPending()` (called by
+    /// `close()` and when the screen disappears) is the real way to stop it.
     isolated deinit {
         sendTask?.cancel()
         warmupTask?.cancel()
@@ -141,15 +142,31 @@ final class SOSViewModel {
     private func exchange(_ trimmed: String) async {
         let history = Array(turns.suffix(Self.historyTurns))
         turns.append(ChatTurn(role: .user, text: trimmed))
-        exchanges += 1
         coachReady = false
         streamingText = ""
+        let task = CoachTask.craving(userText: trimmed, history: history)
+
+        if limitReached {
+            // Past the limit the model is never called, but a crisis is still recognised.
+            isStreaming = false
+            if let crisis = coach.crisisReplyIfNeeded(for: task) {
+                finish(with: crisis)
+            } else {
+                let suggestion = Self.limitSuggestion
+                streamingText = suggestion
+                turns.append(ChatTurn(role: .coach, text: suggestion))
+                announcer(suggestion)
+            }
+            return
+        }
+        exchanges += 1
         isStreaming = true
 
         var finished: CoachReply?
-        for await event in coach.run(.craving(userText: trimmed, history: history)) {
+        for await event in coach.run(task) {
             switch event {
-            case .token(let token): streamingText += token
+            // Only text that already passed the safety filter arrives here.
+            case .chunk(let chunk): streamingText += chunk
             case .finished(let reply): finished = reply
             }
         }
@@ -159,31 +176,45 @@ final class SOSViewModel {
             streamingText = ""
             return
         }
-        // A reply that is not AI replaces whatever was streamed (the filter may have rejected it).
+        finish(with: reply)
+        if reply.source != .crisis, limitReached {
+            let suggestion = Self.limitSuggestion
+            turns.append(ChatTurn(role: .coach, text: suggestion))
+            announcer(suggestion)
+        }
+    }
+
+    private static var limitSuggestion: String {
+        String(localized: "We have talked for a while. Let's breathe together for a minute, or take a short walk. The wave will pass.")
+    }
+
+    /// A non-AI reply replaces whatever was streamed (the filter may have rejected the rest).
+    private func finish(with reply: CoachReply) {
         streamingText = reply.text
         turns.append(ChatTurn(role: .coach, text: reply.text))
-        announce(reply.text)
+        announcer(reply.text)
         if reply.source == .crisis {
             crisisLine = catalog.crisisLine(regionCode: regionCode)
             isAILocked = true
-        } else if limitReached {
-            let suggestion = String(localized: "We have talked for a while. Let's breathe together for a minute, or take a short walk. The wave will pass.")
-            turns.append(ChatTurn(role: .coach, text: suggestion))
-            announce(suggestion)
         }
+    }
+
+    /// The standing "Need urgent help?" link: shows the crisis card without locking the chat.
+    func showHelp() {
+        crisisLine = catalog.crisisLine(regionCode: regionCode)
     }
 
     // MARK: Closing
 
-    func close() {
+    /// Stops a reply in flight and the typing subscription. Also called when the screen disappears.
+    func cancelPending() {
         sendTask?.cancel()
         warmupTask?.cancel()
         inputSubscription = nil
-        onClose()
     }
 
-    private func announce(_ text: String) {
-        announcements += 1
-        announcement = Announcement(id: announcements, text: text)
+    func close() {
+        cancelPending()
+        onClose()
     }
 }

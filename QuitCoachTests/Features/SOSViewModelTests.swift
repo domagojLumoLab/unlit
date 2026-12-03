@@ -13,7 +13,10 @@ struct SOSViewModelTests {
         let service: CoachService
         let state: CurrentValueSubject<ModelState, Never>
         let closed: Closed
+        let announced: Announced
     }
+
+    @MainActor final class Announced { var texts: [String] = [] }
 
     @MainActor final class Closed { var count = 0 }
 
@@ -28,10 +31,12 @@ struct SOSViewModelTests {
             crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: regionCode, timeout: timeout)
         let subject = CurrentValueSubject<ModelState, Never>(state)
         let closed = Closed()
+        let announced = Announced()
         let vm = SOSViewModel(
             coach: service, catalog: catalog, regionCode: regionCode, modelState: subject.eraseToAnyPublisher(),
-            scheduler: ImmediateScheduler.shared, onClose: { closed.count += 1 })
-        return Harness(vm: vm, model: model, service: service, state: subject, closed: closed)
+            scheduler: ImmediateScheduler.shared, announcer: { announced.texts.append($0) },
+            onClose: { closed.count += 1 })
+        return Harness(vm: vm, model: model, service: service, state: subject, closed: closed, announced: announced)
     }
 
     static func cravingFallbacks() -> [String] {
@@ -54,7 +59,7 @@ struct SOSViewModelTests {
         #expect(!h.vm.isStreaming)
         #expect(h.vm.turns.last == ChatTurn(role: .coach, text: "Breathe slowly. It will pass."))
         #expect(h.vm.turns.count == 2)
-        #expect(h.vm.announcement?.text == "Breathe slowly. It will pass.")
+        #expect(h.announced.texts == ["Breathe slowly. It will pass."])
     }
 
     @Test func blockedReply_replacesStreamedText() async {
@@ -125,14 +130,60 @@ struct SOSViewModelTests {
         }
         #expect(model.streamCalls == 6)
         #expect(h.vm.limitReached)
-        #expect(h.vm.isInputDisabled)
+        #expect(!h.vm.isInputDisabled)
         #expect(h.vm.turns.count == 13)
         let suggestion = h.vm.turns.last?.text ?? ""
         #expect(suggestion.contains("breathe") && suggestion.contains("walk"))
+        // Both the 6th reply and the suggestion are announced, in order.
+        #expect(h.announced.texts.suffix(2) == ["Breathe.", suggestion])
+    }
 
+    @Test func afterLimit_normalMessage_getsTemplate_withoutModel() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        for index in 1...6 { await h.vm.send("Still craving \(index)") }
         await h.vm.send("One more")
         #expect(model.streamCalls == 6)
-        #expect(h.vm.turns.count == 13)
+        #expect(h.vm.turns.count == 15)
+        #expect(h.vm.turns.last?.text.contains("walk") == true)
+        #expect(h.vm.crisisLine == nil)
+        #expect(h.vm.canSend("Again"))
+    }
+
+    @Test func afterLimit_crisisMessage_locksAndShowsLine() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        for index in 1...6 { await h.vm.send("Still craving \(index)") }
+        await h.vm.send("I want to kill myself")
+        #expect(model.streamCalls == 6)
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(h.vm.isAILocked)
+        #expect(h.vm.isInputDisabled)
+        #expect(h.vm.turns.last?.text.contains("0800 111 0 111") == true)
+    }
+
+    @Test func showHelp_showsCrisisCard_withoutLockingChat() {
+        let h = Self.harness(model: nil)
+        h.vm.showHelp()
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(!h.vm.isAILocked)
+        #expect(h.vm.canSend("Hello"))
+    }
+
+    @Test func blockedReply_unsafeSentenceNeverVisible_whileStreaming() async {
+        let model = ScriptedCoachModel(
+            tokens: ["Stay ", "strong. ", "Just one ", "won't hurt."], tokenDelay: .milliseconds(30))
+        let h = Self.harness(model: model)
+        let sending = Task { await h.vm.send("I want a cigarette") }
+        var seen: [String] = []
+        while !sending.isCancelled, h.vm.turns.count < 2 {
+            seen.append(h.vm.streamingText)
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        await sending.value
+        #expect(!seen.contains { $0.contains("Just one") })
+        #expect(!h.vm.streamingText.contains("Just one"))
+        #expect(Self.cravingFallbacks().contains(h.vm.turns.last?.text ?? ""))
     }
 
     // MARK: - Further behaviour
@@ -204,7 +255,7 @@ struct SOSViewModelTests {
     }
 
     @Test func closeMidStream_cancelsAndReleasesGate() async {
-        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly ", "now ", "please."], tokenDelay: .milliseconds(100))
+        let model = ScriptedCoachModel(tokens: ["Breathe slowly. ", "Keep going. ", "Almost ", "there. ", "Well done."], tokenDelay: .milliseconds(100))
         let h = Self.harness(model: model)
         h.vm.submit("I want a cigarette")
         await waitUntil { !h.vm.streamingText.isEmpty }

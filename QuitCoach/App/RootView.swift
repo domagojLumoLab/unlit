@@ -140,7 +140,7 @@ private struct SOSSession: View {
             coach: environment.coachService, catalog: environment.catalog,
             regionCode: Locale.current.region?.identifier,
             modelState: environment.modelDownload.state.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
-            onClose: onClose
+            announcer: SOSView.announce, onClose: onClose
         ))
     }
 

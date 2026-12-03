@@ -3,7 +3,9 @@ import os
 import Synchronization
 
 enum CoachEvent: Equatable, Sendable {
-    case token(String)
+    /// Text that has already passed `SafetyFilter` (one or more whole sentences). Raw model
+    /// output is never emitted.
+    case chunk(String)
     case finished(CoachReply)
 }
 
@@ -17,9 +19,13 @@ struct CoachReply: Equatable, Sendable {
 ///
 /// - Crisis in the person's text: the model is never called; the crisis template plus the
 ///   regional crisis line is returned (`.crisis`).
-/// - Tokens are forwarded as they arrive, but the whole reply is checked by `SafetyFilter`
-///   at the end. A blocked, empty or failed reply, a missing model, or no `.finished` within
-///   `timeout` yields a template (`.fallback`); the UI replaces the streamed text with it.
+/// - Model tokens are buffered until a sentence is complete (`.`, `!`, `?` followed by white space,
+///   a line break, or the end of the stream). The reply so far is then checked by `SafetyFilter`
+///   and only a passing sentence is emitted as a `.chunk`, so no unchecked text reaches a screen.
+///   The first failing check stops the generation and yields a template (`.fallback`); the UI
+///   replaces the chunks it showed with it. An empty or failed reply, a missing model, no
+///   `.finished` within `timeout` (counted from the gate) or within `deadline` (counted from the
+///   call, covering warm-up, queue and generation) also yields a template.
 final class CoachService: Sendable {
     static let maxTokens = 200
     static let warmupMaxTokens = 4
@@ -32,6 +38,7 @@ final class CoachService: Sendable {
     private let regionCode: String?
     private let timeout: Duration
     private let idleTimeout: Duration
+    private let deadline: Duration
     private let builder = PromptBuilder()
     private let warmup = Mutex(WarmupState.idle)
     private let fallbackCounter = Mutex(0)
@@ -54,7 +61,8 @@ final class CoachService: Sendable {
         language: AppLanguage,
         regionCode: String?,
         timeout: Duration = .seconds(20),
-        idleTimeout: Duration = .seconds(10)
+        idleTimeout: Duration = .seconds(10),
+        deadline: Duration = .seconds(45)
     ) {
         self.model = model
         self.catalog = catalog
@@ -64,6 +72,7 @@ final class CoachService: Sendable {
         self.regionCode = regionCode
         self.timeout = timeout
         self.idleTimeout = idleTimeout
+        self.deadline = deadline
     }
 
     // MARK: - Warm-up
@@ -186,12 +195,33 @@ final class CoachService: Sendable {
                 try await model.load()
                 // A cancelled consumer must not start a generation, even if `load()` ignored cancellation.
                 try Task.checkCancellation()
-                var text = ""
-                for try await token in model.stream(system: system, user: prompt.text, maxTokens: Self.maxTokens) {
-                    guard race.emit(token, to: continuation) else { break }
-                    text += token
+                var revealed = ""
+                var pending = ""
+                var blocked: String?
+                // Checks `revealed + sentences` and emits the sentences only when they pass.
+                func reveal(_ sentences: String) -> Bool {
+                    guard !sentences.isEmpty else { return true }
+                    if case .blocked(let reason) = self.filter.check(
+                        reply: revealed + sentences, language: self.language, allowedNumbers: prompt.allowedNumbers) {
+                        blocked = reason
+                        return false
+                    }
+                    guard race.emit(sentences, to: continuation) else { return false }
+                    revealed += sentences
+                    return true
                 }
-                race.resolve(.completed(text))
+                for try await token in model.stream(system: system, user: prompt.text, maxTokens: Self.maxTokens) {
+                    pending += token
+                    let split = Self.splitCompleteSentences(pending)
+                    pending = split.rest
+                    guard reveal(split.complete) else { break }
+                }
+                if blocked == nil, race.isOpen { _ = reveal(pending); pending = "" }
+                if let blocked {
+                    race.resolve(.failed("blocked: \(blocked)"))
+                } else {
+                    race.resolve(.completed(revealed))
+                }
             } catch {
                 race.resolve(.failed(String(describing: error)))
             }
@@ -199,12 +229,20 @@ final class CoachService: Sendable {
             // Held until the model's producer has really stopped, even after a timeout or cancel.
             await self.releaseWhenIdle(model)
         }
+        // Upper bound from the call, covering the warm-up wait, the queue and the generation.
+        let deadlineTimer = Task { [deadline] in
+            do {
+                try await Task.sleep(for: deadline)
+                race.resolve(.timedOut)
+            } catch {}
+        }
         let outcome = await withTaskCancellationHandler {
             await race.value()
         } onCancel: {
             race.resolve(.failed("cancelled"))
         }
         work.cancel()
+        deadlineTimer.cancel()
 
         switch outcome {
         case .completed(let raw):
@@ -227,7 +265,33 @@ final class CoachService: Sendable {
         }
     }
 
+    /// Splits off every complete sentence. A `.`, `!` or `?` ends one only when white space follows
+    /// (so "3.5" and "18.00" stay whole); a line break always does. The rest waits for more tokens.
+    static func splitCompleteSentences(_ text: String) -> (complete: String, rest: String) {
+        var end: String.Index?
+        var index = text.startIndex
+        while index < text.endIndex {
+            let character = text[index]
+            let next = text.index(after: index)
+            if character.isNewline {
+                end = next
+            } else if ".!?".contains(character), next < text.endIndex, text[next].isWhitespace {
+                end = text.index(after: next)
+            }
+            index = next
+        }
+        guard let end else { return ("", text) }
+        return (String(text[..<end]), String(text[end...]))
+    }
+
     // MARK: - Templates
+
+    /// The crisis reply when `task` carries crisis text, else nil. Never calls the model, so the
+    /// SOS screen can keep checking messages after its turn limit.
+    func crisisReplyIfNeeded(for task: CoachTask) -> CoachReply? {
+        guard let text = task.userText, crisis.isCrisis(text, language: language) else { return nil }
+        return crisisReply()
+    }
 
     private func nextIndex() -> Int {
         fallbackCounter.withLock { value in
@@ -423,10 +487,12 @@ private final class Race: Sendable {
     func emit(_ token: String, to continuation: AsyncStream<CoachEvent>.Continuation) -> Bool {
         state.withLock { state in
             guard state.outcome == nil else { return false }
-            continuation.yield(.token(token))
+            continuation.yield(.chunk(token))
             return true
         }
     }
+
+    var isOpen: Bool { state.withLock { $0.outcome == nil } }
 
     func resolve(_ outcome: Outcome) {
         let waiter: CheckedContinuation<Outcome, Never>? = state.withLock { state in
