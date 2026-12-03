@@ -17,16 +17,19 @@ final class FakeNotificationCenter: NotificationCenterClient {
         var removeAllCalls = 0
         var authorizationCalls = 0
         var permission: NotificationPermission?
+        var authorized = true
     }
 
     private let state = Mutex(State())
-    let authorized: Bool
+    var authorized: Bool { state.withLock { $0.authorized } }
 
     /// `permission` is what `permission()` answers; it follows `authorized` unless given.
     init(authorized: Bool = true, permission: NotificationPermission? = nil) {
-        self.authorized = authorized
-        state.withLock { $0.permission = permission }
+        state.withLock { $0.permission = permission; $0.authorized = authorized }
     }
+
+    /// Simulates the person allowing (or denying) notifications in iOS Settings.
+    func setAuthorized(_ value: Bool) { state.withLock { $0.authorized = value; $0.permission = nil } }
 
     func setPermission(_ permission: NotificationPermission) { state.withLock { $0.permission = permission } }
 

@@ -123,7 +123,10 @@ final class SettingsViewModel {
 
     /// Re-reads the permission; called on appearing and when the app returns from iOS Settings.
     func refreshNotificationPermission() async {
+        let wasDenied = notificationsDenied
         notificationsDenied = await notifications.permission() == .denied
+        // Allowed in iOS Settings: the evening request was skipped while denied, so add it back now.
+        if wasDenied, !notificationsDenied { await eveningReminder.schedule() }
     }
 
     // MARK: Routes

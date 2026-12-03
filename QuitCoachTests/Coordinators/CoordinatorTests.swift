@@ -88,6 +88,41 @@ struct CoordinatorTests {
         #expect(model.streamCalls == 0)
     }
 
+    @Test func foreground_reschedulesEveningReminder_onceNotificationsAreAllowed() async throws {
+        let center = FakeNotificationCenter(authorized: false)
+        let foreground = PassthroughSubject<Void, Never>()
+        let environment = AppEnvironment.test(profile: Self.profile, center: center)
+        let coordinator = AppCoordinator(
+            environment: environment, scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
+        await coordinator.start()
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(300))
+        // Denied: a no-op.
+        #expect(center.items.filter { $0.id.hasPrefix("evening-") }.isEmpty)
+
+        center.setAuthorized(true)
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(300))
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(300))
+        // Allowed in iOS Settings: back on the next foreground, and never duplicated.
+        let evening = center.items.filter { $0.id.hasPrefix("evening-") }
+        #expect(evening.count == 1)
+        #expect(evening.first?.repeats == true)
+    }
+
+    @Test func foreground_beforeOnboarding_doesNotScheduleEveningReminder() async throws {
+        let center = FakeNotificationCenter()
+        let foreground = PassthroughSubject<Void, Never>()
+        let coordinator = AppCoordinator(
+            environment: .test(center: center), scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
+        await coordinator.start()
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(center.items.isEmpty)
+        #expect(center.authorizationCalls == 0)
+    }
+
     @Test func start_loadThrows_showsStorageError_neverWritesOrRefreshes() async throws {
         let failing = FailingProfileStore()
         let center = FakeNotificationCenter()

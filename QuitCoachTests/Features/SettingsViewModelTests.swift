@@ -188,6 +188,18 @@ struct SettingsViewModelTests {
         #expect(!h.vm.notificationsDenied)
     }
 
+    @Test func permissionBecomingAllowed_reschedulesEveningReminderOnce() async {
+        let center = FakeNotificationCenter(authorized: false)
+        let h = await Self.harness(center: center)
+        #expect(h.vm.notificationsDenied)
+        #expect(center.items.isEmpty)
+        center.setAuthorized(true)
+        await h.vm.refreshNotificationPermission()
+        await h.vm.refreshNotificationPermission()
+        #expect(!h.vm.notificationsDenied)
+        #expect(center.items.filter { $0.id.hasPrefix("evening-") }.count == 1)
+    }
+
     // MARK: - New quit date
 
     @Test func setNewQuitDate_banksSavings_andStartsPreparing() async throws {

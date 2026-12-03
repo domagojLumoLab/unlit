@@ -17,6 +17,7 @@ final class AppCoordinator {
     @ObservationIgnored private let foreground: AnyPublisher<Void, Never>
     @ObservationIgnored private let scheduleBackgroundRefresh: () -> Void
     @ObservationIgnored private var warmUp: AnyCancellable?
+    @ObservationIgnored private var eveningRefresh: AnyCancellable?
     @ObservationIgnored private var bound = false
     @ObservationIgnored private var started = false
     private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "app")
@@ -68,6 +69,21 @@ final class AppCoordinator {
         bound = true
         environment.scheduler.bindAutoRefresh(foreground: foreground, profileChanges: environment.profileChanges)
         startModelWarmUp()
+        bindEveningReminder()
+    }
+
+    /// Re-adds the evening reminder on every foreground once the main flow is on screen. If the person
+    /// allowed notifications in iOS Settings meanwhile, it comes back here; scheduling is idempotent
+    /// (one `evening-daily` request) and a no-op while notifications are denied.
+    private func bindEveningReminder() {
+        // Combine ↔ async: the foreground notification is a long-lived stream; each event hops into
+        // async because scheduling suspends on the notification centre.
+        eveningRefresh = foreground.sink { @Sendable [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.flow == .main else { return }
+                await self.environment.eveningReminder.schedule()
+            }
+        }
     }
 
     /// Onboarding's view model, wired to `onboarding` (its `onFinish` calls `finishOnboarding`).
