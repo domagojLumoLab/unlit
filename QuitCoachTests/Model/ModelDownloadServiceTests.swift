@@ -24,14 +24,15 @@ private final class FakeFetcher: ModelFetcher, @unchecked Sendable {
     ) async throws {
         fetched.append(file.path)
         let call = fetched.count - 1
-        progress(file.size / 2)
+        let size = file.size ?? 0
+        progress(size / 2)
         try? await Task.sleep(for: call < delays.count ? delays[call] : .milliseconds(40))
         if let failure = failOnce, failure.path == file.path {
             failOnce = nil
             throw failure.error
         }
-        progress(file.size)
-        try Data(count: Int(file.size)).write(to: destination)
+        progress(size)
+        try Data(count: Int(size)).write(to: destination)
     }
 }
 
@@ -147,6 +148,21 @@ struct ModelDownloadServiceTests {
         let cancelIndex = seen.dropFirst().firstIndex(of: .notDownloaded) ?? 0
         let afterRestart = seen.dropFirst(cancelIndex + 2) // skip cancel and the new run's d(0)
         #expect(!afterRestart.contains(.notDownloaded), "\(seen)")
+    }
+
+    @Test func unknownSizeFile_isFetchedNotSilentlyOmitted_andNeverSkipped() async throws {
+        let fetcher = FakeFetcher()
+        fetcher.files = [RemoteFile(path: "config.json", size: 100), RemoteFile(path: "tokenizer.json", size: nil)]
+        let dir = root.appending(path: "gemma-4-e2b-it-4bit")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        // Already on disk, but with no declared size it cannot be proven complete.
+        try Data(count: 10).write(to: dir.appending(path: "tokenizer.json"))
+        let service = makeService(fetcher)
+        service.start()
+        let final = await waitFor(service) { if case .ready = $0 { true } else { false } }
+        guard case .ready(let url) = final else { Issue.record("not ready: \(final)"); return }
+        #expect(fetcher.fetched == ["config.json", "tokenizer.json"])
+        #expect(FileManager.default.fileExists(atPath: url.appending(path: "tokenizer.json").path))
     }
 
     @Test func deviceFreeSpace_createsMissingDirectory() {

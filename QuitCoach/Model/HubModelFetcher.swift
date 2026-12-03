@@ -11,8 +11,9 @@ struct HubModelFetcher: ModelFetcher {
         let (client, session) = Self.makeClient(wifiOnly: wifiOnly)
         defer { session.finishTasksAndInvalidate() }
         return try await client.listFiles(in: repoID).compactMap { entry in
-            guard entry.type == .file, let size = entry.effectiveSize else { return nil }
-            return RemoteFile(path: entry.path, size: Int64(size))
+            guard entry.type == .file else { return nil }
+            // Unknown size stays in the list (fail closed): it is always fetched.
+            return RemoteFile(path: entry.path, size: entry.effectiveSize.map(Int64.init))
         }
     }
 
@@ -30,7 +31,7 @@ struct HubModelFetcher: ModelFetcher {
         // Combine ↔ async: HubClient reports through a `Progress` object, not
         // an async sequence; a small polling task turns it into callbacks that
         // the service feeds into its Combine progress pipeline.
-        let tracker = Progress(totalUnitCount: file.size)
+        let tracker = Progress(totalUnitCount: file.size ?? -1)
         let poller = Task {
             while !Task.isCancelled {
                 progress(tracker.completedUnitCount)

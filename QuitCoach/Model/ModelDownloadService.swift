@@ -11,7 +11,9 @@ protocol ModelDownloading: AnyObject {
 
 struct RemoteFile: Equatable, Sendable {
     let path: String
-    let size: Int64
+    /// nil when the Hub does not declare a size: such a file is always
+    /// (re-)fetched, never assumed complete.
+    let size: Int64?
 }
 
 /// Lists a repo's files and downloads one file at a time, so the service can
@@ -136,7 +138,7 @@ final class ModelDownloadService: ModelDownloading {
         let root = modelDirectory
         removeStalePartFiles()
         let files = try await fetcher.listFiles(repo: repo, wifiOnly: true)
-        let total = max(files.reduce(0) { $0 + $1.size }, 1)
+        let total = max(files.reduce(0) { $0 + ($1.size ?? 0) }, 1)
         var completed: Int64 = 0
         // Combine subjects are thread-safe, so the @Sendable callback may feed it.
         nonisolated(unsafe) let progressSubject = progressSubject
@@ -144,8 +146,8 @@ final class ModelDownloadService: ModelDownloading {
         for file in files {
             try Task.checkCancellation()
             let destination = root.appending(path: file.path)
-            if existingSize(at: destination) == file.size {
-                completed += file.size
+            if let size = file.size, existingSize(at: destination) == size {
+                completed += size
                 continue
             }
             let temporary = root.appending(path: file.path + ".part-\(run)")
@@ -158,7 +160,7 @@ final class ModelDownloadService: ModelDownloading {
             try await fetcher.fetch(
                 repo: repo, file: file, to: temporary, wifiOnly: true
             ) { bytes in
-                let fraction = Double(base + min(max(bytes, 0), file.size)) / Double(total)
+                let fraction = Double(base + min(max(bytes, 0), file.size ?? 0)) / Double(total)
                 progressSubject.send((run, fraction))
             }
             // Move into place only when the file is complete and the run is current.
@@ -166,7 +168,7 @@ final class ModelDownloadService: ModelDownloading {
             guard run == currentRun else { throw CancellationError() }
             try? fileManager.removeItem(at: destination)
             try fileManager.moveItem(at: temporary, to: destination)
-            completed += file.size
+            completed += file.size ?? 0
         }
     }
 
