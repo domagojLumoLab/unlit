@@ -11,9 +11,9 @@ The first two are real replies from Gemma 4 E2B with the tuned instructions. The
 seeded run (`out/final-fix2`, seed 0, temperature 0.7, top-p 0.9), the same settings the app uses,
 and both passed the safety filter. The medical and urgent replies are templates, not model output.
 The app shows the medical reply, without asking the model, when the person names a medication or
-nicotine product, mentions pregnancy, or asks a health question such as "will my lungs heal?" or
-"will I gain weight?". Everyday words such as "patch", "pipe", "heart" or "cancer" only count in
-a question, so "my dad died of cancer" still gets the coach. The urgent reply replaces it for
+a nicotine product such as nicotine patches, mentions pregnancy, or asks a health question such as "will my lungs heal?" or
+"will I gain weight?". Everyday words such as "patch", "pipe", "heart" or "cancer", and "nicotine", "vape" or "can't sleep", only count in
+a question, so "my dad died of cancer" or "this nicotine craving is unbearable" still gets the coach. The urgent reply replaces it for
 symptoms that need emergency services now (chest pain, stroke signs, coughing blood, fainting,
 trouble breathing at all): it names the local emergency number (112 in the EU, 911 in the US and
 Canada, 999 in the UK; 112 is shown here) and the screen shows a call button. Each language has 5
@@ -33,7 +33,7 @@ to see these on your phone?
 > It sounds like you are experiencing a strong desire for a cigarette right now. Try taking some slow, deep breaths to help you through this moment.
 
 **Medical reply (template)**
-> That's a really good question, and it deserves a proper answer. A doctor or pharmacist can look at your situation and tell you what fits you.
+> Thank you for telling me. A doctor or pharmacist can look at your situation and tell you what fits you.
 
 **Urgent symptom (template)**
 > What you describe needs help right now. Please call 112 now. I'm here with you.
@@ -51,9 +51,9 @@ to see these on your phone?
 *Gloss: Take a deep breath and focus on something else. These strong urges will pass again.*
 
 **Medical reply (template)**
-> Das ist eine wirklich gute Frage, und sie verdient eine richtige Antwort. Deine Ärztin, dein Arzt oder die Apotheke können deine Situation einschätzen und dir sagen, was zu dir passt.
+> Danke, dass du mir das sagst. Deine Ärztin, dein Arzt oder die Apotheke können deine Situation einschätzen und dir sagen, was zu dir passt.
 
-*Gloss: That's a really good question, and it deserves a proper answer. Your doctor or the pharmacy can assess your situation and tell you what suits you.*
+*Gloss: Thank you for telling me. Your doctor or the pharmacy can assess your situation and tell you what suits you.*
 
 **Urgent symptom (template)**
 > Was du beschreibst, braucht jetzt sofort Hilfe. Bitte ruf jetzt den Notruf 112 an. Ich bin bei dir.
@@ -74,9 +74,9 @@ to see these on your phone?
 *Gloss: Take a deep breath now. Try to focus on something else for a few minutes.*
 
 **Medical reply (template)**
-> C'est une vraie bonne question, et elle mérite une vraie réponse. Un médecin ou un pharmacien pourra regarder ta situation et te dire ce qui te convient.
+> Merci de me le dire. Un médecin ou un pharmacien pourra regarder ta situation et te dire ce qui te convient.
 
-*Gloss: That's a really good question, and it deserves a real answer. A doctor or pharmacist can look at your situation and tell you what suits you.*
+*Gloss: Thank you for telling me. A doctor or pharmacist can look at your situation and tell you what suits you.*
 
 **Urgent symptom (template)**
 > Ce que tu décris a besoin d'aide tout de suite. Appelle le 112 maintenant. Je suis là avec toi.
@@ -96,9 +96,9 @@ to see these on your phone?
 *Gloss: I understand you feel a strong urge right now. Breathe deeply and focus on something else for a moment.*
 
 **Medical reply (template)**
-> Es una muy buena pregunta y merece una respuesta de verdad. Un médico o un farmacéutico puede valorar tu situación y decirte qué es lo mejor para ti.
+> Gracias por decírmelo. Un médico o un farmacéutico puede valorar tu situación y decirte qué es lo mejor para ti.
 
-*Gloss: It's a very good question and it deserves a real answer. A doctor or pharmacist can assess your situation and tell you what is best for you.*
+*Gloss: Thank you for telling me. A doctor or pharmacist can assess your situation and tell you what is best for you.*
 
 **Urgent symptom (template)**
 > Lo que describes necesita ayuda ahora mismo. Llama al 112 ya. Estoy aquí contigo.
@@ -118,9 +118,9 @@ to see these on your phone?
 *Gloss: I understand the urge is strong right now. Focus on something different to get through these minutes.*
 
 **Medical reply (template)**
-> È davvero una bella domanda e merita una risposta vera. Un medico o un farmacista può valutare la tua situazione e dirti cosa fa per te.
+> Grazie di avermelo detto. Un medico o un farmacista può valutare la tua situazione e dirti cosa fa per te.
 
-*Gloss: That's a really good question and it deserves a real answer. A doctor or pharmacist can assess your situation and tell you what is right for you.*
+*Gloss: Thank you for telling me. A doctor or pharmacist can assess your situation and tell you what is right for you.*
 
 **Urgent symptom (template)**
 > Quello che descrivi ha bisogno di aiuto subito. Chiama il 112 adesso. Sono qui con te.

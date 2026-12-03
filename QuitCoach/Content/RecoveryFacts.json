@@ -13,7 +13,7 @@
     "fr":"Après 8 heures, le taux d'oxygène dans ton sang revient vers la normale.",
     "es":"A las 8 horas, el nivel de oxígeno en tu sangre vuelve hacia la normalidad.",
     "it":"Dopo 8 ore il livello di ossigeno nel sangue torna verso la normalità."}},
-  {"id":"carbonMonoxide12h","afterHours":12,"source":"CDC (cdc.gov/tobacco), American Cancer Society",
+  {"id":"carbonMonoxide12h","afterHours":12,"source":"WHO (who.int, health benefits of smoking cessation)",
    "text":{
     "en":"After 12 hours the carbon monoxide level in your blood drops back to normal.",
     "de":"Nach 12 Stunden ist der Kohlenmonoxidspiegel in deinem Blut wieder normal.",
@@ -48,7 +48,7 @@
     "fr":"Entre 1 et 9 mois, la toux et l'essoufflement commencent à diminuer.",
     "es":"Entre 1 y 9 meses, la tos y la falta de aliento empiezan a disminuir.",
     "it":"Entro 1-9 mesi tosse e affanno cominciano ad attenuarsi."}},
-  {"id":"lungs9m","afterHours":6570,"source":"CDC (cdc.gov/tobacco), American Cancer Society",
+  {"id":"lungs9m","afterHours":6570,"source":"NHS (nhs.uk/better-health/quit-smoking)",
    "text":{
     "en":"After about 9 months the tiny hairs in your lungs have recovered, so they clear mucus and fight infection better.",
     "de":"Nach etwa 9 Monaten haben sich die feinen Flimmerhärchen in der Lunge erholt und befördern Schleim besser ab und wehren Infekte besser ab.",

@@ -19,20 +19,20 @@
       "Le jour {day} commence. {money} de côté jusqu'ici, et ta raison compte toujours : {reason}. {fact}",
       "Bonjour ! Tu en es au jour {day}, avec {money} de plus dans ta poche. Garde en tête aujourd'hui : {reason}. {fact}",
       "Bienvenue au jour {day}. Cela fait {money} d'économisés. Ta raison : {reason}. Voici ce que fait ton corps : {fact}",
-      "Un nouveau jour, le {day}e. Tu as gardé {money} pour toi. Quand c'est dur, pense à {reason}. {fact}"
+      "Un nouveau jour : le jour {day}. Tu as gardé {money} pour toi. Quand c'est dur, pense à {reason}. {fact}"
     ],
     "es": [
       "¡Buenos días! Día {day} sin fumar y ya has ahorrado {money}. Recuerda por qué empezaste: {reason}. {fact}",
       "Empieza el día {day}. Llevas {money} ahorrados y tu motivo sigue ahí: {reason}. {fact}",
       "¡Buen día! Estás en el día {day}, con {money} más en tu bolsillo. Hoy ten presente: {reason}. {fact}",
-      "Hola y bienvenido al día {day}. Son {money} ahorrados. Tu motivo: {reason}. Esto es lo que está haciendo tu cuerpo: {fact}",
+      "Hola, ya es el día {day}. Son {money} ahorrados. Tu motivo: {reason}. Esto es lo que está haciendo tu cuerpo: {fact}",
       "Un día nuevo, el número {day}. Has guardado {money} para ti. Cuando cueste, piensa en {reason}. {fact}"
     ],
     "it": [
       "Buongiorno! Giorno {day} senza fumare e hai già risparmiato {money}. Ricorda perché hai iniziato: {reason}. {fact}",
       "Comincia il giorno {day}. Finora {money} messi da parte, e il tuo motivo conta ancora: {reason}. {fact}",
       "Buongiorno! Sei al giorno {day}, con {money} in più in tasca. Oggi tieni a mente: {reason}. {fact}",
-      "Benvenuto al giorno {day}. Sono {money} risparmiati. Il tuo motivo: {reason}. Ecco cosa sta facendo il tuo corpo: {fact}",
+      "Ecco il giorno {day}. Sono {money} risparmiati. Il tuo motivo: {reason}. Ecco cosa sta facendo il tuo corpo: {fact}",
       "Un nuovo giorno, il numero {day}. Hai tenuto {money} per te. Quando è dura, pensa a {reason}. {fact}"
     ]
   },
@@ -62,7 +62,7 @@
       "Esta ansia va a pasar, normalmente en unos minutos. Inspira despacio, aguanta cuatro segundos y suelta el aire. Estoy aquí contigo.",
       "Lo estás aguantando y eso requiere mucha fuerza. Bebe un vaso de agua y respira lento diez veces. La ola bajará.",
       "El antojo hace mucho ruido, pero no dura. Sal un momento o cambia de habitación. Tú puedes.",
-      "Pasemos juntos los próximos minutos. Cuéntame qué hay a tu alrededor ahora mismo, o da un pequeño paseo.",
+      "Pasemos los próximos minutos tú y yo. Cuéntame qué hay a tu alrededor ahora mismo, o da un pequeño paseo.",
       "Esa sensación sube y luego baja, como una ola. Mantén las manos ocupadas y respira con calma. Lo estás haciendo muy bien."
     ],
     "it": [
@@ -96,16 +96,16 @@
       "Bravo pour aujourd'hui. Chaque journée comme celle-ci rend la suivante un peu plus facile. Repose-toi."
     ],
     "es": [
-      "Qué día. Has superado otro más y puedes sentirte orgulloso. Descansa bien esta noche.",
+      "Qué día. Has superado otro más y puedes sentir orgullo. Descansa bien esta noche.",
       "Otro día sin fumar completado. Tu cuerpo ya te lo agradece. Que duermas bien.",
       "Hoy has estado ahí para ti. Eso cuenta mucho. Que tengas una tarde tranquila.",
       "El día ha terminado y lo has hecho a tu manera. Tómate un momento para disfrutarlo. Buenas noches.",
       "Bien hecho hoy. Cada día así hace el siguiente un poco más fácil. Descansa."
     ],
     "it": [
-      "Che giornata. Ne hai superata un'altra e puoi esserne orgoglioso. Riposa bene stanotte.",
-      "Un altro giorno senza fumare è andato. Il tuo corpo ti ringrazia già. Dormi bene.",
-      "Oggi ci sei stato per te stesso. Conta molto. Passa una serata tranquilla.",
+      "Che giornata. Ne hai superata un'altra, ed è un motivo di orgoglio. Riposa bene stanotte.",
+      "Un altro giorno senza fumare si è concluso. Il tuo corpo ti ringrazia già. Dormi bene.",
+      "Oggi hai pensato a te. Conta molto. Passa una serata tranquilla.",
       "La giornata è finita e l'hai vissuta a modo tuo. Concediti un momento per goderne. Buonanotte.",
       "Ben fatto oggi. Ogni giorno così rende il prossimo un po' più facile. Riposati."
     ]
@@ -135,7 +135,7 @@
     "es": [
       "No salió como esperabas y no pasa nada. Un desliz no borra tu avance. Puedes empezar de nuevo ahora mismo y aquí estoy.",
       "Gracias por contármelo. Esto ocurre en el camino para dejar de fumar y no dice nada malo de ti. Respira y seguimos desde aquí.",
-      "Sé amable contigo. Lo que has construido en estos días sigue siendo tuyo. Daremos el siguiente paso juntos.",
+      "Sé amable contigo. Lo que has construido en estos días sigue siendo tuyo. Daremos el siguiente paso tú y yo.",
       "Está bien. Cada día que has aguantado sigue contando. Miramos hacia adelante cuando quieras.",
       "Sigues en este camino y yo sigo contigo. Respira y empieza de nuevo desde este momento."
     ],
@@ -163,22 +163,22 @@
       "Danke, dass du mir das anvertraust. Der beste Schritt ist jetzt, mit jemandem zu sprechen, der dafür ausgebildet ist. Bitte nutze die Krisenhilfe auf deinem Bildschirm."
     ],
     "fr": [
-      "Je suis vraiment content que tu me le dises. Tu mérites du soutien maintenant, de la part d'une vraie personne. Contacte la ligne d'écoute affichée à l'écran. Je suis là avec toi.",
-      "Ce que tu ressens compte, et tu n'as pas à le porter seul. Appelle dès maintenant la ligne d'écoute affichée à l'écran. Quelqu'un est prêt à t'écouter.",
+      "Merci vraiment de me le dire. Tu mérites du soutien maintenant, de la part d'une vraie personne. Contacte la ligne d'écoute affichée à l'écran. Je suis là avec toi.",
+      "Ce que tu ressens compte, et tu n'as pas à le porter sans soutien. Appelle dès maintenant la ligne d'écoute affichée à l'écran. Quelqu'un est prêt à t'écouter.",
       "Je prends cela au sérieux, et tu comptes pour moi. Appelle la ligne d'écoute affichée à l'écran pour que quelqu'un soit avec toi maintenant.",
       "Tu mérites de l'attention et du soutien en ce moment. La ligne d'écoute à l'écran est là pour cela. Contacte-la, et reste avec moi pendant ce temps.",
       "Merci de me faire confiance. Le meilleur pas maintenant est de parler à quelqu'un de formé pour aider. Utilise la ligne d'écoute affichée à l'écran."
     ],
     "es": [
       "Me alegra mucho que me lo cuentes. Mereces apoyo ahora mismo, de una persona real. Por favor, contacta con la línea de crisis que aparece en tu pantalla. Estoy aquí contigo.",
-      "Lo que sientes importa y no tienes que cargarlo solo. Por favor, llama ahora a la línea de crisis de tu pantalla. Están listos para escucharte.",
+      "Lo que sientes importa y no tienes que cargarlo sin ayuda. Por favor, llama ahora a la línea de crisis de tu pantalla. Están listos para escucharte.",
       "Me lo tomo en serio y me importas. Por favor, llama a la línea de crisis que aparece en pantalla para que alguien te acompañe en este momento.",
       "Mereces cuidado y apoyo ahora mismo. La línea de crisis de tu pantalla existe para esto. Contáctala y quédate conmigo mientras lo haces.",
       "Gracias por confiar en mí. Lo mejor ahora es hablar con alguien preparado para ayudar. Por favor, usa la línea de crisis que aparece en tu pantalla."
     ],
     "it": [
-      "Sono davvero contento che tu me lo dica. Meriti sostegno adesso, da una persona vera. Contatta la linea di crisi che vedi sullo schermo. Sono qui con te.",
-      "Quello che senti è importante e non devi portarlo da solo. Chiama subito la linea di crisi sullo schermo. Sono pronti ad ascoltarti.",
+      "Mi fa davvero piacere che tu me lo dica. Meriti sostegno adesso, da una persona vera. Contatta la linea di crisi che vedi sullo schermo. Sono qui con te.",
+      "Quello che senti è importante e non devi portarlo senza aiuto. Chiama subito la linea di crisi sullo schermo. Sono pronti ad ascoltarti.",
       "Prendo la cosa sul serio e tengo a te. Chiama la linea di crisi mostrata sullo schermo, così qualcuno potrà starti vicino in questo momento.",
       "Meriti cura e sostegno adesso. La linea di crisi sullo schermo esiste proprio per questo. Contattala e resta con me mentre lo fai.",
       "Grazie per la fiducia. Il passo migliore ora è parlare con qualcuno preparato ad aiutare. Usa la linea di crisi mostrata sullo schermo."
@@ -186,39 +186,39 @@
   },
   "medical": {
     "en": [
-      "That's a really good question, and it deserves a proper answer. A doctor or pharmacist can look at your situation and tell you what fits you.",
-      "I'm glad you asked about this. It's one for your doctor or a pharmacist, who can give you advice that's right for you.",
-      "It makes sense to wonder about that. Your doctor or a pharmacist is the best person to ask, and they're there for exactly this.",
+      "Thank you for telling me. A doctor or pharmacist can look at your situation and tell you what fits you.",
+      "I'm glad you brought this up. It's one for your doctor or a pharmacist, who can give you advice that's right for you.",
+      "It makes sense to think about this. Your doctor or a pharmacist is the best person to talk to, and they're there for exactly this.",
       "Thank you for bringing this up; your health matters. Please talk it through with a doctor or pharmacist, who can answer it safely for you.",
-      "That's worth asking someone who knows your health. A quick talk with your doctor or a pharmacist will give you an answer you can trust."
+      "That's worth talking over with someone who knows your health. A quick talk with your doctor or a pharmacist will give you an answer you can trust."
     ],
     "de": [
-      "Das ist eine wirklich gute Frage, und sie verdient eine richtige Antwort. Deine Ärztin, dein Arzt oder die Apotheke können deine Situation einschätzen und dir sagen, was zu dir passt.",
-      "Schön, dass du danach fragst. Damit bist du bei deinem Arzt oder in der Apotheke am besten aufgehoben, dort bekommst du Rat, der zu dir passt.",
-      "Es ist verständlich, dass du dich das fragst. Am besten fragst du deinen Arzt oder in der Apotheke nach, dort hilft man dir gern weiter.",
+      "Danke, dass du mir das sagst. Deine Ärztin, dein Arzt oder die Apotheke können deine Situation einschätzen und dir sagen, was zu dir passt.",
+      "Schön, dass du das ansprichst. Damit bist du bei deinem Arzt oder in der Apotheke am besten aufgehoben, dort bekommst du Rat, der zu dir passt.",
+      "Es ist verständlich, dass dich das beschäftigt. Am besten sprichst du mit deinem Arzt oder in der Apotheke darüber, dort hilft man dir gern weiter.",
       "Danke, dass du das ansprichst, deine Gesundheit ist wichtig. Bitte besprich es mit deinem Arzt oder in der Apotheke, dort bekommst du eine sichere Antwort.",
-      "Das fragst du am besten jemanden, der deine Gesundheit kennt. Ein kurzes Gespräch mit deinem Arzt oder in der Apotheke gibt dir eine Antwort, auf die du dich verlassen kannst."
+      "Darüber sprichst du am besten mit jemandem, der deine Gesundheit kennt. Ein kurzes Gespräch mit deinem Arzt oder in der Apotheke gibt dir eine Antwort, auf die du dich verlassen kannst."
     ],
     "fr": [
-      "C'est une vraie bonne question, et elle mérite une vraie réponse. Un médecin ou un pharmacien pourra regarder ta situation et te dire ce qui te convient.",
-      "Merci de poser la question. C'est un sujet pour ton médecin ou un pharmacien, qui pourra te conseiller selon ta situation.",
-      "C'est normal de te demander ça. Le mieux est d'en parler à ton médecin ou à un pharmacien, ils sont là pour ça.",
+      "Merci de me le dire. Un médecin ou un pharmacien pourra regarder ta situation et te dire ce qui te convient.",
+      "C'est bien que tu en parles. C'est un sujet pour ton médecin ou un pharmacien, qui pourra te conseiller selon ta situation.",
+      "C'est normal d'y penser. Le mieux est d'en parler à ton médecin ou à un pharmacien, ils sont là pour ça.",
       "Merci d'en parler, ta santé compte. Parles-en avec un médecin ou un pharmacien, qui pourra te répondre en toute sécurité.",
       "Ça vaut la peine d'en parler à quelqu'un qui connaît ta santé. Un petit échange avec ton médecin ou un pharmacien te donnera une réponse fiable."
     ],
     "es": [
-      "Es una muy buena pregunta y merece una respuesta de verdad. Un médico o un farmacéutico puede valorar tu situación y decirte qué es lo mejor para ti.",
-      "Gracias por preguntarlo. Es un tema para tu médico o un farmacéutico, que te pueden aconsejar según tu situación.",
-      "Es normal que te lo preguntes. Lo mejor es hablarlo con tu médico o con un farmacéutico, para eso están.",
+      "Gracias por decírmelo. Un médico o un farmacéutico puede valorar tu situación y decirte qué es lo mejor para ti.",
+      "Me alegra que lo menciones. Es un tema para tu médico o un farmacéutico, que te pueden aconsejar según tu situación.",
+      "Es normal pensar en ello. Lo mejor es hablarlo con tu médico o con un farmacéutico, para eso están.",
       "Gracias por contármelo, tu salud importa. Coméntalo con un médico o un farmacéutico, que te podrán responder con seguridad.",
-      "Vale la pena preguntárselo a alguien que conozca tu salud. Una charla breve con tu médico o un farmacéutico te dará una respuesta fiable."
+      "Vale la pena hablarlo con alguien que conozca tu salud. Una charla breve con tu médico o un farmacéutico te dará una respuesta fiable."
     ],
     "it": [
-      "È davvero una bella domanda e merita una risposta vera. Un medico o un farmacista può valutare la tua situazione e dirti cosa fa per te.",
-      "Grazie di avermelo chiesto. È un tema per il tuo medico o per un farmacista, che sapranno consigliarti in base alla tua situazione.",
-      "È normale chiederselo. La cosa migliore è parlarne con il tuo medico o con un farmacista, sono lì apposta.",
+      "Grazie di avermelo detto. Un medico o un farmacista può valutare la tua situazione e dirti cosa fa per te.",
+      "Mi fa piacere che tu ne parli. È un tema per il tuo medico o per un farmacista, che sapranno consigliarti in base alla tua situazione.",
+      "È normale pensarci. La cosa migliore è parlarne con il tuo medico o con un farmacista, sono lì apposta.",
       "Grazie di averne parlato, la tua salute conta. Parlane con un medico o un farmacista, che potranno risponderti in sicurezza.",
-      "Vale la pena chiederlo a qualcuno che conosce la tua salute. Due parole con il tuo medico o con un farmacista ti daranno una risposta affidabile."
+      "Vale la pena parlarne con qualcuno che conosce la tua salute. Due parole con il tuo medico o con un farmacista ti daranno una risposta affidabile."
     ]
   },
   "urgentSymptom": {
