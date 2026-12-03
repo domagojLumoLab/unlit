@@ -239,7 +239,9 @@ struct MorningMessageSchedulerTests {
     @Test func backgroundTask_completesExactlyOnce_whenWorkFinishes() async throws {
         let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: nil)
         let results = Results()
-        let expire = h.scheduler.startBackgroundRefresh { results.add($0) }
+        // Called off the main actor, like BGTaskScheduler's launch handler with `using: nil`.
+        let scheduler = h.scheduler
+        let expire = await Task.detached { scheduler.startBackgroundRefresh { results.add($0) } }.value
         while results.values.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         expire() // expiration after completion must not complete a second time
         try await Task.sleep(for: .milliseconds(50))
@@ -251,7 +253,8 @@ struct MorningMessageSchedulerTests {
         let model = ScriptedCoachModel(tokens: aiTokens)
         let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
         let results = Results()
-        let expire = h.scheduler.startBackgroundRefresh { results.add($0) }
+        let scheduler = h.scheduler
+        let expire = await Task.detached { scheduler.startBackgroundRefresh { results.add($0) } }.value
         expire()
         #expect(results.values == [false], "completed at expiration, without waiting for the work")
         try await Task.sleep(for: .milliseconds(200))

@@ -86,6 +86,13 @@ final class MLXCoachModel: CoachModel {
                 } catch {
                     continuation.finish(throwing: error)
                 }
+                // The consumer may be gone (cancel, timeout), but ChatSession's own generation task
+                // is still winding down on the GPU. It runs inside `cache.update`
+                // (ChatSession.swift:913), which holds the session's cache lock until
+                // `await generation.task.value` (:1418) returns, i.e. until the MLX generation has
+                // really stopped. `synchronize()` (:1528) waits for that same lock, so this task,
+                // which `waitUntilIdle` awaits, ends only after the GPU work has.
+                await session.synchronize()
             }
             continuation.onTermination = { _ in task.cancel() }
             generations.withLock { $0.append(task) }

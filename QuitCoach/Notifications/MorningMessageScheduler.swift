@@ -17,7 +17,7 @@ import Synchronization
 ///   current item, never behind the whole batch.
 @MainActor
 final class MorningMessageScheduler {
-    static let backgroundTaskIdentifier = "com.lumolab.quitcoach.refresh"
+    nonisolated static let backgroundTaskIdentifier = "com.lumolab.quitcoach.refresh"
     static let defaultMorningTime = DateComponents(hour: 8, minute: 0)
     /// Default for the evening reminder (scheduled by the settings flow, Task 13).
     static let defaultEveningTime = DateComponents(hour: 21, minute: 0)
@@ -25,7 +25,7 @@ final class MorningMessageScheduler {
     private static let idPrefix = "morning-"
     private static let days = 7
     private static let fingerprintKey = "MorningMessageScheduler.fingerprint"
-    private static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "morning")
+    private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "morning")
 
     /// Changed in Settings (Task 13); applies from the next `refresh`.
     var morningTime: DateComponents
@@ -39,7 +39,7 @@ final class MorningMessageScheduler {
     private let language: AppLanguage
     private let calendar: Calendar
     private let defaults: UserDefaults
-    private let clock: @Sendable () -> Date
+    private nonisolated let clock: @Sendable () -> Date
     private let debounceScheduler: DispatchQueue
     private let debounceInterval: DispatchQueue.SchedulerTimeType.Stride
     private var cancellables = Set<AnyCancellable>()
@@ -251,24 +251,24 @@ final class MorningMessageScheduler {
 
     /// Call once during launch, before the app finishes launching.
     func registerBackgroundRefresh() {
+        // `using: nil` runs the launch handler on a background queue, so nothing here may assume the
+        // main actor: the work hops there inside `startBackgroundRefresh`.
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, using: nil) { [weak self] task in
             let completion = BackgroundTaskCompletion(task)
             guard let self else {
                 completion.finish(success: false)
                 return
             }
-            let expire = MainActor.assumeIsolated {
-                // Queue the next run first, as Apple recommends, so it survives an expiration.
-                self.scheduleBackgroundRefresh()
-                return self.startBackgroundRefresh { completion.finish(success: $0) }
-            }
-            task.expirationHandler = expire
+            // Queue the next run first, as Apple recommends, so it survives an expiration.
+            self.scheduleBackgroundRefresh()
+            // The expiration handler is set synchronously, before any suspension.
+            task.expirationHandler = self.startBackgroundRefresh { completion.finish(success: $0) }
         }
     }
 
     /// Starts a template-only refresh and returns the expiration handler. `complete` is called exactly
     /// once: with `true` when the work finishes, or with `false` at expiration, which also cancels the work.
-    func startBackgroundRefresh(complete: @escaping @Sendable (Bool) -> Void) -> @Sendable () -> Void {
+    nonisolated func startBackgroundRefresh(complete: @escaping @Sendable (Bool) -> Void) -> @Sendable () -> Void {
         let once = OneShot(complete)
         let clock = self.clock
         // The BGTask launch handler is not async, so the refresh runs in a Task; the handler returned
@@ -284,7 +284,7 @@ final class MorningMessageScheduler {
     }
 
     /// Asks the system for a refresh at least 12 hours from now (the system picks the actual time).
-    func scheduleBackgroundRefresh() {
+    nonisolated func scheduleBackgroundRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
         request.earliestBeginDate = clock().addingTimeInterval(12 * 3600)
         do {
