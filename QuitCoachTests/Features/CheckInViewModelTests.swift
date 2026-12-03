@@ -207,7 +207,7 @@ struct CheckInViewModelTests {
         let model = ScriptedCoachModel(tokens: ["Hi."])
         let h = Self.harness(model: model)
         await h.vm.submit("I want to kill myself")
-        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE", language: .en))
         #expect(h.vm.crisisCallURL?.absoluteString == "tel:08001110111")
         #expect(h.vm.helplineURL.host() == "findahelpline.com")
         #expect(h.vm.replyText.contains("0800 111 0 111"))

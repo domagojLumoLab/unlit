@@ -142,7 +142,7 @@ private struct SOSSession: View {
     init(environment: AppEnvironment, onClose: @escaping () -> Void) {
         _viewModel = State(initialValue: SOSViewModel(
             coach: environment.coachService, catalog: environment.catalog,
-            regionCode: Locale.current.region?.identifier,
+            regionCode: Locale.current.region?.identifier, language: environment.language,
             modelState: environment.modelDownload.state.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
             announcer: SOSView.announce, onClose: onClose
         ))

@@ -100,7 +100,9 @@ struct CoachServiceTests {
         let result = await collect(service(model, language: .de, regionCode: nil).run(task))
         #expect(model.streamCalls == 0)
         #expect(result.reply?.source == .crisis)
-        #expect(result.reply?.text.contains(Self.catalog.crisisLine(regionCode: nil).phone) == true)
+        #expect(result.reply?.text.contains(Self.catalog.crisisLine(regionCode: nil, language: .de).phone) == true)
+        #expect(result.reply?.text.contains("Notruf") == true, "the default line is named in German: \(result.reply?.text ?? "")")
+        #expect(result.reply?.text.contains("Emergency") == false)
     }
 
     @Test func run_timeout_returnsFallback() async {

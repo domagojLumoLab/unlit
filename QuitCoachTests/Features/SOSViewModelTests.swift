@@ -75,7 +75,7 @@ struct SOSViewModelTests {
         let model = ScriptedCoachModel(tokens: ["Hi"])
         let h = Self.harness(model: model)
         await h.vm.send("I want to kill myself")
-        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE", language: .en))
         #expect(h.vm.crisisCallURL?.absoluteString == "tel:08001110111")
         #expect(h.vm.helplineURL.host() == "findahelpline.com")
         #expect(h.vm.turns.last?.text.contains("0800 111 0 111") == true)
@@ -157,7 +157,7 @@ struct SOSViewModelTests {
         for index in 1...6 { await h.vm.send("Still craving \(index)") }
         await h.vm.send("I want to kill myself")
         #expect(model.streamCalls == 6)
-        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE", language: .en))
         #expect(h.vm.isAILocked)
         #expect(h.vm.isInputDisabled)
         #expect(h.vm.turns.last?.text.contains("0800 111 0 111") == true)
@@ -166,7 +166,7 @@ struct SOSViewModelTests {
     @Test func showHelp_showsCrisisCard_withoutLockingChat() {
         let h = Self.harness(model: nil)
         h.vm.showHelp()
-        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE", language: .en))
         #expect(!h.vm.isAILocked)
         #expect(h.vm.canSend("Hello"))
     }

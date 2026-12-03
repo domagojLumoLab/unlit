@@ -15,11 +15,11 @@
       "Ein neuer Tag, Nummer {day}. {money} hast du bisher für dich behalten. Wenn es schwer wird, denk an {reason}. {fact}"
     ],
     "fr": [
-      "Bonjour ! Jour {day} sans fumer, et déjà {money} d'économisés. Rappelez-vous pourquoi vous avez commencé : {reason}. {fact}",
-      "Le jour {day} commence. {money} de côté jusqu'ici, et votre raison compte toujours : {reason}. {fact}",
-      "Bonjour ! Vous en êtes au jour {day}, avec {money} de plus dans votre poche. Gardez en tête aujourd'hui : {reason}. {fact}",
-      "Bienvenue au jour {day}. Cela fait {money} d'économisés. Votre raison : {reason}. Voici ce que fait votre corps : {fact}",
-      "Un nouveau jour, le {day}e. Vous avez gardé {money} pour vous. Quand c'est dur, pensez à {reason}. {fact}"
+      "Bonjour ! Jour {day} sans fumer, et déjà {money} d'économisés. Rappelle-toi pourquoi tu as commencé : {reason}. {fact}",
+      "Le jour {day} commence. {money} de côté jusqu'ici, et ta raison compte toujours : {reason}. {fact}",
+      "Bonjour ! Tu en es au jour {day}, avec {money} de plus dans ta poche. Garde en tête aujourd'hui : {reason}. {fact}",
+      "Bienvenue au jour {day}. Cela fait {money} d'économisés. Ta raison : {reason}. Voici ce que fait ton corps : {fact}",
+      "Un nouveau jour, le {day}e. Tu as gardé {money} pour toi. Quand c'est dur, pense à {reason}. {fact}"
     ],
     "es": [
       "¡Buenos días! Día {day} sin fumar y ya has ahorrado {money}. Recuerda por qué empezaste: {reason}. {fact}",
@@ -52,11 +52,11 @@
       "Dieses Gefühl steigt an und fällt dann wieder ab, wie eine Welle. Beschäftige deine Hände und atme ruhig. Du machst das gut."
     ],
     "fr": [
-      "Cette envie va passer, généralement en quelques minutes. Inspirez lentement, retenez quatre secondes, puis relâchez. Je suis là avec vous.",
-      "Vous tenez bon, et cela demande une vraie force. Buvez un verre d'eau et respirez lentement dix fois. La vague va retomber.",
-      "Une envie est bruyante, mais elle ne dure pas. Sortez un instant ou changez de pièce. Vous en êtes capable.",
-      "Traversons ensemble les prochaines minutes. Dites-moi ce qui vous entoure en ce moment, ou faites quelques pas dehors.",
-      "Cette sensation monte, puis redescend, comme une vague. Occupez vos mains et respirez calmement. Vous vous en sortez très bien."
+      "Cette envie va passer, généralement en quelques minutes. Inspire lentement, retiens quatre secondes, puis relâche. Je suis là avec toi.",
+      "Tu tiens bon, et cela demande une vraie force. Bois un verre d'eau et respire lentement dix fois. La vague va retomber.",
+      "Une envie est bruyante, mais elle ne dure pas. Sors un instant ou change de pièce. Tu en es capable.",
+      "Traversons ensemble les prochaines minutes. Dis-moi ce qui t'entoure en ce moment, ou fais quelques pas dehors.",
+      "Cette sensation monte, puis redescend, comme une vague. Occupe tes mains et respire calmement. Tu t'en sors très bien."
     ],
     "es": [
       "Esta ansia va a pasar, normalmente en unos minutos. Inspira despacio, aguanta cuatro segundos y suelta el aire. Estoy aquí contigo.",
@@ -89,11 +89,11 @@
       "Gut gemacht heute. Jeder solche Tag macht den nächsten ein wenig leichter. Ruh dich aus."
     ],
     "fr": [
-      "Quelle journée. Vous en avez réussi une de plus, et vous pouvez en être fier. Reposez-vous bien ce soir.",
-      "Encore une journée sans fumer de terminée. Votre corps vous dit déjà merci. Bonne nuit.",
-      "Aujourd'hui, vous avez été là pour vous-même. Ça compte beaucoup. Passez une soirée tranquille.",
-      "La journée est finie, et vous l'avez traversée à votre façon. Prenez un instant pour en profiter. Bonne nuit.",
-      "Bravo pour aujourd'hui. Chaque journée comme celle-ci rend la suivante un peu plus facile. Reposez-vous."
+      "Quelle journée. Tu en as réussi une de plus, et tu peux te féliciter. Repose-toi bien ce soir.",
+      "Encore une journée sans fumer de terminée. Ton corps te dit déjà merci. Bonne nuit.",
+      "Aujourd'hui, tu as été là pour toi-même. Ça compte beaucoup. Passe une soirée tranquille.",
+      "La journée est finie, et tu l'as traversée à ta façon. Prends un instant pour en profiter. Bonne nuit.",
+      "Bravo pour aujourd'hui. Chaque journée comme celle-ci rend la suivante un peu plus facile. Repose-toi."
     ],
     "es": [
       "Qué día. Has superado otro más y puedes sentirte orgulloso. Descansa bien esta noche.",
@@ -126,11 +126,11 @@
       "Du bist weiter auf deinem Weg, und ich bin weiter bei dir. Atme durch, ruh dich aus und fang morgen früh neu an."
     ],
     "fr": [
-      "Aujourd'hui ne s'est pas passé comme vous l'espériez, et ce n'est pas grave. Une soirée n'efface pas vos progrès. Demain est un nouveau départ, et je suis là.",
-      "Merci de me le dire. Cela arrive sur le chemin de l'arrêt et ne dit rien de mal sur vous. Reposez-vous ce soir, on reprend demain.",
-      "Soyez doux avec vous-même ce soir. Ce que vous avez construit ces derniers jours vous appartient toujours. Nous ferons le prochain pas ensemble.",
-      "Ce n'est pas grave. Chaque jour passé sans fumer compte toujours. Nous regarderons demain quand vous serez prêt.",
-      "Vous êtes toujours sur ce chemin, et je suis toujours avec vous. Respirez, reposez-vous et repartez demain matin."
+      "Aujourd'hui ne s'est pas passé comme tu l'espérais, et ce n'est pas grave. Une soirée n'efface pas tes progrès. Demain est un nouveau départ, et je suis là.",
+      "Merci de me le dire. Cela arrive sur le chemin de l'arrêt et ne dit rien de mal sur toi. Repose-toi ce soir, on reprend demain.",
+      "Sois doux avec toi-même ce soir. Ce que tu as construit ces derniers jours t'appartient toujours. Nous ferons le prochain pas ensemble.",
+      "Ce n'est pas grave. Chaque jour passé sans fumer compte toujours. Nous regarderons demain quand ça te conviendra.",
+      "Tu es toujours sur ce chemin, et je suis toujours avec toi. Respire, repose-toi et repars demain matin."
     ],
     "es": [
       "Hoy no salió como esperabas y no pasa nada. Una noche no borra tu avance. Mañana es un nuevo comienzo y aquí estoy.",
@@ -163,11 +163,11 @@
       "Danke, dass du mir das anvertraust. Der beste Schritt ist jetzt, mit jemandem zu sprechen, der dafür ausgebildet ist. Bitte nutze die Krisenhilfe auf deinem Bildschirm."
     ],
     "fr": [
-      "Je suis vraiment content que vous me le disiez. Vous méritez du soutien maintenant, de la part d'une vraie personne. Contactez la ligne d'écoute affichée à l'écran. Je suis là avec vous.",
-      "Ce que vous ressentez compte, et vous n'avez pas à le porter seul. Appelez dès maintenant la ligne d'écoute affichée à l'écran. On est prêt à vous écouter.",
-      "Je prends cela au sérieux, et vous comptez pour moi. Appelez la ligne d'écoute affichée à l'écran pour que quelqu'un soit avec vous maintenant.",
-      "Vous méritez de l'attention et du soutien en ce moment. La ligne d'écoute à l'écran est là pour cela. Contactez-la, et restez avec moi pendant ce temps.",
-      "Merci de me faire confiance. Le meilleur pas maintenant est de parler à quelqu'un de formé pour aider. Utilisez la ligne d'écoute affichée à l'écran."
+      "Je suis vraiment content que tu me le dises. Tu mérites du soutien maintenant, de la part d'une vraie personne. Contacte la ligne d'écoute affichée à l'écran. Je suis là avec toi.",
+      "Ce que tu ressens compte, et tu n'as pas à le porter seul. Appelle dès maintenant la ligne d'écoute affichée à l'écran. Quelqu'un est prêt à t'écouter.",
+      "Je prends cela au sérieux, et tu comptes pour moi. Appelle la ligne d'écoute affichée à l'écran pour que quelqu'un soit avec toi maintenant.",
+      "Tu mérites de l'attention et du soutien en ce moment. La ligne d'écoute à l'écran est là pour cela. Contacte-la, et reste avec moi pendant ce temps.",
+      "Merci de me faire confiance. Le meilleur pas maintenant est de parler à quelqu'un de formé pour aider. Utilise la ligne d'écoute affichée à l'écran."
     ],
     "es": [
       "Me alegra mucho que me lo cuentes. Mereces apoyo ahora mismo, de una persona real. Por favor, contacta con la línea de crisis que aparece en tu pantalla. Estoy aquí contigo.",
@@ -200,11 +200,11 @@
       "Bitte bring das zu deinem Arzt oder in die Apotheke. Dort bekommst du eine sichere Antwort für deine persönliche Situation."
     ],
     "fr": [
-      "C'est une question pour un médecin ou un pharmacien, qui pourra examiner votre situation correctement. Ce sont les meilleurs interlocuteurs.",
-      "Pour tout ce qui touche à votre santé, parlez-en à votre médecin ou à votre pharmacien. Ils pourront vous conseiller de façon adaptée.",
+      "C'est une question pour un médecin ou un pharmacien, qui pourra examiner ta situation correctement. Ce sont les meilleurs interlocuteurs.",
+      "Pour tout ce qui touche à ta santé, parles-en à ton médecin ou à ton pharmacien. Ils pourront te conseiller de façon adaptée.",
       "Je ne peux pas donner de conseil médical : un médecin ou un pharmacien est la bonne personne à qui demander. Un court échange vaut la peine.",
-      "Ce genre de question trouve sa meilleure réponse auprès d'un médecin ou d'un pharmacien qui connaît votre santé. Parlez-leur-en.",
-      "Parlez-en à votre médecin ou à un pharmacien. Ils pourront répondre en toute sécurité, selon votre situation personnelle."
+      "Ce genre de question trouve sa meilleure réponse auprès d'un médecin ou d'un pharmacien qui connaît ta santé. Parles--en-leur.",
+      "Parles-en à ton médecin ou à un pharmacien. Ils pourront répondre en toute sécurité, selon ta situation personnelle."
     ],
     "es": [
       "Esa es una pregunta para un médico o un farmacéutico, que podrán valorar bien tu situación. Son las mejores personas a quienes consultar.",

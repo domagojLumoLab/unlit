@@ -34,7 +34,7 @@ final class SOSViewModel {
     }
 
     /// The catalog's general fallback, shown with every crisis card.
-    var helplineURL: URL { catalog.crisisLine(regionCode: nil).url }
+    var helplineURL: URL { catalog.crisisLine(regionCode: nil, language: language).url }
 
     /// Only a crisis locks the input. After the turn limit it stays on, so a crisis can still be
     /// told; those messages get the crisis check and template replies, never the model.
@@ -44,6 +44,7 @@ final class SOSViewModel {
     @ObservationIgnored private let coach: CoachService
     @ObservationIgnored private let catalog: ContentCatalog
     @ObservationIgnored private let regionCode: String?
+    @ObservationIgnored private let language: AppLanguage
     @ObservationIgnored private let onClose: () -> Void
     @ObservationIgnored private let debounceInput: (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
     @ObservationIgnored private var exchanges = 0
@@ -59,6 +60,7 @@ final class SOSViewModel {
         coach: CoachService,
         catalog: ContentCatalog,
         regionCode: String?,
+        language: AppLanguage = .en,
         modelState: AnyPublisher<ModelState, Never>,
         scheduler: S,
         announcer: @escaping @MainActor (String) -> Void = { _ in },
@@ -68,6 +70,7 @@ final class SOSViewModel {
         self.coach = coach
         self.catalog = catalog
         self.regionCode = regionCode
+        self.language = language
         self.onClose = onClose
         debounceInput = { $0.debounce(for: .seconds(0.3), scheduler: scheduler).eraseToAnyPublisher() }
         // Combine ↔ async: the download state is a long-lived stream, so a subscription keeps
@@ -83,12 +86,13 @@ final class SOSViewModel {
         coach: CoachService,
         catalog: ContentCatalog,
         regionCode: String?,
+        language: AppLanguage = .en,
         modelState: AnyPublisher<ModelState, Never>,
         announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
         self.init(
-            coach: coach, catalog: catalog, regionCode: regionCode, modelState: modelState,
+            coach: coach, catalog: catalog, regionCode: regionCode, language: language, modelState: modelState,
             scheduler: DispatchQueue.main, announcer: announcer, onClose: onClose)
     }
 
@@ -197,14 +201,14 @@ final class SOSViewModel {
         streamingText = reply.text
         turns.append(ChatTurn(role: .coach, text: reply.text))
         if reply.source == .crisis {
-            crisisLine = catalog.crisisLine(regionCode: regionCode)
+            crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
             isAILocked = true
         }
     }
 
     /// The standing "Need urgent help?" link: shows the crisis card without locking the chat.
     func showHelp() {
-        crisisLine = catalog.crisisLine(regionCode: regionCode)
+        crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
     }
 
     // MARK: Closing

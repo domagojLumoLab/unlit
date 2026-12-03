@@ -254,7 +254,7 @@
       }
     },
     "%lld cigarettes not smoked" : {
-      "comment" : "Label under the cigarette count shown above it; the singular variant leaves the number out.",
+      "comment" : "Shown as a number with the rest of the text under it. Keep %lld in every plural variant.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -395,7 +395,7 @@
       }
     },
     "%lld days smoke-free" : {
-      "comment" : "Label under the big day count. The number is shown above, so the singular variant leaves it out.",
+      "comment" : "Shown as a large number with the rest of the text under it. Keep %lld in every plural variant.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -508,7 +508,7 @@
       }
     },
     "%lld days until your quit date" : {
-      "comment" : "Label under the big day count. The number is shown above, so the singular variant leaves it out.",
+      "comment" : "Shown as a large number with the rest of the text under it. Keep %lld in every plural variant.",
       "localizations" : {
         "de" : {
           "variations" : {

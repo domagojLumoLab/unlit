@@ -301,7 +301,7 @@ final class CoachService: Sendable {
     }
 
     private func crisisReply() -> CoachReply {
-        let line = catalog.crisisLine(regionCode: regionCode)
+        let line = catalog.crisisLine(regionCode: regionCode, language: language)
         let template = catalog.fallback(.crisis, language: language, index: nextIndex())
         let text = template.contains("{phone}")
             ? template.replacingOccurrences(of: "{phone}", with: line.phone)

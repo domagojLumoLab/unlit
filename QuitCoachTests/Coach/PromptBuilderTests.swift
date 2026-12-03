@@ -40,6 +40,17 @@ struct PromptBuilderTests {
         #expect(builder.system(language: language).contains("Reply only in \(name)"))
     }
 
+    @Test(arguments: [
+        (AppLanguage.en, "Address the person as \"you\""),
+        (.de, "informal \"du\" (never \"Sie\")"),
+        (.fr, "informal \"tu\" (never \"vous\")"),
+        (.es, "informal \"tú\" (never \"usted\")"),
+        (.it, "informal \"tu\" (never \"Lei\")"),
+    ])
+    func system_asksForInformalAddress(language: AppLanguage, phrase: String) {
+        #expect(builder.system(language: language).contains(phrase))
+    }
+
     @Test func system_containsGlobalRules() {
         let system = builder.system(language: .de).lowercased()
         for needle in ["2 to 4 sentences", "moraliz", "just one", "cut down", "nicotine", "patch",

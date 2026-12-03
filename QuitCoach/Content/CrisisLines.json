@@ -1,5 +1,5 @@
 {
-  "default": {"name":"Emergency","phone":"112","url":"https://findahelpline.com"},
+  "default": {"names":{"en":"Emergency","de":"Notruf","fr":"Urgences","es":"Emergencias","it":"Emergenza"},"phone":"112","url":"https://findahelpline.com"},
   "regions": {
     "DE": {"name":"TelefonSeelsorge","phone":"0800 111 0 111","url":"https://www.telefonseelsorge.de"},
     "AT": {"name":"TelefonSeelsorge","phone":"142","url":"https://www.telefonseelsorge.at"},

@@ -57,8 +57,7 @@ struct HomeView: View {
         return VStack(spacing: 20) {
             VStack(spacing: 4) {
                 let days = CountSentence.split(
-                    String(localized: "\(snapshot.daysSmokeFree) days smoke-free", comment: "Shown as a large number with this text under it."),
-                    count: snapshot.daysSmokeFree)
+                    String(localized: "\(snapshot.daysSmokeFree) days smoke-free", comment: "Shown as a large number with the rest of the text under it. Keep %lld in every plural variant."))
                 Text(verbatim: days.number)
                     .font(.system(size: 72, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
@@ -72,8 +71,7 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 stat(value: money, label: String(localized: "saved"))
                 let notSmoked = CountSentence.split(
-                    String(localized: "\(snapshot.cigarettesNotSmoked) cigarettes not smoked", comment: "Shown as a number with this text under it."),
-                    count: snapshot.cigarettesNotSmoked)
+                    String(localized: "\(snapshot.cigarettesNotSmoked) cigarettes not smoked", comment: "Shown as a number with the rest of the text under it. Keep %lld in every plural variant."))
                 stat(value: notSmoked.number, label: notSmoked.caption)
             }
             if let fact = viewModel.nextFact {

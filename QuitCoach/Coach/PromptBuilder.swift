@@ -17,6 +17,17 @@ extension AppLanguage {
     /// Locale used to format numbers and money for this language.
     var locale: Locale { Locale(identifier: rawValue) }
 
+    /// The register line of the system prompt: the app speaks informally in every language.
+    var addressInstruction: String {
+        switch self {
+        case .en: "Address the person as \"you\"."
+        case .de: "Address the person with the informal \"du\" (never \"Sie\")."
+        case .fr: "Address the person with the informal \"tu\" (never \"vous\")."
+        case .es: "Address the person with the informal \"tú\" (never \"usted\")."
+        case .it: "Address the person with the informal \"tu\" (never \"Lei\")."
+        }
+    }
+
     /// English name used in the system prompt ("Reply only in German").
     var englishName: String {
         switch self {
@@ -64,7 +75,7 @@ struct PromptBuilder: Sendable {
     func system(language: AppLanguage) -> String {
         """
         You are a warm, calm coach helping one person who has decided to quit smoking. \
-        Reply only in \(language.englishName).
+        Reply only in \(language.englishName). \(language.addressInstruction)
 
         Rules:
         - Reply in 2 to 4 sentences, short and plain. Speak directly to the person, kindly.

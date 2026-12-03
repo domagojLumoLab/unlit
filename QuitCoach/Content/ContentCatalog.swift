@@ -27,11 +27,18 @@ struct CrisisLine: Decodable, Equatable, Sendable {
 struct ContentCatalog: Sendable {
     let facts: [RecoveryFact]
     private let fallbacks: [String: [String: [String]]]
-    private let defaultCrisisLine: CrisisLine
+    private let defaultCrisisLine: DefaultCrisisLine
     private let crisisLines: [String: CrisisLine]
 
+    /// The line for a region without its own: one number, named in each language.
+    private struct DefaultCrisisLine: Decodable {
+        let names: [String: String]
+        let phone: String
+        let url: URL
+    }
+
     private struct CrisisFile: Decodable {
-        let `default`: CrisisLine
+        let `default`: DefaultCrisisLine
         let regions: [String: CrisisLine]
     }
 
@@ -96,9 +103,13 @@ struct ContentCatalog: Sendable {
         ])
     }
 
-    func crisisLine(regionCode: String?) -> CrisisLine {
+    /// The line for a region. The names of regional lines are proper names and stay as they are; the
+    /// default line (112) is named in `language`.
+    func crisisLine(regionCode: String?, language: AppLanguage) -> CrisisLine {
         guard let code = regionCode?.uppercased(), let line = crisisLines[code] else {
-            return defaultCrisisLine
+            let name = defaultCrisisLine.names[language.rawValue]
+                ?? defaultCrisisLine.names[AppLanguage.en.rawValue] ?? ""
+            return CrisisLine(name: name, phone: defaultCrisisLine.phone, url: defaultCrisisLine.url)
         }
         return line
     }

@@ -47,7 +47,7 @@ final class CheckInViewModel {
     /// The dialer link: only when the line has a number.
     var crisisCallURL: URL? { isAILocked ? crisisLine.flatMap(SOSViewModel.callURL(for:)) : nil }
     /// The catalog's general fallback, shown with every crisis card.
-    var helplineURL: URL { catalog.crisisLine(regionCode: nil).url }
+    var helplineURL: URL { catalog.crisisLine(regionCode: nil, language: language).url }
 
     @ObservationIgnored private let coach: CoachService
     @ObservationIgnored private let profiles: any ProfileStore
@@ -231,7 +231,7 @@ final class CheckInViewModel {
     private func finish(with reply: CoachReply, at moment: Date) {
         replyText = reply.text
         if reply.source == .crisis {
-            crisisLine = catalog.crisisLine(regionCode: regionCode)
+            crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
             lockedDay = calendar.startOfDay(for: moment)
         }
     }

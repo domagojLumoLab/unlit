@@ -83,17 +83,47 @@ struct ContentCatalogTests {
 
     @Test func crisisLine_unknownRegion_is112() {
         for region in [nil, "ZZ", "HR"] as [String?] {
-            let line = catalog.crisisLine(regionCode: region)
+            let line = catalog.crisisLine(regionCode: region, language: .en)
             #expect(line.phone == "112")
             #expect(line.url.absoluteString == "https://findahelpline.com")
         }
     }
 
     @Test func crisisLine_knownRegions() {
-        #expect(catalog.crisisLine(regionCode: "DE").phone == "0800 111 0 111")
-        #expect(catalog.crisisLine(regionCode: "us").phone == "988")
+        #expect(catalog.crisisLine(regionCode: "DE", language: .en).phone == "0800 111 0 111")
+        #expect(catalog.crisisLine(regionCode: "us", language: .en).phone == "988")
         for region in ["DE", "AT", "CH", "FR", "ES", "IT", "GB", "IE", "US", "CA"] {
-            #expect(catalog.crisisLine(regionCode: region).phone != "112", "\(region)")
+            #expect(catalog.crisisLine(regionCode: region, language: .en).phone != "112", "\(region)")
+        }
+    }
+
+    @Test func defaultCrisisLine_nameIsInTheUsersLanguage() {
+        let names = AppLanguage.allCases.map { catalog.crisisLine(regionCode: "ZZ", language: $0).name }
+        #expect(Set(names).count == 5, "\(names)")
+        #expect(catalog.crisisLine(regionCode: nil, language: .de).name == "Notruf")
+        #expect(catalog.crisisLine(regionCode: nil, language: .fr).name == "Urgences")
+        #expect(catalog.crisisLine(regionCode: nil, language: .es).name == "Emergencias")
+        #expect(catalog.crisisLine(regionCode: nil, language: .en).name == "Emergency")
+        for language in AppLanguage.allCases {
+            let line = catalog.crisisLine(regionCode: nil, language: language)
+            #expect(line.phone == "112" && line.url.absoluteString == "https://findahelpline.com")
+        }
+    }
+
+    /// The names of the regional lines are proper names of the services (or the number itself) and are
+    /// shown as they are in every language; any new entry has to be added here on purpose.
+    @Test func regionalCrisisLineNames_areProperNames() {
+        let expected: [String: String] = [
+            "DE": "TelefonSeelsorge", "AT": "TelefonSeelsorge", "CH": "Die Dargebotene Hand",
+            "FR": "3114 - Numéro national de prévention du suicide",
+            "ES": "Línea 024 de atención a la conducta suicida", "IT": "Telefono Amico",
+            "GB": "Samaritans", "IE": "Samaritans", "US": "988 Suicide & Crisis Lifeline",
+            "CA": "988 Suicide Crisis Helpline",
+        ]
+        for (region, name) in expected {
+            for language in AppLanguage.allCases {
+                #expect(catalog.crisisLine(regionCode: region, language: language).name == name, "\(region) \(language)")
+            }
         }
     }
 
