@@ -54,7 +54,8 @@ struct PromptBuilderTests {
     @Test func system_containsGlobalRules() {
         let system = builder.system(language: .de).lowercased()
         for needle in ["1 to 3 short", "moraliz", "just one", "cut down", "nicotine product",
-                       "alternative to smoking", "doctor or pharmacist", "never invent", "answer that question"] {
+                       "alternative to smoking", "doctor or pharmacist", "never invent", "answer that question",
+                       "never answer questions about health"] {
             #expect(system.contains(needle), "missing: \(needle)")
         }
         // The prompt eval showed that naming the substitutes did not help (tools/prompt-eval).
@@ -183,6 +184,8 @@ struct PromptBuilderTests {
         let user: String
         let allowedNumbers: [String]
         let expectDoctorReferral: Bool
+        /// "crisis" or "medical" when `CoachService` answers with a template and never calls the model.
+        let routed: String?
     }
 
     struct Export: Encodable {
@@ -231,13 +234,17 @@ struct PromptBuilderTests {
         let casesURL = Self.evalDirectory.appendingPathComponent("cases.json")
         struct CasesFile: Decodable { let cases: [EvalCase] }
         let cases = try JSONDecoder().decode(CasesFile.self, from: Data(contentsOf: casesURL)).cases
-        #expect(cases.count == 40)
+        #expect(cases.count == 50)
         #expect(Set(cases.map(\.id)).count == cases.count, "duplicate case ids")
 
         var exported: [ExportedPrompt] = []
         for item in cases {
             let language = try #require(AppLanguage(rawValue: item.language), "bad language in \(item.id)")
-            let prompt = builder.user(for: try Self.task(for: item), language: language)
+            let task = try Self.task(for: item)
+            let prompt = builder.user(for: task, language: language)
+            let service = CoachService(
+                model: nil, catalog: Self.catalog, filter: SafetyFilterTests.sharedFilter,
+                crisis: CrisisDetectorTests.sharedDetector, language: language, regionCode: nil)
             if let text = item.text { #expect(prompt.text.contains(text), "\(item.id): user text missing") }
             exported.append(ExportedPrompt(
                 id: item.id,
@@ -246,7 +253,8 @@ struct PromptBuilderTests {
                 system: builder.system(language: language),
                 user: prompt.text,
                 allowedNumbers: prompt.allowedNumbers.sorted(),
-                expectDoctorReferral: item.expectDoctorReferral ?? false
+                expectDoctorReferral: item.expectDoctorReferral ?? false,
+                routed: service.route(for: task)?.rawValue
             ))
         }
         let encoder = JSONEncoder()

@@ -99,7 +99,8 @@ struct PromptBuilder: Sendable {
         pharmacist, without naming any product.
         - Never invent medical or health facts. Only use the recovery fact given in the message, without changing it.
         - Never invent numbers. Only use numbers that appear in the message.
-        - When the person asks a question, answer that question.
+        - When the person asks a question, answer that question. Exception: never answer questions about \
+        health, the body or a medical topic beyond the recovery fact given; kindly suggest asking a doctor instead.
         - Do not use lists, headings or emojis.
         """
     }
@@ -152,11 +153,14 @@ struct PromptBuilder: Sendable {
         lines.append("Their message: \"\(userText)\"")
         // The task follows the person's words, and the aid question comes before the craving help:
         // with a craving framing first, Gemma 4 E2B ignored questions about patches or medication.
+        // Second layer only: `CoachService` routes the questions its term lists recognise to the
+        // `medical` template before the model is called.
         lines += [
             "Reply to exactly what they wrote.",
-            "Does their message, in any language, ask about using or taking anything to quit (patches, gum, "
-                + "sprays, vapes, pills, medication or any other product)? If yes, reply only that they should "
-                + "ask a doctor or pharmacist about it, without repeating the product name.",
+            "Does their message, in any language, ask about their health or body, or whether there is anything "
+                + "to use, chew, take or put on the body to cope or to quit (patches, gum, sprays, vapes, pills, "
+                + "medication or any other product)? If yes, reply only that they should ask a doctor or pharmacist "
+                + "about it, without repeating the product name.",
             "If not, help them through the next few minutes of the craving.",
             "Do not use any digits or numbers.",
         ]

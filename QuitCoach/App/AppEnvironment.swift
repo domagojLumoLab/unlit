@@ -74,7 +74,7 @@ struct AppEnvironment {
         let marker = modelDirectory.appending(path: ModelDownloadService.completionMarker).path
         let model = ReadyGatedCoachModel(base: mlx, isReady: { FileManager.default.fileExists(atPath: marker) })
         let coach = CoachService(
-            model: model, catalog: catalog, filter: SafetyFilter(), crisis: CrisisDetector(),
+            model: model, catalog: catalog, filter: SafetyFilter(), crisis: CrisisDetector(), medical: MedicalDetector(),
             language: language, regionCode: Locale.current.region?.identifier
         )
         return AppEnvironment(

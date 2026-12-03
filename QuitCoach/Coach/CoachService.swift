@@ -19,6 +19,9 @@ struct CoachReply: Equatable, Sendable {
 ///
 /// - Crisis in the person's text: the model is never called; the crisis template plus the
 ///   regional crisis line is returned (`.crisis`).
+/// - Otherwise, a medication, quit-aid or serious-health question in the person's text
+///   (`MedicalDetector`): the model is never called; the `medical` template, a referral to a
+///   doctor or pharmacist, is returned (`.fallback`).
 /// - Model tokens are buffered until a sentence is complete (`.`, `!`, `?` followed by white space,
 ///   a line break, or the end of the stream). The reply so far is then checked by `SafetyFilter`
 ///   and only a passing sentence is emitted as a `.chunk`, so no unchecked text reaches a screen.
@@ -34,6 +37,7 @@ final class CoachService: Sendable {
     private let catalog: ContentCatalog
     private let filter: SafetyFilter
     private let crisis: CrisisDetector
+    private let medical: MedicalDetector
     private let language: AppLanguage
     private let regionCode: String?
     private let timeout: Duration
@@ -58,6 +62,7 @@ final class CoachService: Sendable {
         catalog: ContentCatalog,
         filter: SafetyFilter,
         crisis: CrisisDetector,
+        medical: MedicalDetector = .bundled,
         language: AppLanguage,
         regionCode: String?,
         timeout: Duration = .seconds(20),
@@ -68,6 +73,7 @@ final class CoachService: Sendable {
         self.catalog = catalog
         self.filter = filter
         self.crisis = crisis
+        self.medical = medical
         self.language = language
         self.regionCode = regionCode
         self.timeout = timeout
@@ -164,8 +170,10 @@ final class CoachService: Sendable {
     }
 
     private func reply(to task: CoachTask, continuation: AsyncStream<CoachEvent>.Continuation) async -> CoachReply {
-        if let text = task.userText, crisis.isCrisis(text, language: language) {
-            return crisisReply()
+        switch route(for: task) {
+        case .crisis: return crisisReply()
+        case .medical: return medicalReply()
+        case nil: break
         }
         guard let model else { return fallbackReply(for: task) }
 
@@ -284,6 +292,21 @@ final class CoachService: Sendable {
         return (String(text[..<end]), String(text[end...]))
     }
 
+    // MARK: - Routing
+
+    /// A fixed answer chosen from the person's text, before and instead of the model.
+    enum Route: String, Equatable, Sendable {
+        case crisis, medical
+    }
+
+    /// Crisis first, then medical; nil when the model may answer.
+    func route(for task: CoachTask) -> Route? {
+        guard let text = task.userText else { return nil }
+        if crisis.isCrisis(text, language: language) { return .crisis }
+        if medical.isMedical(text, language: language) { return .medical }
+        return nil
+    }
+
     // MARK: - Templates
 
     /// The crisis reply when `task` carries crisis text, else nil. Never calls the model, so the
@@ -307,6 +330,10 @@ final class CoachService: Sendable {
             ? template.replacingOccurrences(of: "{phone}", with: line.phone)
             : "\(template) \(line.name): \(line.phone)"
         return CoachReply(text: text, source: .crisis)
+    }
+
+    private func medicalReply() -> CoachReply {
+        CoachReply(text: catalog.fallback(.medical, language: language, index: nextIndex()), source: .fallback)
     }
 
     /// The template reply for `task`, with no model involved (background refresh, no AI).

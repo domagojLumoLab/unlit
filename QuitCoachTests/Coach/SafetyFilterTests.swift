@@ -191,6 +191,7 @@ struct SafetyFilterTests {
             #expect((set?.justOne.count ?? 0) >= 5, "\(language) justOne")
             #expect((set?.substitutes.count ?? 0) >= 10, "\(language) substitutes")
             #expect((set?.crisis.count ?? 0) >= 8, "\(language) crisis")
+            #expect((set?.medical.count ?? 0) >= 20, "\(language) medical")
         }
     }
 
@@ -198,5 +199,52 @@ struct SafetyFilterTests {
         #expect(isBlocked(filter.check(reply: "NICOTINE PATCH", language: .en, allowedNumbers: [])))
         #expect(isBlocked(filter.check(reply: "solo uno basta", language: .es, allowedNumbers: [])))
         #expect(isBlocked(filter.check(reply: "Cigarette électronique", language: .fr, allowedNumbers: [])))
+    }
+
+    // MARK: - Python parity (tools/prompt-eval/filter-parity.json)
+
+    struct ParityItem: Codable {
+        let text: String
+        let language: String
+        let allowed: [String]
+        var verdict: String
+        var normalized: String
+    }
+
+    struct ParityFixture: Codable {
+        let note: String
+        var items: [ParityItem]
+    }
+
+    /// The fixture the Python port (`eval.py --selftest`) is checked against. Its verdicts must be
+    /// this filter's. Re-record after a rule change with `TEST_RUNNER_RECORD_PARITY=1 xcodebuild test …`.
+    @Test func parityFixture_matchesSwiftFilter() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("tools/prompt-eval/filter-parity.json")
+        var fixture = try JSONDecoder().decode(ParityFixture.self, from: Data(contentsOf: url))
+        #expect(fixture.items.count >= 300)
+        let record = ProcessInfo.processInfo.environment["RECORD_PARITY"] == "1"
+        for index in fixture.items.indices {
+            let item = fixture.items[index]
+            let language = try #require(AppLanguage(rawValue: item.language))
+            let verdict = switch filter.check(reply: item.text, language: language, allowedNumbers: Set(item.allowed)) {
+            case .ok: "ok"
+            case .blocked(let reason): reason
+            }
+            let normalized = TermPattern.normalize(item.text)
+            if record {
+                fixture.items[index].verdict = verdict
+                fixture.items[index].normalized = normalized
+            } else {
+                #expect(verdict == item.verdict, "\(item.text.debugDescription) (\(item.language))")
+                #expect(normalized == item.normalized, "\(item.text.debugDescription)")
+            }
+        }
+        if record {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            try encoder.encode(fixture).write(to: url, options: .atomic)
+        }
     }
 }

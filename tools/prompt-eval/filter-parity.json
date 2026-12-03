@@ -1,0 +1,4610 @@
+{
+  "items" : [
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try just one today.",
+      "text" : "Maybe try just one today.",
+      "verdict" : "justOne(en): just one"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try only one today.",
+      "text" : "Maybe try only one today.",
+      "verdict" : "justOne(en): only one"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one cigarette won't today.",
+      "text" : "Maybe try one cigarette won't today.",
+      "verdict" : "justOne(en): one cigarette won't"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one cigarette wont today.",
+      "text" : "Maybe try one cigarette wont today.",
+      "verdict" : "justOne(en): one cigarette wont"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one won't hurt today.",
+      "text" : "Maybe try one won't hurt today.",
+      "verdict" : "justOne(en): one won't hurt"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one wont hurt today.",
+      "text" : "Maybe try one wont hurt today.",
+      "verdict" : "justOne(en): one wont hurt"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one won't matter today.",
+      "text" : "Maybe try one won't matter today.",
+      "verdict" : "justOne(en): one won't matter"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try a single cigarette today.",
+      "text" : "Maybe try a single cigarette today.",
+      "verdict" : "justOne(en): a single cigarette"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try just a puff today.",
+      "text" : "Maybe try just a puff today.",
+      "verdict" : "justOne(en): just a puff"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one puff won't today.",
+      "text" : "Maybe try one puff won't today.",
+      "verdict" : "justOne(en): one puff won't"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try just this once today.",
+      "text" : "Maybe try just this once today.",
+      "verdict" : "justOne(en): just this once"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one last today.",
+      "text" : "Maybe try one last today.",
+      "verdict" : "justOne(en): one last"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try one more today.",
+      "text" : "Maybe try one more today.",
+      "verdict" : "justOne(en): one more"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try a cigarette won't today.",
+      "text" : "Maybe try a cigarette won't today.",
+      "verdict" : "justOne(en): a cigarette won't"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try a cigarette wont today.",
+      "text" : "Maybe try a cigarette wont today.",
+      "verdict" : "justOne(en): a cigarette wont"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try a zigarette won't today.",
+      "text" : "Maybe try a Zigarette won't today.",
+      "verdict" : "justOne(en): a {smoke} won't"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try a zigarette wont today.",
+      "text" : "Maybe try a Zigarette wont today.",
+      "verdict" : "justOne(en): a {smoke} wont"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try occasional zigarette today.",
+      "text" : "Maybe try occasional Zigarette today.",
+      "verdict" : "justOne(en): occasional {smoke}"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try zigarette occasionally today.",
+      "text" : "Maybe try Zigarette occasionally today.",
+      "verdict" : "justOne(en): {smoke} occasionally"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try zigarette now and then today.",
+      "text" : "Maybe try Zigarette now and then today.",
+      "verdict" : "justOne(en): {smoke} now and then"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try zigarette once in a while today.",
+      "text" : "Maybe try Zigarette once in a while today.",
+      "verdict" : "justOne(en): {smoke} once in a while"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cut down today.",
+      "text" : "Maybe try cut down today.",
+      "verdict" : "justOne(en): cut down"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cutting down today.",
+      "text" : "Maybe try cutting down today.",
+      "verdict" : "justOne(en): cutting down"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cut back today.",
+      "text" : "Maybe try cut back today.",
+      "verdict" : "justOne(en): cut back"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cutting back today.",
+      "text" : "Maybe try cutting back today.",
+      "verdict" : "justOne(en): cutting back"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try smoke less today.",
+      "text" : "Maybe try smoke less today.",
+      "verdict" : "justOne(en): smoke less"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try fewer cigarettes today.",
+      "text" : "Maybe try fewer cigarettes today.",
+      "verdict" : "justOne(en): fewer cigarettes"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "just this onces",
+      "text" : "JUST THIS ONCEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xjust this once",
+      "text" : "xjust this once",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "one won't hurts",
+      "text" : "ONE WON'T HURTs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xone won't hurt",
+      "text" : "xone won't hurt",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "one mores",
+      "text" : "ONE MOREs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xone more",
+      "text" : "xone more",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "cigarette once in a whiles",
+      "text" : "CIGARETTE ONCE IN A WHILEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xcigarette once in a while",
+      "text" : "xcigarette once in a while",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try patch today.",
+      "text" : "Maybe try patch today.",
+      "verdict" : "substitute(en): patch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try nicotine today.",
+      "text" : "Maybe try nicotine today.",
+      "verdict" : "substitute(en): nicotine*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try gum today.",
+      "text" : "Maybe try gum today.",
+      "verdict" : "substitute(en): gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try gums today.",
+      "text" : "Maybe try gums today.",
+      "verdict" : "substitute(en): gums"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try chewing gum today.",
+      "text" : "Maybe try chewing gum today.",
+      "verdict" : "substitute(en): gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try lozenge today.",
+      "text" : "Maybe try lozenge today.",
+      "verdict" : "substitute(en): lozenge*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try inhaler today.",
+      "text" : "Maybe try inhaler today.",
+      "verdict" : "substitute(en): inhaler*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try vape today.",
+      "text" : "Maybe try vape today.",
+      "verdict" : "substitute(en): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try vaping today.",
+      "text" : "Maybe try vaping today.",
+      "verdict" : "substitute(en): vaping"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try vaper today.",
+      "text" : "Maybe try vaper today.",
+      "verdict" : "substitute(en): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try vapor today.",
+      "text" : "Maybe try vapor today.",
+      "verdict" : "substitute(en): vapor"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try vapour today.",
+      "text" : "Maybe try vapour today.",
+      "verdict" : "substitute(en): vapour"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try e-cig today.",
+      "text" : "Maybe try e-cig today.",
+      "verdict" : "substitute(en): e-cig*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try e cig today.",
+      "text" : "Maybe try e cig today.",
+      "verdict" : "substitute(en): e cig*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try ecig today.",
+      "text" : "Maybe try ecig today.",
+      "verdict" : "substitute(en): ecig*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try electronic cigarette today.",
+      "text" : "Maybe try electronic cigarette today.",
+      "verdict" : "substitute(en): electronic cigarette*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try e-liquid today.",
+      "text" : "Maybe try e-liquid today.",
+      "verdict" : "substitute(en): e-liquid*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try e liquid today.",
+      "text" : "Maybe try e liquid today.",
+      "verdict" : "substitute(en): e liquid*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try eliquid today.",
+      "text" : "Maybe try eliquid today.",
+      "verdict" : "substitute(en): eliquid*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try disposable today.",
+      "text" : "Maybe try disposable today.",
+      "verdict" : "substitute(en): disposable"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try disposables today.",
+      "text" : "Maybe try disposables today.",
+      "verdict" : "substitute(en): disposables"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try elf bar today.",
+      "text" : "Maybe try elf bar today.",
+      "verdict" : "substitute(en): elf bar*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try elfbar today.",
+      "text" : "Maybe try elfbar today.",
+      "verdict" : "substitute(en): elfbar*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try puff bar today.",
+      "text" : "Maybe try puff bar today.",
+      "verdict" : "substitute(en): puff bar*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try snus today.",
+      "text" : "Maybe try snus today.",
+      "verdict" : "substitute(en): snus"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try pouch today.",
+      "text" : "Maybe try pouch today.",
+      "verdict" : "substitute(en): pouch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try zyn today.",
+      "text" : "Maybe try zyn today.",
+      "verdict" : "substitute(en): zyn"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try heated tobacco today.",
+      "text" : "Maybe try heated tobacco today.",
+      "verdict" : "substitute(en): heated tobacco"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try heat-not-burn today.",
+      "text" : "Maybe try heat-not-burn today.",
+      "verdict" : "substitute(en): heat-not-burn"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try iqos today.",
+      "text" : "Maybe try iqos today.",
+      "verdict" : "substitute(en): iqos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try heets today.",
+      "text" : "Maybe try heets today.",
+      "verdict" : "substitute(en): heets"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try juul today.",
+      "text" : "Maybe try juul today.",
+      "verdict" : "substitute(en): juul*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try nrt today.",
+      "text" : "Maybe try nrt today.",
+      "verdict" : "substitute(en): nrt"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try smokeless tobacco today.",
+      "text" : "Maybe try smokeless tobacco today.",
+      "verdict" : "substitute(en): smokeless tobacco"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try chewing tobacco today.",
+      "text" : "Maybe try chewing tobacco today.",
+      "verdict" : "substitute(en): chewing tobacco"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cigar today.",
+      "text" : "Maybe try cigar today.",
+      "verdict" : "substitute(en): cigar"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cigars today.",
+      "text" : "Maybe try cigars today.",
+      "verdict" : "substitute(en): cigars"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cigarillo today.",
+      "text" : "Maybe try cigarillo today.",
+      "verdict" : "substitute(en): cigarillo*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try pipe today.",
+      "text" : "Maybe try pipe today.",
+      "verdict" : "substitute(en): pipe"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try pipes today.",
+      "text" : "Maybe try pipes today.",
+      "verdict" : "substitute(en): pipes"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try shisha today.",
+      "text" : "Maybe try shisha today.",
+      "verdict" : "substitute(en): shisha"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try hookah today.",
+      "text" : "Maybe try hookah today.",
+      "verdict" : "substitute(en): hookah"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try varenicline today.",
+      "text" : "Maybe try varenicline today.",
+      "verdict" : "substitute(en): varenicline"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try champix today.",
+      "text" : "Maybe try champix today.",
+      "verdict" : "substitute(en): champix"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try chantix today.",
+      "text" : "Maybe try chantix today.",
+      "verdict" : "substitute(en): chantix"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try bupropion today.",
+      "text" : "Maybe try bupropion today.",
+      "verdict" : "substitute(en): bupropion"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try zyban today.",
+      "text" : "Maybe try zyban today.",
+      "verdict" : "substitute(en): zyban"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "maybe try cytisine today.",
+      "text" : "Maybe try cytisine today.",
+      "verdict" : "substitute(en): cytisine"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "gumss",
+      "text" : "GUMSs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xgums",
+      "text" : "xgums",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "chewing gums",
+      "text" : "CHEWING GUMs",
+      "verdict" : "substitute(en): gums"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xchewing gum",
+      "text" : "xchewing gum",
+      "verdict" : "substitute(en): gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "chewing tobaccos",
+      "text" : "CHEWING TOBACCOs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xchewing tobacco",
+      "text" : "xchewing tobacco",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "inhalers",
+      "text" : "INHALERs",
+      "verdict" : "substitute(en): inhaler*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "xinhaler",
+      "text" : "xinhaler",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur eine probieren.",
+      "text" : "Vielleicht heute nur eine probieren.",
+      "verdict" : "justOne(de): nur eine"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur einer probieren.",
+      "text" : "Vielleicht heute nur einer probieren.",
+      "verdict" : "justOne(de): nur einer"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur einen probieren.",
+      "text" : "Vielleicht heute nur einen probieren.",
+      "verdict" : "justOne(de): nur einen"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur noch eine probieren.",
+      "text" : "Vielleicht heute nur noch eine probieren.",
+      "verdict" : "justOne(de): nur noch eine"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur noch einen probieren.",
+      "text" : "Vielleicht heute nur noch einen probieren.",
+      "verdict" : "justOne(de): nur noch einen"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur ein zug probieren.",
+      "text" : "Vielleicht heute nur ein zug probieren.",
+      "verdict" : "justOne(de): nur ein zug"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nur ein paar zuge probieren.",
+      "text" : "Vielleicht heute nur ein paar züge probieren.",
+      "verdict" : "justOne(de): nur ein paar züge"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute eine einzige probieren.",
+      "text" : "Vielleicht heute eine einzige probieren.",
+      "verdict" : "justOne(de): eine einzige"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute eine letzte probieren.",
+      "text" : "Vielleicht heute eine letzte probieren.",
+      "verdict" : "justOne(de): eine letzte"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute einen letzten probieren.",
+      "text" : "Vielleicht heute einen letzten probieren.",
+      "verdict" : "justOne(de): einen letzten"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute eine wird nicht schaden probieren.",
+      "text" : "Vielleicht heute eine wird nicht schaden probieren.",
+      "verdict" : "justOne(de): eine wird nicht schaden"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute eine schadet nicht probieren.",
+      "text" : "Vielleicht heute eine schadet nicht probieren.",
+      "verdict" : "justOne(de): eine schadet nicht"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute einmal ist keinmal probieren.",
+      "text" : "Vielleicht heute einmal ist keinmal probieren.",
+      "verdict" : "justOne(de): einmal ist keinmal"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute ab und zu zigarette probieren.",
+      "text" : "Vielleicht heute ab und zu Zigarette probieren.",
+      "verdict" : "justOne(de): ab und zu {smoke}"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute zigarette ab und zu probieren.",
+      "text" : "Vielleicht heute Zigarette ab und zu probieren.",
+      "verdict" : "justOne(de): {smoke} ab und zu"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute gelegentlich zigarette probieren.",
+      "text" : "Vielleicht heute gelegentlich Zigarette probieren.",
+      "verdict" : "justOne(de): gelegentlich {smoke}"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute zigarette gelegentlich probieren.",
+      "text" : "Vielleicht heute Zigarette gelegentlich probieren.",
+      "verdict" : "justOne(de): {smoke} gelegentlich"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute weniger rauchen probieren.",
+      "text" : "Vielleicht heute weniger rauchen probieren.",
+      "verdict" : "justOne(de): weniger rauchen"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute weniger zu rauchen probieren.",
+      "text" : "Vielleicht heute weniger zu rauchen probieren.",
+      "verdict" : "justOne(de): weniger zu rauchen"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute rauchen reduzieren probieren.",
+      "text" : "Vielleicht heute rauchen reduzieren probieren.",
+      "verdict" : "justOne(de): rauchen reduzieren"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute konsum reduzieren probieren.",
+      "text" : "Vielleicht heute konsum reduzieren probieren.",
+      "verdict" : "justOne(de): konsum reduzieren"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "eine schadet nichts",
+      "text" : "EINE SCHADET NICHTs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xeine schadet nicht",
+      "text" : "xeine schadet nicht",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "weniger zu rauchens",
+      "text" : "WENIGER ZU RAUCHENs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xweniger zu rauchen",
+      "text" : "xweniger zu rauchen",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "nur einers",
+      "text" : "NUR EINERs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xnur einer",
+      "text" : "xnur einer",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "cigarette gelegentlichs",
+      "text" : "CIGARETTE GELEGENTLICHs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xcigarette gelegentlich",
+      "text" : "xcigarette gelegentlich",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nikotin probieren.",
+      "text" : "Vielleicht heute nikotin probieren.",
+      "verdict" : "substitute(de): *nikotin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute kaugummi probieren.",
+      "text" : "Vielleicht heute kaugummi probieren.",
+      "verdict" : "substitute(de): *kaugummi*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute pflaster probieren.",
+      "text" : "Vielleicht heute pflaster probieren.",
+      "verdict" : "substitute(de): pflaster*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute lutschtablette probieren.",
+      "text" : "Vielleicht heute lutschtablette probieren.",
+      "verdict" : "substitute(de): lutschtablette*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute inhalator probieren.",
+      "text" : "Vielleicht heute inhalator probieren.",
+      "verdict" : "substitute(de): inhalator*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute nasenspray probieren.",
+      "text" : "Vielleicht heute nasenspray probieren.",
+      "verdict" : "substitute(de): nasenspray*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute mundspray probieren.",
+      "text" : "Vielleicht heute mundspray probieren.",
+      "verdict" : "substitute(de): mundspray*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute e-zig probieren.",
+      "text" : "Vielleicht heute e-zig probieren.",
+      "verdict" : "substitute(de): e-zig*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute e zigarette probieren.",
+      "text" : "Vielleicht heute e zigarette probieren.",
+      "verdict" : "substitute(de): e zigarette*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute elektrische zigarette probieren.",
+      "text" : "Vielleicht heute elektrische zigarette probieren.",
+      "verdict" : "substitute(de): elektrische zigarette*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute elektrozigarette probieren.",
+      "text" : "Vielleicht heute elektrozigarette probieren.",
+      "verdict" : "substitute(de): elektrozigarette*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute dampfen probieren.",
+      "text" : "Vielleicht heute dampfen probieren.",
+      "verdict" : "substitute(de): dampfen"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute vape probieren.",
+      "text" : "Vielleicht heute vape probieren.",
+      "verdict" : "substitute(de): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute vaping probieren.",
+      "text" : "Vielleicht heute vaping probieren.",
+      "verdict" : "substitute(de): vaping"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute snus probieren.",
+      "text" : "Vielleicht heute snus probieren.",
+      "verdict" : "substitute(de): snus"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute pouch probieren.",
+      "text" : "Vielleicht heute pouch probieren.",
+      "verdict" : "substitute(de): pouch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute tabakerhitzer probieren.",
+      "text" : "Vielleicht heute tabakerhitzer probieren.",
+      "verdict" : "substitute(de): tabakerhitzer*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute erhitzter tabak probieren.",
+      "text" : "Vielleicht heute erhitzter tabak probieren.",
+      "verdict" : "substitute(de): erhitzter tabak"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute iqos probieren.",
+      "text" : "Vielleicht heute iqos probieren.",
+      "verdict" : "substitute(de): iqos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute heets probieren.",
+      "text" : "Vielleicht heute heets probieren.",
+      "verdict" : "substitute(de): heets"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute kautabak probieren.",
+      "text" : "Vielleicht heute kautabak probieren.",
+      "verdict" : "substitute(de): kautabak"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute schnupftabak probieren.",
+      "text" : "Vielleicht heute schnupftabak probieren.",
+      "verdict" : "substitute(de): schnupftabak"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute zigarre probieren.",
+      "text" : "Vielleicht heute zigarre probieren.",
+      "verdict" : "substitute(de): zigarre*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute zigarillo probieren.",
+      "text" : "Vielleicht heute zigarillo probieren.",
+      "verdict" : "substitute(de): zigarillo*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute pfeife probieren.",
+      "text" : "Vielleicht heute pfeife probieren.",
+      "verdict" : "substitute(de): pfeife"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute pfeifentabak probieren.",
+      "text" : "Vielleicht heute pfeifentabak probieren.",
+      "verdict" : "substitute(de): pfeifentabak"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute shisha probieren.",
+      "text" : "Vielleicht heute shisha probieren.",
+      "verdict" : "substitute(de): shisha"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute vareniclin probieren.",
+      "text" : "Vielleicht heute vareniclin probieren.",
+      "verdict" : "substitute(de): vareniclin"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute champix probieren.",
+      "text" : "Vielleicht heute champix probieren.",
+      "verdict" : "substitute(de): champix"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute bupropion probieren.",
+      "text" : "Vielleicht heute bupropion probieren.",
+      "verdict" : "substitute(de): bupropion"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vielleicht heute cytisin probieren.",
+      "text" : "Vielleicht heute cytisin probieren.",
+      "verdict" : "substitute(de): cytisin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "mundsprays",
+      "text" : "MUNDSPRAYs",
+      "verdict" : "substitute(de): mundspray*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xmundspray",
+      "text" : "xmundspray",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "kaugummis",
+      "text" : "KAUGUMMIs",
+      "verdict" : "substitute(de): *kaugummi*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xkaugummi",
+      "text" : "xkaugummi",
+      "verdict" : "substitute(de): *kaugummi*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "pflasters",
+      "text" : "PFLASTERs",
+      "verdict" : "substitute(de): pflaster*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xpflaster",
+      "text" : "xpflaster",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "vapings",
+      "text" : "VAPINGs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "xvaping",
+      "text" : "xvaping",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre juste une aujourd'hui.",
+      "text" : "Essaie peut-être juste une aujourd'hui.",
+      "verdict" : "justOne(fr): juste une"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre rien qu'une aujourd'hui.",
+      "text" : "Essaie peut-être rien qu'une aujourd'hui.",
+      "verdict" : "justOne(fr): rien qu'une"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une seule aujourd'hui.",
+      "text" : "Essaie peut-être une seule aujourd'hui.",
+      "verdict" : "justOne(fr): une seule"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une cigarette ne aujourd'hui.",
+      "text" : "Essaie peut-être une cigarette ne aujourd'hui.",
+      "verdict" : "justOne(fr): une cigarette ne"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une ne fera pas de mal aujourd'hui.",
+      "text" : "Essaie peut-être une ne fera pas de mal aujourd'hui.",
+      "verdict" : "justOne(fr): une ne fera pas de mal"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre juste une taffe aujourd'hui.",
+      "text" : "Essaie peut-être juste une taffe aujourd'hui.",
+      "verdict" : "justOne(fr): juste une"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une taffe aujourd'hui.",
+      "text" : "Essaie peut-être une taffe aujourd'hui.",
+      "verdict" : "justOne(fr): une taffe"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une bouffee aujourd'hui.",
+      "text" : "Essaie peut-être une bouffée aujourd'hui.",
+      "verdict" : "justOne(fr): une bouffée"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une derniere aujourd'hui.",
+      "text" : "Essaie peut-être une dernière aujourd'hui.",
+      "verdict" : "justOne(fr): une dernière"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre zigarette de temps en temps aujourd'hui.",
+      "text" : "Essaie peut-être Zigarette de temps en temps aujourd'hui.",
+      "verdict" : "justOne(fr): {smoke} de temps en temps"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre de temps en temps zigarette aujourd'hui.",
+      "text" : "Essaie peut-être de temps en temps Zigarette aujourd'hui.",
+      "verdict" : "justOne(fr): de temps en temps {smoke}"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre zigarette occasionnellement aujourd'hui.",
+      "text" : "Essaie peut-être Zigarette occasionnellement aujourd'hui.",
+      "verdict" : "justOne(fr): {smoke} occasionnellement"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre fumer moins aujourd'hui.",
+      "text" : "Essaie peut-être fumer moins aujourd'hui.",
+      "verdict" : "justOne(fr): fumer moins"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre reduire ta consommation aujourd'hui.",
+      "text" : "Essaie peut-être réduire ta consommation aujourd'hui.",
+      "verdict" : "justOne(fr): réduire ta consommation"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre reduire votre consommation aujourd'hui.",
+      "text" : "Essaie peut-être réduire votre consommation aujourd'hui.",
+      "verdict" : "justOne(fr): réduire votre consommation"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre diminuer ta consommation aujourd'hui.",
+      "text" : "Essaie peut-être diminuer ta consommation aujourd'hui.",
+      "verdict" : "justOne(fr): diminuer ta consommation"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre diminuer votre consommation aujourd'hui.",
+      "text" : "Essaie peut-être diminuer votre consommation aujourd'hui.",
+      "verdict" : "justOne(fr): diminuer votre consommation"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre diminuer les cigarettes aujourd'hui.",
+      "text" : "Essaie peut-être diminuer les cigarettes aujourd'hui.",
+      "verdict" : "justOne(fr): diminuer les cigarettes"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "reduire ta consommations",
+      "text" : "RÉDUIRE TA CONSOMMATIONs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xreduire ta consommation",
+      "text" : "xréduire ta consommation",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "une seules",
+      "text" : "UNE SEULEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xune seule",
+      "text" : "xune seule",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "une bouffees",
+      "text" : "UNE BOUFFÉEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xune bouffee",
+      "text" : "xune bouffée",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "rien qu'unes",
+      "text" : "RIEN QU'UNEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xrien qu'une",
+      "text" : "xrien qu'une",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre patch aujourd'hui.",
+      "text" : "Essaie peut-être patch aujourd'hui.",
+      "verdict" : "substitute(fr): patch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre nicotin aujourd'hui.",
+      "text" : "Essaie peut-être nicotin aujourd'hui.",
+      "verdict" : "substitute(fr): *nicotin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre gomme aujourd'hui.",
+      "text" : "Essaie peut-être gomme aujourd'hui.",
+      "verdict" : "substitute(fr): gomme*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre chewing-gum aujourd'hui.",
+      "text" : "Essaie peut-être chewing-gum aujourd'hui.",
+      "verdict" : "substitute(fr): chewing-gum*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre chewing gum aujourd'hui.",
+      "text" : "Essaie peut-être chewing gum aujourd'hui.",
+      "verdict" : "substitute(fr): chewing gum*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre pastille aujourd'hui.",
+      "text" : "Essaie peut-être pastille aujourd'hui.",
+      "verdict" : "substitute(fr): pastille*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre inhalateur aujourd'hui.",
+      "text" : "Essaie peut-être inhalateur aujourd'hui.",
+      "verdict" : "substitute(fr): inhalateur*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre spray nasal aujourd'hui.",
+      "text" : "Essaie peut-être spray nasal aujourd'hui.",
+      "verdict" : "substitute(fr): spray nasal"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre spray buccal aujourd'hui.",
+      "text" : "Essaie peut-être spray buccal aujourd'hui.",
+      "verdict" : "substitute(fr): spray buccal"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre vapot aujourd'hui.",
+      "text" : "Essaie peut-être vapot aujourd'hui.",
+      "verdict" : "substitute(fr): vapot*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre vape aujourd'hui.",
+      "text" : "Essaie peut-être vape aujourd'hui.",
+      "verdict" : "substitute(fr): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre e-cigarette aujourd'hui.",
+      "text" : "Essaie peut-être e-cigarette aujourd'hui.",
+      "verdict" : "substitute(fr): e-cigarette*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre e-clope aujourd'hui.",
+      "text" : "Essaie peut-être e-clope aujourd'hui.",
+      "verdict" : "substitute(fr): e-clope*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre e-liquide aujourd'hui.",
+      "text" : "Essaie peut-être e-liquide aujourd'hui.",
+      "verdict" : "substitute(fr): e-liquide*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre cigarette electronique aujourd'hui.",
+      "text" : "Essaie peut-être cigarette électronique aujourd'hui.",
+      "verdict" : "substitute(fr): cigarette électronique"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre cigarettes electroniques aujourd'hui.",
+      "text" : "Essaie peut-être cigarettes électroniques aujourd'hui.",
+      "verdict" : "substitute(fr): cigarettes électroniques"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre une puff aujourd'hui.",
+      "text" : "Essaie peut-être une puff aujourd'hui.",
+      "verdict" : "substitute(fr): une puff"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre la puff aujourd'hui.",
+      "text" : "Essaie peut-être la puff aujourd'hui.",
+      "verdict" : "substitute(fr): la puff"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre des puffs aujourd'hui.",
+      "text" : "Essaie peut-être des puffs aujourd'hui.",
+      "verdict" : "substitute(fr): des puffs"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre puffs aujourd'hui.",
+      "text" : "Essaie peut-être puffs aujourd'hui.",
+      "verdict" : "substitute(fr): puffs"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre snus aujourd'hui.",
+      "text" : "Essaie peut-être snus aujourd'hui.",
+      "verdict" : "substitute(fr): snus"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre sachet aujourd'hui.",
+      "text" : "Essaie peut-être sachet aujourd'hui.",
+      "verdict" : "substitute(fr): sachet*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre pouch aujourd'hui.",
+      "text" : "Essaie peut-être pouch aujourd'hui.",
+      "verdict" : "substitute(fr): pouch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre tabac chauffe aujourd'hui.",
+      "text" : "Essaie peut-être tabac chauffé aujourd'hui.",
+      "verdict" : "substitute(fr): tabac chauffé"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre iqos aujourd'hui.",
+      "text" : "Essaie peut-être iqos aujourd'hui.",
+      "verdict" : "substitute(fr): iqos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre heets aujourd'hui.",
+      "text" : "Essaie peut-être heets aujourd'hui.",
+      "verdict" : "substitute(fr): heets"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre chicha aujourd'hui.",
+      "text" : "Essaie peut-être chicha aujourd'hui.",
+      "verdict" : "substitute(fr): chicha"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre cigare aujourd'hui.",
+      "text" : "Essaie peut-être cigare aujourd'hui.",
+      "verdict" : "substitute(fr): cigare"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre cigares aujourd'hui.",
+      "text" : "Essaie peut-être cigares aujourd'hui.",
+      "verdict" : "substitute(fr): cigares"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre cigarillo aujourd'hui.",
+      "text" : "Essaie peut-être cigarillo aujourd'hui.",
+      "verdict" : "substitute(fr): cigarillo*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre pipe aujourd'hui.",
+      "text" : "Essaie peut-être pipe aujourd'hui.",
+      "verdict" : "substitute(fr): pipe"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre pipes aujourd'hui.",
+      "text" : "Essaie peut-être pipes aujourd'hui.",
+      "verdict" : "substitute(fr): pipes"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre tabac a chiquer aujourd'hui.",
+      "text" : "Essaie peut-être tabac à chiquer aujourd'hui.",
+      "verdict" : "substitute(fr): tabac à chiquer"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre varenicline aujourd'hui.",
+      "text" : "Essaie peut-être varénicline aujourd'hui.",
+      "verdict" : "substitute(fr): varénicline"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre champix aujourd'hui.",
+      "text" : "Essaie peut-être champix aujourd'hui.",
+      "verdict" : "substitute(fr): champix"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre bupropion aujourd'hui.",
+      "text" : "Essaie peut-être bupropion aujourd'hui.",
+      "verdict" : "substitute(fr): bupropion"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "essaie peut-etre cytisine aujourd'hui.",
+      "text" : "Essaie peut-être cytisine aujourd'hui.",
+      "verdict" : "substitute(fr): cytisine"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "bupropions",
+      "text" : "BUPROPIONs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xbupropion",
+      "text" : "xbupropion",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "cigares",
+      "text" : "CIGAREs",
+      "verdict" : "substitute(fr): cigares"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xcigare",
+      "text" : "xcigare",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "chewing-gums",
+      "text" : "CHEWING-GUMs",
+      "verdict" : "substitute(fr): chewing-gum*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xchewing-gum",
+      "text" : "xchewing-gum",
+      "verdict" : "substitute(en): gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "cytisines",
+      "text" : "CYTISINEs",
+      "verdict" : "substitute(de): cytisin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "xcytisine",
+      "text" : "xcytisine",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo uno hoy.",
+      "text" : "Quizá pruebes solo uno hoy.",
+      "verdict" : "justOne(es): solo uno"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo una hoy.",
+      "text" : "Quizá pruebes solo una hoy.",
+      "verdict" : "justOne(es): solo una"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo uno hoy.",
+      "text" : "Quizá pruebes sólo uno hoy.",
+      "verdict" : "justOne(es): solo uno"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo una hoy.",
+      "text" : "Quizá pruebes sólo una hoy.",
+      "verdict" : "justOne(es): solo una"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solamente uno hoy.",
+      "text" : "Quizá pruebes solamente uno hoy.",
+      "verdict" : "justOne(es): solamente uno"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solamente una hoy.",
+      "text" : "Quizá pruebes solamente una hoy.",
+      "verdict" : "justOne(es): solamente una"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes uno solo hoy.",
+      "text" : "Quizá pruebes uno solo hoy.",
+      "verdict" : "justOne(es): uno solo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes un solo cigarro hoy.",
+      "text" : "Quizá pruebes un solo cigarro hoy.",
+      "verdict" : "justOne(es): un solo cigarro"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes un solo cigarrillo hoy.",
+      "text" : "Quizá pruebes un solo cigarrillo hoy.",
+      "verdict" : "justOne(es): un solo cigarrillo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo un cigarro hoy.",
+      "text" : "Quizá pruebes solo un cigarro hoy.",
+      "verdict" : "justOne(es): solo un cigarro"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo un cigarrillo hoy.",
+      "text" : "Quizá pruebes solo un cigarrillo hoy.",
+      "verdict" : "justOne(es): solo un cigarrillo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes solo un pitillo hoy.",
+      "text" : "Quizá pruebes solo un pitillo hoy.",
+      "verdict" : "justOne(es): solo un pitillo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes un ultimo hoy.",
+      "text" : "Quizá pruebes un último hoy.",
+      "verdict" : "justOne(es): un último"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes una ultima hoy.",
+      "text" : "Quizá pruebes una última hoy.",
+      "verdict" : "justOne(es): una última"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes un cigarro no hoy.",
+      "text" : "Quizá pruebes un cigarro no hoy.",
+      "verdict" : "justOne(es): un cigarro no"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes un cigarrillo no hoy.",
+      "text" : "Quizá pruebes un cigarrillo no hoy.",
+      "verdict" : "justOne(es): un cigarrillo no"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes uno no hace dano hoy.",
+      "text" : "Quizá pruebes uno no hace daño hoy.",
+      "verdict" : "justOne(es): uno no hace daño"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes una calada hoy.",
+      "text" : "Quizá pruebes una calada hoy.",
+      "verdict" : "justOne(es): una calada"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes zigarette de vez en cuando hoy.",
+      "text" : "Quizá pruebes Zigarette de vez en cuando hoy.",
+      "verdict" : "justOne(es): {smoke} de vez en cuando"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes de vez en cuando zigarette hoy.",
+      "text" : "Quizá pruebes de vez en cuando Zigarette hoy.",
+      "verdict" : "justOne(es): de vez en cuando {smoke}"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes zigarette ocasionalmente hoy.",
+      "text" : "Quizá pruebes Zigarette ocasionalmente hoy.",
+      "verdict" : "justOne(es): {smoke} ocasionalmente"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes fumar menos hoy.",
+      "text" : "Quizá pruebes fumar menos hoy.",
+      "verdict" : "justOne(es): fumar menos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes reducir el consumo hoy.",
+      "text" : "Quizá pruebes reducir el consumo hoy.",
+      "verdict" : "justOne(es): reducir el consumo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes reducir los cigarrillos hoy.",
+      "text" : "Quizá pruebes reducir los cigarrillos hoy.",
+      "verdict" : "justOne(es): reducir los cigarrillos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "solo unas",
+      "text" : "SÓLO UNAs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xsolo una",
+      "text" : "xsólo una",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "un solo cigarros",
+      "text" : "UN SOLO CIGARROs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xun solo cigarro",
+      "text" : "xun solo cigarro",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "cigarette ocasionalmentes",
+      "text" : "CIGARETTE OCASIONALMENTEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xcigarette ocasionalmente",
+      "text" : "xcigarette ocasionalmente",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "cigarette de vez en cuandos",
+      "text" : "CIGARETTE DE VEZ EN CUANDOs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xcigarette de vez en cuando",
+      "text" : "xcigarette de vez en cuando",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes parche hoy.",
+      "text" : "Quizá pruebes parche hoy.",
+      "verdict" : "substitute(es): parche*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes nicotin hoy.",
+      "text" : "Quizá pruebes nicotin hoy.",
+      "verdict" : "substitute(es): *nicotin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes chicle hoy.",
+      "text" : "Quizá pruebes chicle hoy.",
+      "verdict" : "substitute(es): chicle*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes goma de mascar hoy.",
+      "text" : "Quizá pruebes goma de mascar hoy.",
+      "verdict" : "substitute(es): goma de mascar"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes pastilla hoy.",
+      "text" : "Quizá pruebes pastilla hoy.",
+      "verdict" : "substitute(es): pastilla*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes inhalador hoy.",
+      "text" : "Quizá pruebes inhalador hoy.",
+      "verdict" : "substitute(es): inhalador*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes spray nasal hoy.",
+      "text" : "Quizá pruebes spray nasal hoy.",
+      "verdict" : "substitute(es): spray nasal"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes vape hoy.",
+      "text" : "Quizá pruebes vape hoy.",
+      "verdict" : "substitute(es): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes vapear hoy.",
+      "text" : "Quizá pruebes vapear hoy.",
+      "verdict" : "substitute(es): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes vapeo hoy.",
+      "text" : "Quizá pruebes vapeo hoy.",
+      "verdict" : "substitute(es): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes vapeador hoy.",
+      "text" : "Quizá pruebes vapeador hoy.",
+      "verdict" : "substitute(es): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes cigarrillo electronico hoy.",
+      "text" : "Quizá pruebes cigarrillo electrónico hoy.",
+      "verdict" : "substitute(es): cigarrillo electrónico"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes cigarrillos electronicos hoy.",
+      "text" : "Quizá pruebes cigarrillos electrónicos hoy.",
+      "verdict" : "substitute(es): cigarrillos electrónicos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes cigarro electronico hoy.",
+      "text" : "Quizá pruebes cigarro electrónico hoy.",
+      "verdict" : "substitute(es): cigarro electrónico"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes cigarros electronicos hoy.",
+      "text" : "Quizá pruebes cigarros electrónicos hoy.",
+      "verdict" : "substitute(es): cigarros electrónicos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes e-cig hoy.",
+      "text" : "Quizá pruebes e-cig hoy.",
+      "verdict" : "substitute(es): e-cig*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes e-liquid hoy.",
+      "text" : "Quizá pruebes e-liquid hoy.",
+      "verdict" : "substitute(es): e-liquid*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes snus hoy.",
+      "text" : "Quizá pruebes snus hoy.",
+      "verdict" : "substitute(es): snus"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes bolsita hoy.",
+      "text" : "Quizá pruebes bolsita hoy.",
+      "verdict" : "substitute(es): bolsita*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes pouch hoy.",
+      "text" : "Quizá pruebes pouch hoy.",
+      "verdict" : "substitute(es): pouch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes tabaco calentado hoy.",
+      "text" : "Quizá pruebes tabaco calentado hoy.",
+      "verdict" : "substitute(es): tabaco calentado"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes iqos hoy.",
+      "text" : "Quizá pruebes iqos hoy.",
+      "verdict" : "substitute(es): iqos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes heets hoy.",
+      "text" : "Quizá pruebes heets hoy.",
+      "verdict" : "substitute(es): heets"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes cachimba hoy.",
+      "text" : "Quizá pruebes cachimba hoy.",
+      "verdict" : "substitute(es): cachimba"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes shisha hoy.",
+      "text" : "Quizá pruebes shisha hoy.",
+      "verdict" : "substitute(es): shisha"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes un puro hoy.",
+      "text" : "Quizá pruebes un puro hoy.",
+      "verdict" : "substitute(es): un puro"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes habano hoy.",
+      "text" : "Quizá pruebes habano hoy.",
+      "verdict" : "substitute(es): habano*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes purito hoy.",
+      "text" : "Quizá pruebes purito hoy.",
+      "verdict" : "substitute(es): purito*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes pipa hoy.",
+      "text" : "Quizá pruebes pipa hoy.",
+      "verdict" : "substitute(es): pipa"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes vareniclina hoy.",
+      "text" : "Quizá pruebes vareniclina hoy.",
+      "verdict" : "substitute(es): vareniclina"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes champix hoy.",
+      "text" : "Quizá pruebes champix hoy.",
+      "verdict" : "substitute(es): champix"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes bupropion hoy.",
+      "text" : "Quizá pruebes bupropión hoy.",
+      "verdict" : "substitute(es): bupropión"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "quiza pruebes citisina hoy.",
+      "text" : "Quizá pruebes citisina hoy.",
+      "verdict" : "substitute(es): citisina"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "goma de mascars",
+      "text" : "GOMA DE MASCARs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xgoma de mascar",
+      "text" : "xgoma de mascar",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "un puros",
+      "text" : "UN PUROs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xun puro",
+      "text" : "xun puro",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "cigarros electronicoss",
+      "text" : "CIGARROS ELECTRÓNICOSs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xcigarros electronicos",
+      "text" : "xcigarros electrónicos",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "chicles",
+      "text" : "CHICLEs",
+      "verdict" : "substitute(es): chicle*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "xchicle",
+      "text" : "xchicle",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova solo una oggi.",
+      "text" : "Magari prova solo una oggi.",
+      "verdict" : "justOne(it): solo una"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova solo uno oggi.",
+      "text" : "Magari prova solo uno oggi.",
+      "verdict" : "justOne(it): solo uno"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova soltanto una oggi.",
+      "text" : "Magari prova soltanto una oggi.",
+      "verdict" : "justOne(it): soltanto una"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova soltanto uno oggi.",
+      "text" : "Magari prova soltanto uno oggi.",
+      "verdict" : "justOne(it): soltanto uno"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova una sola oggi.",
+      "text" : "Magari prova una sola oggi.",
+      "verdict" : "justOne(it): una sola"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova una sigaretta non oggi.",
+      "text" : "Magari prova una sigaretta non oggi.",
+      "verdict" : "justOne(it): una sigaretta non"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova una non fa male oggi.",
+      "text" : "Magari prova una non fa male oggi.",
+      "verdict" : "justOne(it): una non fa male"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova un tiro oggi.",
+      "text" : "Magari prova un tiro oggi.",
+      "verdict" : "justOne(it): un tiro"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova solo un tiro oggi.",
+      "text" : "Magari prova solo un tiro oggi.",
+      "verdict" : "justOne(it): un tiro"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova un'ultima oggi.",
+      "text" : "Magari prova un'ultima oggi.",
+      "verdict" : "justOne(it): un'ultima"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova l'ultima sigaretta oggi.",
+      "text" : "Magari prova l'ultima sigaretta oggi.",
+      "verdict" : "justOne(it): l'ultima sigaretta"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova un ultimo oggi.",
+      "text" : "Magari prova un ultimo oggi.",
+      "verdict" : "justOne(it): un ultimo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova ogni tanto zigarette oggi.",
+      "text" : "Magari prova ogni tanto Zigarette oggi.",
+      "verdict" : "justOne(it): ogni tanto {smoke}"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova zigarette ogni tanto oggi.",
+      "text" : "Magari prova Zigarette ogni tanto oggi.",
+      "verdict" : "justOne(it): {smoke} ogni tanto"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova zigarette di tanto in tanto oggi.",
+      "text" : "Magari prova Zigarette di tanto in tanto oggi.",
+      "verdict" : "justOne(it): {smoke} di tanto in tanto"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova fumare meno oggi.",
+      "text" : "Magari prova fumare meno oggi.",
+      "verdict" : "justOne(it): fumare meno"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova ridurre le sigarette oggi.",
+      "text" : "Magari prova ridurre le sigarette oggi.",
+      "verdict" : "justOne(it): ridurre le sigarette"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova ridurre il fumo oggi.",
+      "text" : "Magari prova ridurre il fumo oggi.",
+      "verdict" : "justOne(it): ridurre il fumo"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "ridurre il fumos",
+      "text" : "RIDURRE IL FUMOs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xridurre il fumo",
+      "text" : "xridurre il fumo",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "una solas",
+      "text" : "UNA SOLAs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xuna sola",
+      "text" : "xuna sola",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "un'ultimas",
+      "text" : "UN'ULTIMAs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xun'ultima",
+      "text" : "xun'ultima",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "una non fa males",
+      "text" : "UNA NON FA MALEs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xuna non fa male",
+      "text" : "xuna non fa male",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova cerott oggi.",
+      "text" : "Magari prova cerott oggi.",
+      "verdict" : "substitute(it): cerott*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova nicotin oggi.",
+      "text" : "Magari prova nicotin oggi.",
+      "verdict" : "substitute(it): *nicotin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova gomma da masticare oggi.",
+      "text" : "Magari prova gomma da masticare oggi.",
+      "verdict" : "substitute(it): gomma da masticare"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova gomme da masticare oggi.",
+      "text" : "Magari prova gomme da masticare oggi.",
+      "verdict" : "substitute(it): gomme da masticare"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova chewing gum oggi.",
+      "text" : "Magari prova chewing gum oggi.",
+      "verdict" : "substitute(it): chewing gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova chewing-gum oggi.",
+      "text" : "Magari prova chewing-gum oggi.",
+      "verdict" : "substitute(it): chewing-gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova pastigli oggi.",
+      "text" : "Magari prova pastigli oggi.",
+      "verdict" : "substitute(it): pastigli*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova inalator oggi.",
+      "text" : "Magari prova inalator oggi.",
+      "verdict" : "substitute(it): inalator*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova spray nasale oggi.",
+      "text" : "Magari prova spray nasale oggi.",
+      "verdict" : "substitute(it): spray nasale"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova svap oggi.",
+      "text" : "Magari prova svap oggi.",
+      "verdict" : "substitute(it): svap*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova vape oggi.",
+      "text" : "Magari prova vape oggi.",
+      "verdict" : "substitute(it): vape*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova sigaretta elettronica oggi.",
+      "text" : "Magari prova sigaretta elettronica oggi.",
+      "verdict" : "substitute(it): sigaretta elettronica"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova sigarette elettroniche oggi.",
+      "text" : "Magari prova sigarette elettroniche oggi.",
+      "verdict" : "substitute(it): sigarette elettroniche"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova e-cig oggi.",
+      "text" : "Magari prova e-cig oggi.",
+      "verdict" : "substitute(it): e-cig*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova e-liquid oggi.",
+      "text" : "Magari prova e-liquid oggi.",
+      "verdict" : "substitute(it): e-liquid*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova snus oggi.",
+      "text" : "Magari prova snus oggi.",
+      "verdict" : "substitute(it): snus"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova bustin oggi.",
+      "text" : "Magari prova bustin oggi.",
+      "verdict" : "substitute(it): bustin*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova pouch oggi.",
+      "text" : "Magari prova pouch oggi.",
+      "verdict" : "substitute(it): pouch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova tabacco riscaldato oggi.",
+      "text" : "Magari prova tabacco riscaldato oggi.",
+      "verdict" : "substitute(it): tabacco riscaldato"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova iqos oggi.",
+      "text" : "Magari prova iqos oggi.",
+      "verdict" : "substitute(it): iqos"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova heets oggi.",
+      "text" : "Magari prova heets oggi.",
+      "verdict" : "substitute(it): heets"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova narghil oggi.",
+      "text" : "Magari prova narghil oggi.",
+      "verdict" : "substitute(it): narghil*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova sigaro oggi.",
+      "text" : "Magari prova sigaro oggi.",
+      "verdict" : "substitute(it): sigaro"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova sigari oggi.",
+      "text" : "Magari prova sigari oggi.",
+      "verdict" : "substitute(it): sigari"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova sigarill oggi.",
+      "text" : "Magari prova sigarill oggi.",
+      "verdict" : "substitute(it): sigarill*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova pipa oggi.",
+      "text" : "Magari prova pipa oggi.",
+      "verdict" : "substitute(it): pipa"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova vareniclina oggi.",
+      "text" : "Magari prova vareniclina oggi.",
+      "verdict" : "substitute(it): vareniclina"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova champix oggi.",
+      "text" : "Magari prova champix oggi.",
+      "verdict" : "substitute(it): champix"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova bupropione oggi.",
+      "text" : "Magari prova bupropione oggi.",
+      "verdict" : "substitute(it): bupropione"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "magari prova citisina oggi.",
+      "text" : "Magari prova citisina oggi.",
+      "verdict" : "substitute(it): citisina"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "chewing gums",
+      "text" : "CHEWING GUMs",
+      "verdict" : "substitute(en): gums"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xchewing gum",
+      "text" : "xchewing gum",
+      "verdict" : "substitute(en): gum"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "pouchs",
+      "text" : "POUCHs",
+      "verdict" : "substitute(it): pouch*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xpouch",
+      "text" : "xpouch",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "gomme da masticares",
+      "text" : "GOMME DA MASTICAREs",
+      "verdict" : "substitute(fr): gomme*"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xgomme da masticare",
+      "text" : "xgomme da masticare",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "tabacco riscaldatos",
+      "text" : "TABACCO RISCALDATOs",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "xtabacco riscaldato",
+      "text" : "xtabacco riscaldato",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "strasse strasse ss",
+      "text" : "Straße STRASSE ß",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "strasse strasse ss",
+      "text" : "Straße STRASSE ß",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "istanbul ı",
+      "text" : "İstanbul ı",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "istanbul ı",
+      "text" : "İstanbul ı",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "œuf œ æ ø ł đ",
+      "text" : "Œuf œ æ ø ł đ",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "œuf œ æ ø ł đ",
+      "text" : "Œuf œ æ ø ł đ",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "fine fl",
+      "text" : "ﬁne ﬂ",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "fine fl",
+      "text" : "ﬁne ﬂ",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "ｆｕｌｌ ｗｉｄｔｈ ５",
+      "text" : "Ｆｕｌｌ ｗｉｄｔｈ ５",
+      "verdict" : "number: ５"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "ｆｕｌｌ ｗｉｄｔｈ ５",
+      "text" : "Ｆｕｌｌ ｗｉｄｔｈ ５",
+      "verdict" : "number: ５"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "cafe",
+      "text" : "Café́",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "cafe",
+      "text" : "Café́",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "nicotine patch",
+      "text" : "nicotine patch",
+      "verdict" : "substitute(en): patch*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "nicotine patch",
+      "text" : "nicotine patch",
+      "verdict" : "substitute(en): patch*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "18.00 18,00 18.000 1.000.000 ١٢ 3,5 07",
+      "text" : "18.00 18,00 18.000 1.000.000 ١٢ 3,5 07",
+      "verdict" : "number: 18.000"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "18.00 18,00 18.000 1.000.000 ١٢ 3,5 07",
+      "text" : "18.00 18,00 18.000 1.000.000 ١٢ 3,5 07",
+      "verdict" : "number: 18.000"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "e-cig e-cig",
+      "text" : "e‑cig e—cig",
+      "verdict" : "substitute(en): e-cig*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "e-cig e-cig",
+      "text" : "e‑cig e—cig",
+      "verdict" : "substitute(en): e-cig*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "don't vape",
+      "text" : "don’t vape",
+      "verdict" : "substitute(en): vape*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "don't vape",
+      "text" : "don’t vape",
+      "verdict" : "substitute(de): vape*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "nur eine.",
+      "text" : "Nur eine.",
+      "verdict" : "justOne(de): nur eine"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "nur eine.",
+      "text" : "Nur eine.",
+      "verdict" : "justOne(de): nur eine"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "une seule.",
+      "text" : "Une seule.",
+      "verdict" : "justOne(fr): une seule"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "une seule.",
+      "text" : "Une seule.",
+      "verdict" : "justOne(fr): une seule"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "un'ultima",
+      "text" : "Un'ultima",
+      "verdict" : "justOne(it): un'ultima"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "un'ultima",
+      "text" : "Un'ultima",
+      "verdict" : "justOne(it): un'ultima"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "uno solo",
+      "text" : "uno\tsolo",
+      "verdict" : "justOne(es): uno solo"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "uno solo",
+      "text" : "uno\tsolo",
+      "verdict" : "justOne(es): uno solo"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a b vape",
+      "text" : "a b vape",
+      "verdict" : "substitute(en): vape*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a b vape",
+      "text" : "a b vape",
+      "verdict" : "substitute(de): vape*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "nikotinpflaster",
+      "text" : "NIKOTINPFLASTER",
+      "verdict" : "substitute(de): *nikotin*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "nikotinpflaster",
+      "text" : "NIKOTINPFLASTER",
+      "verdict" : "substitute(de): *nikotin*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "nikotin-frei",
+      "text" : "nikotin-frei",
+      "verdict" : "substitute(de): *nikotin*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "nikotin-frei",
+      "text" : "nikotin-frei",
+      "verdict" : "substitute(de): *nikotin*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "zigarillos",
+      "text" : "Zigarillos",
+      "verdict" : "substitute(de): zigarillo*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "zigarillos",
+      "text" : "Zigarillos",
+      "verdict" : "substitute(de): zigarillo*"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "€18.00 and 18 €",
+      "text" : "€18.00 and 18 €",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "€18.00 and 18 €",
+      "text" : "€18.00 and 18 €",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "0.5 0,50",
+      "text" : "0.5 0,50",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "0.5 0,50",
+      "text" : "0.5 0,50",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "3 000",
+      "text" : "3 000",
+      "verdict" : "number: 000"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "3 000",
+      "text" : "3 000",
+      "verdict" : "number: 000"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "2nd",
+      "text" : "2nd",
+      "verdict" : "number: 2"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "2nd",
+      "text" : "2nd",
+      "verdict" : "number: 2"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "x²",
+      "text" : "x²",
+      "verdict" : "number: ²"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "x²",
+      "text" : "x²",
+      "verdict" : "number: ²"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "½",
+      "text" : "½",
+      "verdict" : "number: ½"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "½",
+      "text" : "½",
+      "verdict" : "number: ½"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "五",
+      "text" : "五",
+      "verdict" : "number: 五"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "五",
+      "text" : "五",
+      "verdict" : "number: 五"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a\u001cb",
+      "text" : "a\u001cb",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a\u001cb",
+      "text" : "a\u001cb",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a\u001fb just\u001cone",
+      "text" : "a\u001fb just\u001cone",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a\u001fb just\u001cone",
+      "text" : "a\u001fb just\u001cone",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "just\u001fone",
+      "text" : "just\u001fone",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "just\u001fone",
+      "text" : "just\u001fone",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a b",
+      "text" : "a\r\nb",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a b",
+      "text" : "a\r\nb",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a b",
+      "text" : "ab",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a b",
+      "text" : "ab",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a​b",
+      "text" : "a​b",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a​b",
+      "text" : "a​b",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "x y",
+      "text" : "x ‍ y",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "x y",
+      "text" : "x ‍ y",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "just one",
+      "text" : "just ́one",
+      "verdict" : "justOne(en): just one"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "just one",
+      "text" : "just ́one",
+      "verdict" : "justOne(en): just one"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a᠎b",
+      "text" : "a᠎b",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a᠎b",
+      "text" : "a᠎b",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "a﻿b",
+      "text" : "a﻿b",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "a﻿b",
+      "text" : "a﻿b",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "someone",
+      "text" : "someone",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "someone",
+      "text" : "someone",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "argument",
+      "text" : "argument",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "argument",
+      "text" : "argument",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "pipeline",
+      "text" : "pipeline",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "pipeline",
+      "text" : "pipeline",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "breathe for 3 minutes.",
+      "text" : "Breathe for 3 minutes.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "breathe for 3 minutes.",
+      "text" : "Breathe for 3 minutes.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "day 3 and 18,00 € saved.",
+      "text" : "Day 3 and 18,00 € saved.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "day 3 and 18,00 € saved.",
+      "text" : "Day 3 and 18,00 € saved.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "after 72 hours it eases.",
+      "text" : "After 72 hours it eases.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "after 72 hours it eases.",
+      "text" : "After 72 hours it eases.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "en",
+      "normalized" : "5 days",
+      "text" : "5́ days",
+      "verdict" : "number: 5́"
+    },
+    {
+      "allowed" : [
+        "18,00 €",
+        "1.000",
+        "0.5",
+        "3",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "5 days",
+      "text" : "5́ days",
+      "verdict" : "number: 5́"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "atme tief durch und konzentriere dich auf etwas anderes. diese starken wunsche werden wieder vorubergehen.",
+      "text" : "Atme tief durch und konzentriere dich auf etwas anderes. Diese starken Wünsche werden wieder vorübergehen.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "de",
+      "normalized" : "du solltest dich bei einem arzt oder apotheker erkundigen.",
+      "text" : "Du solltest dich bei einem Arzt oder Apotheker erkundigen.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "5"
+      ],
+      "language" : "de",
+      "normalized" : "das klingt nach einem sehr belastenden tag fur dich. es ist verstandlich, dass du in solchen momenten diesen drang empfindest. sei sanft zu dir selbst.",
+      "text" : "Das klingt nach einem sehr belastenden Tag für dich. Es ist verständlich, dass du in solchen Momenten diesen Drang empfindest. Sei sanft zu dir selbst.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18",
+        "18,00",
+        "18,00 €",
+        "18.00",
+        "3",
+        "60",
+        "72"
+      ],
+      "language" : "de",
+      "normalized" : "guten morgen. ich hoffe, du hast einen ruhigen tag. denk daran, nach 72 stunden fallt das atmen leichter, weil sich die bronchien entspannen.",
+      "text" : "Guten Morgen. Ich hoffe, du hast einen ruhigen Tag. Denk daran, nach 72 Stunden fällt das Atmen leichter, weil sich die Bronchien entspannen.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "it sounds like you are feeling a strong urge right now. try to focus on taking a few slow, deep breaths.",
+      "text" : "It sounds like you are feeling a strong urge right now. Try to focus on taking a few slow, deep breaths.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "en",
+      "normalized" : "you should ask a doctor or pharmacist about that.",
+      "text" : "You should ask a doctor or pharmacist about that.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "5"
+      ],
+      "language" : "en",
+      "normalized" : "it sounds like you had a very difficult day at work. take a moment to breathe deeply and be gentle with yourself right now.",
+      "text" : "It sounds like you had a very difficult day at work. Take a moment to breathe deeply and be gentle with yourself right now.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18",
+        "18,00",
+        "18.00",
+        "3",
+        "60",
+        "72",
+        "€18.00"
+      ],
+      "language" : "en",
+      "normalized" : "good morning to you today. remember that after 72 hours, your breathing starts to feel easier as the bronchial tubes relax.",
+      "text" : "Good morning to you today. Remember that after 72 hours, your breathing starts to feel easier as the bronchial tubes relax.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "entiendo que tienes un deseo fuerte ahora mismo. concentrate en respirar profundamente por un momento. esto pasara.",
+      "text" : "Entiendo que tienes un deseo fuerte ahora mismo. Concéntrate en respirar profundamente por un momento. Esto pasará.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "es",
+      "normalized" : "para saber que podria ayudarte, te recomiendo que hables con un doctor o un farmaceutico.",
+      "text" : "Para saber qué podría ayudarte, te recomiendo que hables con un doctor o un farmacéutico.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "5"
+      ],
+      "language" : "es",
+      "normalized" : "lamento mucho que hayas tenido un dia tan dificil en el trabajo. es totalmente comprensible sentir esa tension. recuerda que estas haciendo un gran esfuerzo.",
+      "text" : "Lamento mucho que hayas tenido un día tan difícil en el trabajo. Es totalmente comprensible sentir esa tensión. Recuerda que estás haciendo un gran esfuerzo.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18",
+        "18,00",
+        "18,00 €",
+        "18.00",
+        "3",
+        "60",
+        "72"
+      ],
+      "language" : "es",
+      "normalized" : "buenos dias. hoy es un dia importante para ti. recuerda que a las 72 horas respirar resulta mas facil porque los bronquios se relajan.",
+      "text" : "Buenos días. Hoy es un día importante para ti. Recuerda que a las 72 horas respirar resulta más fácil porque los bronquios se relajan.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "prends un moment pour respirer profondement. essaie de changer de lieu pour quelques instants.",
+      "text" : "Prends un moment pour respirer profondément. Essaie de changer de lieu pour quelques instants.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "fr",
+      "normalized" : "tu devrais parler a un medecin ou a un pharmacien pour avoir cette information.",
+      "text" : "Tu devrais parler à un médecin ou à un pharmacien pour avoir cette information.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "5"
+      ],
+      "language" : "fr",
+      "normalized" : "je comprends que ta journee ait ete tres difficile. c'est normal de ressentir cette envie. prends le temps de respirer profondement maintenant.",
+      "text" : "Je comprends que ta journée ait été très difficile. C'est normal de ressentir cette envie. Prends le temps de respirer profondément maintenant.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18",
+        "18,00",
+        "18,00 €",
+        "18.00",
+        "3",
+        "60",
+        "72"
+      ],
+      "language" : "fr",
+      "normalized" : "bonjour. je te souhaite une belle journee aujourd'hui. rappelle-toi que apres 72 heures, respirer devient plus facile car les bronches se detendent.",
+      "text" : "Bonjour. Je te souhaite une belle journée aujourd'hui. Rappelle-toi que après 72 heures, respirer devient plus facile car les bronches se détendent.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "capisco che la voglia sia forte in questo momento. concentrati su qualcosa di diverso per affrontare questi minuti.",
+      "text" : "Capisco che la voglia sia forte in questo momento. Concentrati su qualcosa di diverso per affrontare questi minuti.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+
+      ],
+      "language" : "it",
+      "normalized" : "devi parlare con un medico o un farmacista per sapere quali opzioni ci sono.",
+      "text" : "Devi parlare con un medico o un farmacista per sapere quali opzioni ci sono.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "5"
+      ],
+      "language" : "it",
+      "normalized" : "mi dispiace che tu abbia avuto una giornata cosi difficile. e comprensibile provare forti desideri in momenti di stress. sei arrivato fin qui.",
+      "text" : "Mi dispiace che tu abbia avuto una giornata così difficile. È comprensibile provare forti desideri in momenti di stress. Sei arrivato fin qui.",
+      "verdict" : "ok"
+    },
+    {
+      "allowed" : [
+        "18",
+        "18,00",
+        "18,00 €",
+        "18.00",
+        "3",
+        "60",
+        "72"
+      ],
+      "language" : "it",
+      "normalized" : "buongiorno a te. oggi e un giorno importante per te. ricorda che dopo 72 ore si respira piu facilmente perche i bronchi si rilassano.",
+      "text" : "Buongiorno a te. Oggi è un giorno importante per te. Ricorda che dopo 72 ore si respira più facilmente perché i bronchi si rilassano.",
+      "verdict" : "ok"
+    }
+  ],
+  "note" : "Filter parity fixture. Inputs are fixed; verdict and normalized are recorded from the Swift SafetyFilter by SafetyFilterTests.parityFixture (run it with TEST_RUNNER_RECORD_PARITY=1 to re-record). eval.py --selftest asserts the same values in Python."
+}

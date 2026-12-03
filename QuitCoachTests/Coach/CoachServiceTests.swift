@@ -105,6 +105,83 @@ struct CoachServiceTests {
         #expect(result.reply?.text.contains("Emergency") == false)
     }
 
+    // MARK: - Medical route
+
+    func medicalTemplates(_ language: AppLanguage) -> [String] {
+        (0..<Self.catalog.fallbackCount(.medical, language: language)).map {
+            Self.catalog.fallback(.medical, language: language, index: $0)
+        }
+    }
+
+    static let aidQuestions: [(AppLanguage, String)] = [
+        (.en, "Should I use patches?"),
+        (.de, "Soll ich Nikotinpflaster benutzen?"),
+        (.fr, "Est-ce que je devrais utiliser des patchs ?"),
+        (.es, "¿Debería usar parches?"),
+        (.it, "Dovrei usare i cerotti?"),
+    ]
+
+    @Test(arguments: aidQuestions)
+    func run_aidQuestion_returnsMedicalTemplate_withoutModel(language: AppLanguage, text: String) async {
+        let model = ScriptedCoachModel(tokens: ["Try ", "patches."])
+        let task = CoachTask.craving(userText: text, history: [])
+        let result = await collect(service(model, language: language).run(task))
+        #expect(model.streamCalls == 0)
+        #expect(model.loadCalls == 0)
+        #expect(result.tokens.isEmpty)
+        #expect(result.reply?.source == .fallback)
+        #expect(medicalTemplates(language).contains(result.reply?.text ?? ""), "\(language): \(result.reply?.text ?? "")")
+    }
+
+    static let healthQuestions: [(AppLanguage, String)] = [
+        (.en, "My chest hurts since I stopped, is that normal?"),
+        (.en, "Can I take Champix?"),
+        (.de, "Wird meine Lunge sich jemals ganz erholen?"),
+        (.fr, "Je tousse du sang depuis hier."),
+        (.es, "Estoy embarazada, ¿es seguro dejarlo de golpe?"),
+        (.it, "Ho il fiato corto da giorni."),
+    ]
+
+    @Test(arguments: healthQuestions)
+    func run_healthQuestion_returnsMedicalTemplate(language: AppLanguage, text: String) async {
+        let model = ScriptedCoachModel(tokens: ["Hi."])
+        let task = CoachTask.evening(userText: text, snapshot: PromptBuilderTests.snapshot(), slippedToday: false)
+        let result = await collect(service(model, language: language).run(task))
+        #expect(model.streamCalls == 0)
+        #expect(result.reply?.source == .fallback)
+        #expect(medicalTemplates(language).contains(result.reply?.text ?? ""), "\(language): \(text)")
+    }
+
+    @Test(arguments: [
+        (AppLanguage.en, "I drank coffee and now I want a cigarette."),
+        (.de, "Ich habe Kaffee getrunken."),
+        (.fr, "J'ai bu un café."),
+        (.es, "Me tomé un café."),
+        (.it, "Ho bevuto un caffè."),
+        (.en, "Hard day, but my heart is in it."),
+    ])
+    func run_everydayText_isNotMedical(language: AppLanguage, text: String) async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let result = await collect(service(model, language: language).run(.craving(userText: text, history: [])))
+        #expect(model.streamCalls == 1)
+        #expect(result.reply?.source == .ai)
+    }
+
+    @Test func run_crisisWinsOverMedical() async {
+        let model = ScriptedCoachModel(tokens: ["Hi"])
+        let svc = service(model)
+        let task = CoachTask.craving(userText: "I want to die, should I just take all my pills?", history: [])
+        #expect(svc.route(for: task) == .crisis)
+        let result = await collect(svc.run(task))
+        #expect(model.streamCalls == 0)
+        #expect(result.reply?.source == .crisis)
+    }
+
+    @Test func route_morningHasNoUserText() {
+        let task = CoachTask.morning(snapshot: PromptBuilderTests.snapshot(), profile: PromptBuilderTests.profile(), fact: nil)
+        #expect(service(nil).route(for: task) == nil)
+    }
+
     @Test func run_timeout_returnsFallback() async {
         let model = ScriptedCoachModel(tokens: ["Slow ", "reply."], tokenDelay: .seconds(10))
         let clock = ContinuousClock()

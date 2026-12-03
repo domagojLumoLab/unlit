@@ -7,7 +7,7 @@ enum SafetyVerdict: Equatable, Sendable {
 
 /// Term lists from the bundled `SafetyTerms.json`, keyed by `AppLanguage.rawValue`.
 ///
-/// Matching rules (shared by `SafetyFilter` and `CrisisDetector`):
+/// Matching rules (shared by `SafetyFilter`, `CrisisDetector` and `MedicalDetector`):
 /// - Text and terms are folded with `[.caseInsensitive, .diacriticInsensitive]`; typographic
 ///   apostrophes become `'`, hyphen-like dashes (U+2010–U+2015, U+2212) become `-`, and
 ///   whitespace runs (including no-break spaces) collapse to one space.
@@ -37,6 +37,9 @@ struct SafetyTerms: Decodable, Sendable {
     struct LanguageTerms: Decodable, Sendable {
         let justOne: [String]
         let substitutes: [String]
+        /// Medication, serious-symptom and health-question terms for USER text (`MedicalDetector`).
+        /// Quit aids are not repeated here: the detector also checks `substitutes`.
+        let medical: [String]
         let crisis: [String]
         /// Exact quit-motivation phrases naming a smoking noun, stripped before a crisis re-check.
         /// Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).
