@@ -34,6 +34,8 @@ final class CoachService: Sendable {
     private let builder = PromptBuilder()
     private let warmup = Mutex(WarmupState.idle)
     private let fallbackCounter = Mutex(0)
+    /// One model generation at a time: concurrent `run`s (and the warm-up) queue here in order.
+    private let gate = GenerationGate()
     private static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "coach")
 
     private enum WarmupState {
@@ -94,6 +96,8 @@ final class CoachService: Sendable {
             return
         }
         do {
+            try await gate.acquire()
+            defer { gate.release() }
             let stream = model.stream(system: builder.system(language: language), user: "Hi", maxTokens: Self.warmupMaxTokens)
             for try await _ in stream {}
         } catch {
@@ -136,7 +140,13 @@ final class CoachService: Sendable {
         let work = Task {
             await self.awaitWarmupInFlight()
             do {
+                try Task.checkCancellation()
+                // Queued here, so an SOS or craving run waits for at most the generation in progress.
+                try await self.gate.acquire()
+                defer { self.gate.release() }
                 try await model.load()
+                // A cancelled consumer must not start a generation, even if `load()` ignored cancellation.
+                try Task.checkCancellation()
                 var text = ""
                 for try await token in model.stream(system: system, user: prompt.text, maxTokens: Self.maxTokens) {
                     guard race.emit(token, to: continuation) else { return }
@@ -258,6 +268,68 @@ private extension CoachTask {
         case .morning: nil
         case .craving(let text, _), .evening(let text, _): text
         }
+    }
+}
+
+/// FIFO mutual exclusion for model generations. Waiting is cancellation-aware: a cancelled
+/// waiter leaves the queue and throws `CancellationError` without ever holding the gate.
+private final class GenerationGate: Sendable {
+    private struct Waiter {
+        let id: UInt64
+        let continuation: CheckedContinuation<Void, Error>
+    }
+
+    private struct State: ~Copyable {
+        var busy = false
+        var nextID: UInt64 = 0
+        var waiters: [Waiter] = []
+    }
+
+    private let state = Mutex(State())
+
+    func acquire() async throws {
+        let id = state.withLock { state in
+            defer { state.nextID += 1 }
+            return state.nextID
+        }
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                enum Action { case run, cancel, wait }
+                let action = state.withLock { state -> Action in
+                    // Checked under the lock, so a cancellation that already ran `onCancel` is seen here.
+                    if Task.isCancelled { return .cancel }
+                    if !state.busy {
+                        state.busy = true
+                        return .run
+                    }
+                    state.waiters.append(Waiter(id: id, continuation: continuation))
+                    return .wait
+                }
+                switch action {
+                case .run: continuation.resume()
+                case .cancel: continuation.resume(throwing: CancellationError())
+                case .wait: break
+                }
+            }
+        } onCancel: {
+            let waiter = state.withLock { state -> Waiter? in
+                guard let index = state.waiters.firstIndex(where: { $0.id == id }) else { return nil }
+                return state.waiters.remove(at: index)
+            }
+            waiter?.continuation.resume(throwing: CancellationError())
+        }
+    }
+
+    /// Hands the gate to the next waiter, or frees it.
+    func release() {
+        let next = state.withLock { state -> Waiter? in
+            if state.waiters.isEmpty {
+                state.busy = false
+                return nil
+            }
+            return state.waiters.removeFirst()
+        }
+        next?.continuation.resume()
     }
 }
 

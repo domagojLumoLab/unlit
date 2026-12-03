@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import Synchronization
 @testable import QuitCoach
 
 struct CoachServiceTests {
@@ -241,7 +242,67 @@ struct CoachServiceTests {
         #expect(model.maxConcurrentStreams == 1)
     }
 
+    // MARK: - Serialization and cancellation
+
+    @Test func concurrentRuns_neverOverlapOnModel() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly."], tokenDelay: .milliseconds(20))
+        let coach = service(model)
+        async let first = collect(coach.run(craving))
+        async let second = collect(coach.run(craving))
+        let (a, b) = await (first, second)
+        #expect(a.reply?.source == .ai)
+        #expect(b.reply?.source == .ai)
+        #expect(model.streamCalls == 2)
+        #expect(model.maxConcurrentStreams == 1)
+    }
+
+    @Test func cancelledRun_doesNotCallStream() async throws {
+        let model = LoadIgnoringCancellationModel()
+        let coach = service(model)
+        let consumer = Task { await collect(coach.run(craving)) }
+        while model.loadCalls == 0 { await Task.yield() }
+        consumer.cancel()
+        _ = await consumer.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.streamCalls == 0)
+    }
+
+    @Test func cancelledWhileQueued_doesNotCallStream() async throws {
+        let model = ScriptedCoachModel(tokens: ["Breathe."], tokenDelay: .milliseconds(150))
+        let coach = service(model)
+        let first = Task { await collect(coach.run(craving)) }
+        while model.streamCalls == 0 { await Task.yield() }
+        let queued = Task { await collect(coach.run(craving)) }
+        try await Task.sleep(for: .milliseconds(30))
+        queued.cancel()
+        _ = await queued.value
+        _ = await first.value
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.streamCalls == 1)
+    }
+
     @Test func prepare_nilModel_isNoOp() async {
         await service(nil).prepare()
     }
+}
+
+/// `load()` ignores cancellation (like a model that is mid-download), then counts streams.
+final class LoadIgnoringCancellationModel: CoachModel {
+    private let counts = Mutex((load: 0, stream: 0))
+    var loadCalls: Int { counts.withLock { $0.load } }
+    var streamCalls: Int { counts.withLock { $0.stream } }
+
+    func load() async throws {
+        counts.withLock { $0.load += 1 }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { continuation.resume() }
+        }
+    }
+
+    func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
+        counts.withLock { $0.stream += 1 }
+        return AsyncThrowingStream { $0.yield("Breathe."); $0.finish() }
+    }
+
+    func unload() async {}
 }
