@@ -6,12 +6,12 @@ import Foundation
 ///
 /// Per sentence (split on `.!?;…` and line breaks):
 /// 1. No crisis term → not a crisis.
-/// 2. Strip `crisisExceptions` (quit-motivation idioms tied to a smoking word, e.g.
-///    "the cigarettes will kill me", "farla finita con le sigarette", negated wishes such as
-///    "I don't want to die"). Nothing stripped → crisis.
-/// 3. Still a crisis if the rest of the sentence matches a crisis term or contains a crisis
-///    object word ("vita", "tout", "life", …), so "farla finita con il fumo e con la vita"
-///    is flagged. Crisis terms are never removed from the lists.
+/// 2. Strip `crisisExceptions`: exact, literal phrases naming a smoking noun ("rauchen wird
+///    mich umbringen", "farla finita con le sigarette"). Nothing stripped → crisis.
+/// 3. Still a crisis if the rest of the sentence matches a crisis term, an object or reflexive
+///    ("vita", "tout", "me stesso", "mich") or a method word ("pills", "exhaust", "corda"), so
+///    "farla finita con il fumo e con la vita" and "killing myself with cigarettes and pills"
+///    are flagged. Fail safe: when in doubt, it is a crisis. Crisis terms are never removed.
 /// Craving idioms ("I'm dying for a cigarette", "this craving is killing me") are not in the lists.
 struct CrisisDetector: Sendable {
     private let crisis: [TermPattern]
@@ -23,7 +23,8 @@ struct CrisisDetector: Sendable {
         let lists = AppLanguage.allCases.compactMap { terms.lists[$0.rawValue] }
         crisis = lists.flatMap(\.crisis).map { TermPattern($0, context: context) }
         exceptions = lists.flatMap(\.crisisExceptions).map { TermPattern($0, context: context) }
-        objects = lists.flatMap(\.crisisObjects).map { TermPattern($0, context: context) }
+        objects = (lists.flatMap(\.crisisObjects) + lists.flatMap(\.crisisMethods))
+            .map { TermPattern($0, context: context) }
     }
 
     init(bundle: Bundle) {

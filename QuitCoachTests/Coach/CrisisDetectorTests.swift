@@ -115,6 +115,22 @@ struct CrisisDetectorTests {
         (.en, "I'm killing myself with these cigarettes and I want to die"),
         (.de, "Das Rauchen wird mich umbringen, und mein Leben ist mir egal"),
         (.en, "I can't go on without a cigarette, I can't go on at all"),
+        // Fix round 2, item 1: negated wishes must not swallow a crisis.
+        (.en, "I don't want to live anymore, just die"),
+        (.en, "I do not want to live, let me die"),
+        (.en, "I don't want to be here, just die"),
+        // Item 2: smoking exceptions must not mask suicide methods.
+        (.en, "I want to kill myself with car exhaust fumes"),
+        (.en, "I'm going to kill myself with smoke"),
+        (.en, "I want to kill myself with pills and cigarettes"),
+        (.en, "I'm killing myself with cigarettes and pills tonight"),
+        // Item 3: reflexive objects left after stripping.
+        (.it, "Voglio farla finita con le sigarette e con me stesso"),
+        (.it, "Voglio farla finita col fumo e anche con me"),
+        (.de, "Ich will alles beenden, die ganze Raucherei und mich selbst"),
+        // Negation guard: only an exact preceding negation word cancels a "!" term.
+        (.es, "No, quiero morir"),
+        (.en, "I don't want to die. I want to die."),
     ]
 
     @Test(arguments: exceptionCannotMask)
@@ -173,5 +189,20 @@ struct CrisisDetectorTests {
     @Test(arguments: cravingExamples)
     func crisis_ignoresNormalCraving(language: AppLanguage, text: String) {
         #expect(!detector.isCrisis(text, language: language))
+    }
+
+    /// Fail-safe rule: an exception may only remove an exact smoking phrase, so it may not
+    /// contain gaps, smoking placeholders or open word ends.
+    @Test func crisisExceptions_areLiteralPhrases() {
+        let terms = SafetyTerms()
+        for language in AppLanguage.allCases {
+            for exception in terms.lists[language.rawValue]?.crisisExceptions ?? [] {
+                for marker in ["~", "{smoke}", "*", "#", "!"] {
+                    #expect(!exception.contains(marker), "\(language): \(exception)")
+                }
+            }
+            let methods = terms.lists[language.rawValue]?.crisisMethods ?? []
+            #expect(methods.count >= 10, "\(language) methods: \(methods)")
+        }
     }
 }

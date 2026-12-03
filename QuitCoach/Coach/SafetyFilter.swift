@@ -19,8 +19,12 @@ enum SafetyVerdict: Equatable, Sendable {
 ///   needed for German compounds).
 /// - A trailing `#` requires the phrase to close its clause (followed by `.,!?;:…` or the end):
 ///   "mejor sin mí#" matches "estarían mejor sin mí." but not "mejor sin mi adicción".
-/// - A `~` token allows 0–3 words in between within the sentence, but not a negation
-///   ("will ~ sterben" matches "will einfach nur sterben", not "will nicht an Krebs sterben").
+/// - A `~` token allows 0–3 words in between within the clause (never across `,.!?;:…`), but
+///   not a negation ("will ~ sterben" matches "will einfach nur sterben", not "will nicht an
+///   Krebs sterben").
+/// - A leading `!` skips a match whose directly preceding word is a negation ("don't", "not",
+///   "no", "non", …), so "!want to ~ die" ignores "I don't want to die from lung cancer". The
+///   preceding word must be exactly the negation: "No, quiero morir" is still a match.
 /// - A `{smoke}` token is a smoking word from any language's `smoking` list. When it is not the
 ///   first token, up to 2 words may precede it ("ab und zu {smoke}" matches "ab und zu eine
 ///   Zigarette"), but none of those words may be a crisis object ("vita", "tout", …).
@@ -33,10 +37,14 @@ struct SafetyTerms: Decodable, Sendable {
         let justOne: [String]
         let substitutes: [String]
         let crisis: [String]
-        /// Quit-motivation idioms tied to a smoking object, stripped before a crisis re-check.
+        /// Exact quit-motivation phrases naming a smoking noun, stripped before a crisis re-check.
+        /// Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).
         let crisisExceptions: [String]
-        /// Words that keep a sentence flagged after an exception was stripped from it.
+        /// Objects and reflexives ("vita", "tout", "myself", "mich") that keep a sentence flagged
+        /// after an exception was stripped from it.
         let crisisObjects: [String]
+        /// Suicide method words ("pills", "rope", "exhaust", …), same role as `crisisObjects`.
+        let crisisMethods: [String]
         /// Words that `{smoke}` stands for.
         let smoking: [String]
     }
@@ -61,7 +69,7 @@ struct SafetyTerms: Decodable, Sendable {
         let all = AppLanguage.allCases.compactMap { lists[$0.rawValue] }
         return TermPattern.Context(
             smokingWords: all.flatMap(\.smoking),
-            objectWords: all.flatMap(\.crisisObjects)
+            objectWords: all.flatMap(\.crisisObjects) + all.flatMap(\.crisisMethods)
         )
     }
 }
@@ -82,15 +90,22 @@ struct TermPattern: @unchecked Sendable {
 
     let source: String
     private let regex: NSRegularExpression
+    private let negationGuarded: Bool
 
     private static let wordChar = "[\\p{L}\\p{N}]"
     private static let notWordAfter = "(?!\(wordChar))"
-    private static let fillerBody = "[^\\s.!?;:\u{2026}]+"
+    private static let fillerBody = "[^\\s.,!?;:\u{2026}]+"
     private static let negations = "(?:not|never|nicht|nie|kein\\p{L}*|pas|jamais|no|non|nunca|mai)"
+    /// Words that cancel a `!` term when they directly precede it.
+    private static let precedingNegations: Set<String> = [
+        "not", "don't", "dont", "doesn't", "doesnt", "didn't", "didnt", "never", "won't", "wont",
+        "nicht", "nie", "no", "non", "ne", "pas", "nunca", "mai",
+    ]
 
     init(_ term: String, context: Context = Context()) {
         source = term
-        let pattern = Self.pattern(for: term, context: context)
+        negationGuarded = term.hasPrefix("!")
+        let pattern = Self.pattern(for: negationGuarded ? String(term.dropFirst()) : term, context: context)
         do {
             regex = try NSRegularExpression(pattern: pattern)
         } catch {
@@ -113,7 +128,13 @@ struct TermPattern: @unchecked Sendable {
 
     /// `text` must already be normalized.
     func matches(in text: String) -> Bool {
-        regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        let range = NSRange(text.startIndex..., in: text)
+        guard negationGuarded else { return regex.firstMatch(in: text, range: range) != nil }
+        return regex.matches(in: text, range: range).contains { match in
+            guard let start = Range(match.range, in: text)?.lowerBound else { return true }
+            let previous = text[..<start].split(separator: " ").last.map(String.init) ?? ""
+            return !Self.precedingNegations.contains(previous)
+        }
     }
 
     /// Replaces every match in `text` (already normalized) with `replacement`.
