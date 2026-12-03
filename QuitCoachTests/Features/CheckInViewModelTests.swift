@@ -203,6 +203,35 @@ struct CheckInViewModelTests {
 
     // MARK: - Crisis
 
+    @Test func urgentSymptom_showsEmergencyCard_withoutLocking() async throws {
+        let model = ScriptedCoachModel(tokens: ["Hi."])
+        let h = Self.harness(model: model)
+        await h.vm.submit("I coughed up blood today")
+        #expect(model.streamCalls == 0)
+        #expect(h.vm.emergencyLine == Self.catalog.emergencyLine(regionCode: "DE", language: .en))
+        #expect(h.vm.emergencyCallURL?.absoluteString == "tel:112")
+        #expect(h.vm.replyText.contains("112"))
+        #expect(Self.templates(.urgentSymptom).contains { h.vm.replyText == $0.replacingOccurrences(of: "{phone}", with: "112") })
+        #expect(!h.vm.isAILocked)
+        #expect(h.vm.crisisLine == nil)
+        #expect(try await h.store.checkIns().first?.reply == h.vm.replyText)
+
+        // A later ordinary check-in clears the card.
+        await h.vm.submit("Calmer now, good evening")
+        #expect(h.vm.emergencyLine == nil)
+    }
+
+    @Test func withoutProfile_crisisUrgentAndMedical_stillRoute() async {
+        let h = Self.harness(model: nil, profile: nil)
+        await h.vm.submit("I have chest pain")
+        #expect(h.vm.emergencyLine != nil)
+        await h.vm.submit("Can I take Champix?")
+        #expect(Self.templates(.medical).contains(h.vm.replyText))
+        await h.vm.submit("I want to kill myself")
+        #expect(h.vm.isAILocked)
+        #expect(h.vm.crisisLine != nil)
+    }
+
     @Test func crisis_showsCard_andLocksAIForThatCheckIn() async throws {
         let model = ScriptedCoachModel(tokens: ["Hi."])
         let h = Self.harness(model: model)

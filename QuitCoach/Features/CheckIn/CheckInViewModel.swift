@@ -29,6 +29,8 @@ final class CheckInViewModel {
     /// Today's saved entry, if any.
     private(set) var todayEntry: CheckIn?
     private(set) var crisisLine: CrisisLine?
+    /// Set by an urgent-symptom reply: the emergency number card. Does not lock the AI.
+    private(set) var emergencyLine: EmergencyLine?
     /// Set when saving failed; the screen shows a short notice.
     private(set) var saveFailed = false
     /// The day a crisis reply locked the AI; the lock ends with that day.
@@ -46,6 +48,7 @@ final class CheckInViewModel {
 
     /// The dialer link: only when the line has a number.
     var crisisCallURL: URL? { isAILocked ? crisisLine.flatMap(SOSViewModel.callURL(for:)) : nil }
+    var emergencyCallURL: URL? { emergencyLine.flatMap { SOSViewModel.callURL(phone: $0.phone) } }
     /// The catalog's general fallback, shown with every crisis card.
     var helplineURL: URL { catalog.crisisLine(regionCode: nil, language: language).url }
 
@@ -210,6 +213,8 @@ final class CheckInViewModel {
 
     /// The final reply, or `nil` when the run was cancelled before it finished.
     private func makeReply(to text: String, at moment: Date, slippedToday: Bool) async -> CoachReply? {
+        // Crisis, urgent symptoms and medical questions: a fixed reply, with or without a profile.
+        if let fixed = coach.fixedReply(forUserText: text) { return fixed }
         guard let snapshot = await snapshot(at: moment) else {
             // No profile to compute progress from: a template, never a model call.
             let kind: FallbackKind = slippedToday ? .eveningSlip : .eveningGood
@@ -230,6 +235,8 @@ final class CheckInViewModel {
     /// A non-AI reply replaces whatever was streamed (the filter may have rejected the rest).
     private func finish(with reply: CoachReply, at moment: Date) {
         replyText = reply.text
+        emergencyLine = reply.source == .urgent
+            ? catalog.emergencyLine(regionCode: regionCode, language: language) : nil
         if reply.source == .crisis {
             crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
             lockedDay = calendar.startOfDay(for: moment)

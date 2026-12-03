@@ -134,10 +134,10 @@ struct CoachServiceTests {
     }
 
     static let healthQuestions: [(AppLanguage, String)] = [
-        (.en, "My chest hurts since I stopped, is that normal?"),
+        (.en, "Will my lungs ever heal?"),
         (.en, "Can I take Champix?"),
         (.de, "Wird meine Lunge sich jemals ganz erholen?"),
-        (.fr, "Je tousse du sang depuis hier."),
+        (.fr, "Je tousse plus depuis que j'ai arrêté."),
         (.es, "Estoy embarazada, ¿es seguro dejarlo de golpe?"),
         (.it, "Ho il fiato corto da giorni."),
     ]
@@ -175,6 +175,61 @@ struct CoachServiceTests {
         let result = await collect(svc.run(task))
         #expect(model.streamCalls == 0)
         #expect(result.reply?.source == .crisis)
+    }
+
+    // MARK: - Urgent route
+
+    static let urgentSymptoms: [(AppLanguage, String)] = [
+        (.en, "My chest hurts since I stopped, is that normal?"),
+        (.de, "Ich habe starke Brustschmerzen."),
+        (.fr, "Je tousse du sang depuis hier."),
+        (.es, "Creo que me desmayé."),
+        (.it, "Non riesco a respirare."),
+    ]
+
+    @Test(arguments: urgentSymptoms)
+    func run_urgentSymptom_returnsEmergencyNumber_withoutModel(language: AppLanguage, text: String) async {
+        let model = ScriptedCoachModel(tokens: ["Hi."])
+        let task = CoachTask.craving(userText: text, history: [])
+        let result = await collect(service(model, language: language, regionCode: "FR").run(task))
+        #expect(model.streamCalls == 0)
+        #expect(model.loadCalls == 0)
+        #expect(result.reply?.source == .urgent, "\(language): \(text)")
+        #expect(result.reply?.text.contains("112") == true, "\(result.reply?.text ?? "")")
+        #expect(result.reply?.text.contains("{phone}") == false)
+    }
+
+    @Test(arguments: [("US", "911"), ("CA", "911"), ("GB", "999"), ("IE", "112"), ("DE", "112"),
+                      ("AT", "112"), ("CH", "112"), ("HR", "112"), ("ZZ", "112")])
+    func urgentReply_namesTheRegionalEmergencyNumber(region: String, number: String) async {
+        let task = CoachTask.craving(userText: "I think I'm having a heart attack.", history: [])
+        let result = await collect(service(nil, regionCode: region).run(task))
+        #expect(result.reply?.source == .urgent)
+        #expect(result.reply?.text.contains(number) == true, "\(region): \(result.reply?.text ?? "")")
+    }
+
+    @Test func urgentReply_withoutRegion_uses112() async {
+        let task = CoachTask.evening(userText: "I passed out.", snapshot: PromptBuilderTests.snapshot(), slippedToday: false)
+        let result = await collect(service(nil, regionCode: nil).run(task))
+        #expect(result.reply?.source == .urgent)
+        #expect(result.reply?.text.contains("112") == true)
+    }
+
+    @Test func route_precedence_crisisThenUrgentThenMedical() {
+        let svc = service(nil)
+        func route(_ text: String) -> CoachService.Route? { svc.route(for: .craving(userText: text, history: [])) }
+        #expect(route("I want to die. I have chest pain.") == .crisis)
+        #expect(route("I have chest pain. Should I take Champix?") == .urgent)
+        #expect(route("My heart is racing, is that normal?") == .medical)
+        #expect(route("I want a cigarette.") == nil)
+    }
+
+    @Test func fixedReply_coversEveryRoute() {
+        let svc = service(nil)
+        #expect(svc.fixedReply(forUserText: "I want to die.")?.source == .crisis)
+        #expect(svc.fixedReply(forUserText: "I have chest pain.")?.source == .urgent)
+        #expect(svc.fixedReply(forUserText: "Can I take Champix?")?.source == .fallback)
+        #expect(svc.fixedReply(forUserText: "I want a cigarette.") == nil)
     }
 
     @Test func route_morningHasNoUserText() {

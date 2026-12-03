@@ -18,6 +18,8 @@ final class SOSViewModel {
     private(set) var streamingText = ""
     private(set) var aiAvailable = false
     private(set) var crisisLine: CrisisLine?
+    /// Set by an urgent-symptom reply: the emergency number card. Does not lock the chat.
+    private(set) var emergencyLine: EmergencyLine?
     private(set) var isStreaming = false
     /// True once the input has settled on text and the coach can answer it.
     private(set) var coachReady = false
@@ -26,9 +28,12 @@ final class SOSViewModel {
 
     /// The dialer link: only when the line has a number.
     var crisisCallURL: URL? { crisisLine.flatMap(Self.callURL(for:)) }
+    var emergencyCallURL: URL? { emergencyLine.flatMap { Self.callURL(phone: $0.phone) } }
 
-    nonisolated static func callURL(for line: CrisisLine) -> URL? {
-        let dialable = line.phone.filter { $0.isNumber || $0 == "+" }
+    nonisolated static func callURL(for line: CrisisLine) -> URL? { callURL(phone: line.phone) }
+
+    nonisolated static func callURL(phone: String) -> URL? {
+        let dialable = phone.filter { $0.isNumber || $0 == "+" }
         guard dialable.contains(where: \.isNumber) else { return nil }
         return URL(string: "tel:\(dialable)")
     }
@@ -150,18 +155,21 @@ final class SOSViewModel {
         streamingText = ""
         let task = CoachTask.craving(userText: trimmed, history: history)
 
-        if limitReached {
-            // Past the limit the model is never called, but a crisis is still recognised.
+        // Crisis, urgent symptoms and medical questions get a fixed reply, before and after the
+        // turn limit, and never use up one of the model's turns.
+        if let fixed = coach.fixedReplyIfNeeded(for: task) {
             isStreaming = false
-            if let crisis = coach.crisisReplyIfNeeded(for: task) {
-                finish(with: crisis)
-                announcer(crisis.text)
-            } else {
-                let suggestion = Self.limitSuggestion
-                streamingText = suggestion
-                turns.append(ChatTurn(role: .coach, text: suggestion))
-                announcer(suggestion)
-            }
+            finish(with: fixed)
+            announcer(fixed.text)
+            return
+        }
+        if limitReached {
+            // Past the limit the model is never called.
+            isStreaming = false
+            let suggestion = Self.limitSuggestion
+            streamingText = suggestion
+            turns.append(ChatTurn(role: .coach, text: suggestion))
+            announcer(suggestion)
             return
         }
         exchanges += 1
@@ -203,6 +211,9 @@ final class SOSViewModel {
         if reply.source == .crisis {
             crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
             isAILocked = true
+        }
+        if reply.source == .urgent {
+            emergencyLine = catalog.emergencyLine(regionCode: regionCode, language: language)
         }
     }
 

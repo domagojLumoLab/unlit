@@ -192,6 +192,9 @@ struct SafetyFilterTests {
             #expect((set?.substitutes.count ?? 0) >= 10, "\(language) substitutes")
             #expect((set?.crisis.count ?? 0) >= 8, "\(language) crisis")
             #expect((set?.medical.count ?? 0) >= 20, "\(language) medical")
+            #expect((set?.medicalQuestion.count ?? 0) >= 30, "\(language) medicalQuestion")
+            #expect((set?.urgent.count ?? 0) >= 20, "\(language) urgent")
+            #expect((set?.questionCues.count ?? 0) >= 10, "\(language) questionCues")
         }
     }
 

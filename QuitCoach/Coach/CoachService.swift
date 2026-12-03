@@ -10,7 +10,11 @@ enum CoachEvent: Equatable, Sendable {
 }
 
 struct CoachReply: Equatable, Sendable {
-    enum Source: Equatable, Sendable { case ai, fallback, crisis }
+    enum Source: Equatable, Sendable {
+        case ai, fallback, crisis
+        /// Urgent symptoms: the text names the emergency number; show the emergency call card.
+        case urgent
+    }
     var text: String
     var source: Source
 }
@@ -19,7 +23,10 @@ struct CoachReply: Equatable, Sendable {
 ///
 /// - Crisis in the person's text: the model is never called; the crisis template plus the
 ///   regional crisis line is returned (`.crisis`).
-/// - Otherwise, a medication, quit-aid or serious-health question in the person's text
+/// - Otherwise, urgent symptoms in the person's text (chest pain, stroke signs, coughing blood,
+///   fainting; `MedicalDetector`): the model is never called; the `urgentSymptom` template with
+///   the regional emergency number is returned (`.urgent`).
+/// - Otherwise, a medication, quit-aid or health question in the person's text
 ///   (`MedicalDetector`): the model is never called; the `medical` template, a referral to a
 ///   doctor or pharmacist, is returned (`.fallback`).
 /// - Model tokens are buffered until a sentence is complete (`.`, `!`, `?` followed by white space,
@@ -170,11 +177,7 @@ final class CoachService: Sendable {
     }
 
     private func reply(to task: CoachTask, continuation: AsyncStream<CoachEvent>.Continuation) async -> CoachReply {
-        switch route(for: task) {
-        case .crisis: return crisisReply()
-        case .medical: return medicalReply()
-        case nil: break
-        }
+        if let fixed = fixedReplyIfNeeded(for: task) { return fixed }
         guard let model else { return fallbackReply(for: task) }
 
         let prompt = builder.user(for: task, language: language)
@@ -296,24 +299,41 @@ final class CoachService: Sendable {
 
     /// A fixed answer chosen from the person's text, before and instead of the model.
     enum Route: String, Equatable, Sendable {
-        case crisis, medical
+        case crisis, urgent, medical
     }
 
-    /// Crisis first, then medical; nil when the model may answer.
+    /// Crisis first, then urgent symptoms, then medical; nil when the model may answer.
     func route(for task: CoachTask) -> Route? {
-        guard let text = task.userText else { return nil }
+        task.userText.flatMap(route(forUserText:))
+    }
+
+    func route(forUserText text: String) -> Route? {
         if crisis.isCrisis(text, language: language) { return .crisis }
-        if medical.isMedical(text, language: language) { return .medical }
-        return nil
+        switch medical.classify(text, language: language) {
+        case .urgent: return .urgent
+        case .medical: return .medical
+        case nil: return nil
+        }
     }
 
     // MARK: - Templates
 
-    /// The crisis reply when `task` carries crisis text, else nil. Never calls the model, so the
-    /// SOS screen can keep checking messages after its turn limit.
-    func crisisReplyIfNeeded(for task: CoachTask) -> CoachReply? {
-        guard let text = task.userText, crisis.isCrisis(text, language: language) else { return nil }
-        return crisisReply()
+    /// The fixed crisis, urgent or medical reply when `task` is routed (`route(for:)`), else nil.
+    /// Never calls the model, so the SOS screen can keep checking messages after its turn limit
+    /// and does not spend a turn on them.
+    func fixedReplyIfNeeded(for task: CoachTask) -> CoachReply? {
+        task.userText.flatMap(fixedReply(forUserText:))
+    }
+
+    /// `fixedReplyIfNeeded(for:)` for screens that may not build a full task (the check-in
+    /// without a profile still routes crisis, urgent and medical text).
+    func fixedReply(forUserText text: String) -> CoachReply? {
+        switch route(forUserText: text) {
+        case .crisis: crisisReply()
+        case .urgent: urgentReply()
+        case .medical: medicalReply()
+        case nil: nil
+        }
     }
 
     private func nextIndex() -> Int {
@@ -330,6 +350,12 @@ final class CoachService: Sendable {
             ? template.replacingOccurrences(of: "{phone}", with: line.phone)
             : "\(template) \(line.name): \(line.phone)"
         return CoachReply(text: text, source: .crisis)
+    }
+
+    private func urgentReply() -> CoachReply {
+        let line = catalog.emergencyLine(regionCode: regionCode, language: language)
+        let template = catalog.fallback(.urgentSymptom, language: language, index: nextIndex())
+        return CoachReply(text: template.replacingOccurrences(of: "{phone}", with: line.phone), source: .urgent)
     }
 
     private func medicalReply() -> CoachReply {

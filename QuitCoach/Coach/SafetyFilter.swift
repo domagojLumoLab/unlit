@@ -22,6 +22,8 @@ enum SafetyVerdict: Equatable, Sendable {
 /// - A `~` token allows 0–3 words in between within the clause (never across `,.!?;:…`), but
 ///   not a negation ("will ~ sterben" matches "will einfach nur sterben", not "will nicht an
 ///   Krebs sterben").
+/// - A `~*` token is the same gap but lets negations through ("lungs ~* heal*" matches
+///   "my lungs will never heal"): for questions where a negation does not change the topic.
 /// - A leading `!` skips a match whose directly preceding word is a negation ("don't", "not",
 ///   "no", "non", …), so "!want to ~ die" ignores "I don't want to die from lung cancer". The
 ///   preceding word must be exactly the negation: "No, quiero morir" is still a match.
@@ -37,9 +39,18 @@ struct SafetyTerms: Decodable, Sendable {
     struct LanguageTerms: Decodable, Sendable {
         let justOne: [String]
         let substitutes: [String]
-        /// Medication, serious-symptom and health-question terms for USER text (`MedicalDetector`).
-        /// Quit aids are not repeated here: the detector also checks `substitutes`.
+        /// Symptoms that need emergency services now (chest pain, stroke signs, coughing blood, …).
+        /// USER text, app language only (`MedicalDetector`); checked whether or not it is a question.
+        let urgent: [String]
+        /// Unambiguous medical terms for USER text: drugs, nicotine products, pregnancy, lung
+        /// recovery. Always routed to the doctor reply.
         let medical: [String]
+        /// Ambiguous words ("patch", "pipe", "heart", "cancer", "withdrawal", "weight", …) that
+        /// route only inside a question sentence.
+        let medicalQuestion: [String]
+        /// Interrogative or modal openers ("should i", "kann ich", "est-ce que", "puedo", "devo")
+        /// that make a sentence a question even without "?".
+        let questionCues: [String]
         let crisis: [String]
         /// Exact quit-motivation phrases naming a smoking noun, stripped before a crisis re-check.
         /// Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).
@@ -186,6 +197,9 @@ struct TermPattern: @unchecked Sendable {
             case "~":
                 out += "(?:\(gapWord) ){0,3}"
                 continue // the gap already ends with a space
+            case "~*":
+                out += "(?:\(fillerBody) ){0,3}"
+                continue
             case "{number}":
                 out += "\\d+(?:[.,]\\d+)?"
             case "{smoke}":

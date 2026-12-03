@@ -99,6 +99,7 @@
 		D2D259B36F8F70DBF236C713 /* SOSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182F536B906404F93F56A6C6 /* SOSViewModel.swift */; };
 		D5600EBF577BC44C2DFC4EA4 /* ProgressCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED66F740103EB9894665BC19 /* ProgressCalculatorTests.swift */; };
 		D5F529E5D86827B5C2647FF0 /* QuitDateRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFAC9ECAE615B32B1D090CFD /* QuitDateRules.swift */; };
+		D8DDFF9C44756A9DCB2CAEA1 /* MedicalDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFBFC2C2592737F74D1C0AC1 /* MedicalDetectorTests.swift */; };
 		E0F140E9C4E5D5B015BA6AD3 /* MLXCoachModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5DFD78A85DABA629CDB9BA /* MLXCoachModel.swift */; };
 		E1729243808DD35129D7CD51 /* HuggingFace in Frameworks */ = {isa = PBXBuildFile; productRef = 72996C837E822F0732DF9F5D /* HuggingFace */; };
 		E2ED6CFFE02AF2FA2392A9EC /* FakeNotificationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162578F46623D2E5BAF73C10 /* FakeNotificationCenter.swift */; };
@@ -238,6 +239,7 @@
 		F72567762A1E616A29C8B2DE /* PhaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseView.swift; sourceTree = "<group>"; };
 		FD06382E130165E3A7C94BE8 /* SOSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSView.swift; sourceTree = "<group>"; };
 		FF61F0778313712BF91276DF /* SOSViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSViewModelTests.swift; sourceTree = "<group>"; };
+		FFBFC2C2592737F74D1C0AC1 /* MedicalDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicalDetectorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -549,6 +551,7 @@
 			children = (
 				5777A52BE629CEFBD39F5A88 /* CoachServiceTests.swift */,
 				706737F33B8A21E232A4CAD4 /* CrisisDetectorTests.swift */,
+				FFBFC2C2592737F74D1C0AC1 /* MedicalDetectorTests.swift */,
 				7EEE80971A75A23A5ED3EF5A /* PromptBuilderTests.swift */,
 				465260B06F0429D53AEE0A63 /* ReadyGatedCoachModelTests.swift */,
 				031725B6B2CE437E7D2778FE /* SafetyFilterTests.swift */,
@@ -729,6 +732,7 @@
 				03E0275AF708208DA0925B9C /* InMemoryStore.swift in Sources */,
 				72EAE05FC7E1DD479FF4B544 /* InformalAddressTests.swift in Sources */,
 				0A6475AE6DF4359A9B7F03FE /* LocalizationTests.swift in Sources */,
+				D8DDFF9C44756A9DCB2CAEA1 /* MedicalDetectorTests.swift in Sources */,
 				73685530D047C2D408E78C46 /* ModelDownloadServiceTests.swift in Sources */,
 				A3211938297DD249CA5120C1 /* ModelLabViewModelTests.swift in Sources */,
 				8437840426B618FF2B6C3ED5 /* MorningMessageSchedulerTests.swift in Sources */,

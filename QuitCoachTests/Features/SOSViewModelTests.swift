@@ -163,6 +163,53 @@ struct SOSViewModelTests {
         #expect(h.vm.turns.last?.text.contains("0800 111 0 111") == true)
     }
 
+    @Test func afterLimit_urgentMessage_showsEmergencyNumber() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model, regionCode: "US")
+        for index in 1...6 { await h.vm.send("Still craving \(index)") }
+        await h.vm.send("I have chest pain")
+        #expect(model.streamCalls == 6)
+        #expect(h.vm.emergencyLine?.phone == "911")
+        #expect(h.vm.emergencyCallURL?.absoluteString == "tel:911")
+        #expect(h.vm.turns.last?.text.contains("911") == true)
+        #expect(!h.vm.isAILocked)
+        #expect(h.vm.crisisLine == nil)
+    }
+
+    @Test func afterLimit_medicalQuestion_getsDoctorTemplate() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        for index in 1...6 { await h.vm.send("Still craving \(index)") }
+        await h.vm.send("Can I take Champix?")
+        #expect(model.streamCalls == 6)
+        let medical = (0..<Self.catalog.fallbackCount(.medical, language: .en)).map {
+            Self.catalog.fallback(.medical, language: .en, index: $0)
+        }
+        #expect(medical.contains(h.vm.turns.last?.text ?? ""))
+    }
+
+    @Test func urgentMessage_beforeLimit_showsCard_andKeepsChatOpen() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model, regionCode: "GB")
+        await h.vm.send("I think I'm having a heart attack")
+        #expect(model.streamCalls == 0)
+        #expect(h.vm.emergencyLine?.phone == "999")
+        #expect(h.vm.emergencyCallURL?.absoluteString == "tel:999")
+        #expect(!h.vm.isInputDisabled)
+        #expect(h.announced.texts.last?.contains("999") == true)
+    }
+
+    @Test func medicalQuestion_doesNotUseAnExchange() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        for index in 1...5 { await h.vm.send("Still craving \(index)") }
+        await h.vm.send("Should I use a nicotine patch?")
+        #expect(!h.vm.limitReached)
+        await h.vm.send("Still craving 6")
+        #expect(model.streamCalls == 6)
+        #expect(h.vm.limitReached)
+    }
+
     @Test func showHelp_showsCrisisCard_withoutLockingChat() {
         let h = Self.harness(model: nil)
         h.vm.showHelp()

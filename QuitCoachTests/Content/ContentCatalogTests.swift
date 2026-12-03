@@ -246,4 +246,26 @@ struct ContentCatalogTests {
             }
         }
     }
+
+    @Test(arguments: [("US", "911"), ("CA", "911"), ("GB", "999"), ("IE", "112"), ("DE", "112"), ("FR", "112"),
+                      ("ES", "112"), ("IT", "112"), ("AT", "112"), ("CH", "112"), ("HR", "112"), ("ZZ", "112")])
+    func emergencyLine_perRegion(region: String, number: String) {
+        #expect(catalog.emergencyLine(regionCode: region, language: .en).phone == number)
+        #expect(catalog.emergencyLine(regionCode: region.lowercased(), language: .en).phone == number)
+    }
+
+    @Test func emergencyLine_isNotTheCrisisLine_andIsNamedPerLanguage() {
+        #expect(catalog.emergencyLine(regionCode: "US", language: .en).phone != catalog.crisisLine(regionCode: "US", language: .en).phone)
+        #expect(catalog.emergencyLine(regionCode: nil, language: .en).phone == "112")
+        let names = AppLanguage.allCases.map { catalog.emergencyLine(regionCode: "DE", language: $0).name }
+        #expect(Set(names).count == 5, "\(names)")
+    }
+
+    @Test func urgentTemplates_carryThePhonePlaceholder() {
+        for language in AppLanguage.allCases {
+            for text in catalog.rawFallbackVariants(kind: .urgentSymptom, language: language) ?? [] {
+                #expect(text.contains("{phone}"), "\(language): \(text)")
+            }
+        }
+    }
 }

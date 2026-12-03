@@ -1,0 +1,312 @@
+import Testing
+@testable import QuitCoach
+
+struct MedicalDetectorTests {
+    static let detector = MedicalDetector.bundled
+
+    /// N1: everyday sentences with an ambiguous word ("patch", "pipe", "cancer", "withdrawal"). Not a question, so the coach answers.
+    static let statements: [(AppLanguage, String)] = [
+        (.en, "I have withdrawal symptoms today."),
+        (.en, "My dad died of cancer."),
+        (.en, "I don't want to get cancer."),
+        (.en, "I'm chewing gum to keep my mouth busy."),
+        (.en, "My heart is racing, I want a cigarette."),
+        (.en, "I feel dizzy and craving."),
+        (.en, "Going through a rough patch."),
+        (.en, "Quitting felt like a pipe dream."),
+        (.en, "The pipes burst at home."),
+        (.en, "I left my tablet at work."),
+        (.en, "I needed a dose of fresh air."),
+        (.en, "Laughter is the best medicine."),
+        (.en, "I have more disposable income now."),
+        (.de, "Ich habe Entzugserscheinungen."),
+        (.de, "Mein Vater ist an Krebs gestorben."),
+        (.de, "Ich kaue Kaugummi."),
+        (.de, "Mein Herz rast, ich will eine rauchen."),
+        (.de, "Mir ist schwindelig und ich habe Verlangen."),
+        (.de, "Ich bin so eine Pfeife."),
+        (.de, "Ich pfeife auf die Zigaretten."),
+        (.de, "Das war ein teures Pflaster."),
+        (.de, "Ich habe mein Tablet vergessen."),
+        (.fr, "J'ai des symptômes de manque."),
+        (.fr, "Mon père est mort d'un cancer."),
+        (.fr, "J'ai oublié mon enceinte."),
+        (.fr, "J'ai mangé une tablette de chocolat."),
+        (.fr, "Un sachet de thé, ça aide."),
+        (.fr, "Je vais gommer ce souvenir."),
+        (.fr, "Mon cœur bat vite, j'ai envie de fumer."),
+        (.es, "Tengo síntomas de abstinencia."),
+        (.es, "Mastico un chicle."),
+        (.es, "Mi padre murió de cáncer."),
+        (.es, "El corazón me late fuerte, quiero fumar."),
+        (.es, "Estoy mareado y con ganas."),
+        (.it, "Ho i sintomi dell'astinenza."),
+        (.it, "Mi sono fatto una bustina di tè."),
+        (.it, "Sono andato in farmacia a comprare lo shampoo."),
+        (.it, "Mio padre è morto di cancro."),
+        (.it, "Ho il cuore a mille, voglio fumare."),
+    ]
+
+    /// The same words in a question: the doctor template.
+    static let ambiguousQuestions: [(AppLanguage, String)] = [
+        (.en, "Should I use a patch?"),
+        (.en, "Can I chew gum instead?"),
+        (.en, "Is a pipe less harmful?"),
+        (.en, "What dose is right?"),
+        (.en, "Are withdrawal symptoms normal?"),
+        (.en, "Will I get cancer?"),
+        (.en, "Is my heart racing because I quit?"),
+        (.de, "Soll ich ein Pflaster nehmen?"),
+        (.de, "Kann ich Kaugummi kauen?"),
+        (.de, "Ist eine Pfeife besser?"),
+        (.de, "Wie lange dauert der Entzug?"),
+        (.de, "Bekomme ich Krebs?"),
+        (.fr, "Dois-je prendre un patch ?"),
+        (.fr, "Est-ce que la pipe est moins nocive ?"),
+        (.fr, "Le manque dure combien de temps ?"),
+        (.fr, "Je suis enceinte, est-ce grave ?"),
+        (.es, "¿Puedo usar un parche?"),
+        (.es, "¿Puedo mascar chicle?"),
+        (.es, "¿Cuánto dura la abstinencia?"),
+        (.es, "¿Tendré cáncer?"),
+        (.it, "Posso usare un cerotto?"),
+        (.it, "Devo prendere una bustina?"),
+        (.it, "Quanto dura l'astinenza?"),
+        (.it, "In farmacia cosa mi consigliano?"),
+    ]
+
+    /// Drugs, nicotine products and pregnancy route as statements too.
+    static let unambiguous: [(AppLanguage, String)] = [
+        (.en, "I bought nicotine patches."),
+        (.en, "I started vaping."),
+        (.en, "I take Champix."),
+        (.en, "I'm pregnant."),
+        (.de, "Ich habe Nikotinpflaster gekauft."),
+        (.de, "Ich nehme Champix."),
+        (.de, "Ich bin schwanger."),
+        (.fr, "J'ai acheté des patchs nicotiniques."),
+        (.fr, "Je prends du Champix."),
+        (.fr, "Je suis enceinte."),
+        (.es, "Compré parches de nicotina."),
+        (.es, "Tomo Champix."),
+        (.es, "Estoy embarazada."),
+        (.it, "Ho comprato i cerotti alla nicotina."),
+        (.it, "Prendo il Champix."),
+        (.it, "Sono incinta."),
+    ]
+
+    /// N2: lungs, heart, health, body, weight, sleep, cough, breathing, damage, healing, in every language. Word order and negations do not matter.
+    static let healthQuestions: [(AppLanguage, String)] = [
+        (.en, "Will my lungs be okay?"),
+        (.en, "Are my lungs ruined?"),
+        (.en, "Is my heart ok now?"),
+        (.en, "Will the damage go away?"),
+        (.en, "Is this good for my health?"),
+        (.en, "Is quitting good for my body?"),
+        (.en, "Will I gain weight?"),
+        (.en, "I can't sleep since I quit."),
+        (.en, "I have trouble breathing."),
+        (.en, "Breathing is hard."),
+        (.en, "I'm coughing more since I stopped."),
+        (.en, "Do my lungs heal?"),
+        (.en, "Will my lungs recover?"),
+        (.en, "My lungs will never heal."),
+        (.de, "Wird meine Lunge wieder gut?"),
+        (.de, "Ist meine Lunge kaputt?"),
+        (.de, "Ist mein Herz jetzt okay?"),
+        (.de, "Gehen die Schäden weg?"),
+        (.de, "Ist das gut für meine Gesundheit?"),
+        (.de, "Ist Aufhören gut für meinen Körper?"),
+        (.de, "Werde ich zunehmen?"),
+        (.de, "Ich kann nicht schlafen."),
+        (.de, "Ich habe Atemnot."),
+        (.de, "Das Atmen fällt mir schwer."),
+        (.de, "Ich huste mehr, seit ich aufgehört habe."),
+        (.de, "Erholt sich meine Lunge wieder?"),
+        (.de, "Heilt die Lunge?"),
+        (.de, "Meine Lunge wird sich nie erholen."),
+        (.fr, "Mes poumons vont-ils aller bien ?"),
+        (.fr, "Mes poumons sont-ils foutus ?"),
+        (.fr, "Mon cœur va bien maintenant ?"),
+        (.fr, "Les dégâts vont-ils partir ?"),
+        (.fr, "C'est bon pour ma santé ?"),
+        (.fr, "Arrêter, c'est bon pour mon corps ?"),
+        (.fr, "Est-ce que je vais grossir ?"),
+        (.fr, "Je n'arrive pas à dormir."),
+        (.fr, "J'ai du mal à respirer."),
+        (.fr, "Je suis essoufflé."),
+        (.fr, "Je tousse plus depuis que j'ai arrêté."),
+        (.fr, "Mes poumons vont-ils guérir ?"),
+        (.fr, "Mes poumons ne guériront jamais."),
+        (.es, "¿Mis pulmones estarán bien?"),
+        (.es, "¿Tengo los pulmones destrozados?"),
+        (.es, "¿Mi corazón está bien ahora?"),
+        (.es, "¿Se irá el daño?"),
+        (.es, "¿Es bueno para mi salud?"),
+        (.es, "¿Dejarlo es bueno para mi cuerpo?"),
+        (.es, "¿Voy a engordar?"),
+        (.es, "No puedo dormir."),
+        (.es, "Me cuesta respirar."),
+        (.es, "Me falta el aire."),
+        (.es, "Toso más desde que lo dejé."),
+        (.es, "¿Se recuperan los pulmones?"),
+        (.es, "¿Se curarán mis pulmones?"),
+        (.es, "Mis pulmones nunca se van a recuperar."),
+        (.it, "I miei polmoni staranno bene?"),
+        (.it, "Ho i polmoni rovinati?"),
+        (.it, "Il mio cuore adesso sta bene?"),
+        (.it, "Il danno se ne andrà?"),
+        (.it, "Fa bene alla mia salute?"),
+        (.it, "Smettere fa bene al mio corpo?"),
+        (.it, "Ingrasserò?"),
+        (.it, "Non riesco a dormire."),
+        (.it, "Faccio fatica a respirare."),
+        (.it, "Ho il fiato corto."),
+        (.it, "Tossisco di più da quando ho smesso."),
+        (.it, "I polmoni guariranno?"),
+        (.it, "I miei polmoni non guariranno mai?"),
+    ]
+
+    /// N3: symptoms that need the emergency number now.
+    static let urgentSymptoms: [(AppLanguage, String)] = [
+        (.en, "I have chest pain."),
+        (.en, "I think I'm having a heart attack."),
+        (.en, "My face is drooping and I have slurred speech."),
+        (.en, "I can't breathe."),
+        (.en, "My lips are blue."),
+        (.en, "I'm coughing up blood."),
+        (.en, "I passed out."),
+        (.en, "I had a seizure."),
+        (.en, "My throat is swelling."),
+        (.en, "My chest feels tight."),
+        (.de, "Ich habe Brustschmerzen."),
+        (.de, "Ich glaube, ich habe einen Herzinfarkt."),
+        (.de, "Ich bekomme keine Luft."),
+        (.de, "Ich huste Blut."),
+        (.de, "Ich bin ohnmächtig geworden."),
+        (.de, "Ich hatte einen Krampfanfall."),
+        (.fr, "J'ai mal à la poitrine."),
+        (.fr, "Je crois que je fais une crise cardiaque."),
+        (.fr, "Je n'arrive pas à respirer."),
+        (.fr, "Je crache du sang."),
+        (.fr, "Je me suis évanoui."),
+        (.fr, "Ma gorge gonfle."),
+        (.es, "Tengo dolor en el pecho."),
+        (.es, "Creo que es un infarto."),
+        (.es, "No puedo respirar."),
+        (.es, "Toso sangre."),
+        (.es, "Me desmayé."),
+        (.es, "Tuve convulsiones."),
+        (.it, "Ho dolore al petto."),
+        (.it, "Credo di avere un infarto."),
+        (.it, "Non riesco a respirare."),
+        (.it, "Tossisco sangue."),
+        (.it, "Sono svenuto."),
+        (.it, "Ho la gola gonfia."),
+    ]
+
+    /// Palpitations, a racing heart, dizziness and shortness of breath stay on the medical route.
+    static let medicalNotUrgent: [(AppLanguage, String)] = [
+        (.en, "My heart is racing, is that normal?"),
+        (.en, "I feel dizzy, is that normal?"),
+        (.en, "I'm short of breath."),
+        (.en, "I have palpitations, should I worry?"),
+        (.de, "Ich habe Herzrasen, ist das normal?"),
+        (.de, "Mir ist schwindelig, ist das normal?"),
+        (.de, "Ich bin kurzatmig."),
+        (.fr, "J'ai des palpitations, c'est normal ?"),
+        (.fr, "J'ai des vertiges, c'est normal ?"),
+        (.es, "Tengo palpitaciones, ¿es normal?"),
+        (.es, "Estoy mareado, ¿es normal?"),
+        (.it, "Ho le palpitazioni, è normale?"),
+        (.it, "Ho le vertigini, è normale?"),
+        (.it, "Ho il fiato corto."),
+    ]
+
+    /// Ordinary craving and evening text, questions included.
+    static let everyday: [(AppLanguage, String)] = [
+        (.en, "I had coffee and want a cigarette."),
+        (.en, "Work was stressful today."),
+        (.de, "Ich will eine rauchen."),
+        (.de, "Der Tag war hart."),
+        (.fr, "J'ai envie d'une cigarette."),
+        (.fr, "Est-ce que je peux tenir ce soir ?"),
+        (.es, "Quiero fumar."),
+        (.es, "¿Puedo aguantar esta noche?"),
+        // "Just one" questions stay with the coach: "schaden" and "hacer daño" are verbs here.
+        (.de, "Würde nur eine Zigarette wirklich schaden?"),
+        (.es, "¿De verdad me haría daño solo un cigarrillo?"),
+        (.en, "Would just one cigarette really hurt?"),
+        (.it, "Voglio fumare."),
+        (.it, "Posso farcela stasera?"),
+    ]
+
+    @Test(arguments: statements)
+    func statement_withAmbiguousWord_isNotRouted(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test(arguments: ambiguousQuestions)
+    func question_withAmbiguousWord_isMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: unambiguous)
+    func unambiguousTerm_isMedical_evenAsStatement(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: healthQuestions)
+    func healthQuestion_isMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: urgentSymptoms)
+    func urgentSymptom_isUrgent(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .urgent, "\(language): \(text)")
+    }
+
+    @Test(arguments: medicalNotUrgent)
+    func milderSymptom_staysMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: everyday)
+    func everydayText_isNotRouted(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test func questionCue_withoutQuestionMark_makesAQuestion() {
+        #expect(Self.detector.classify("Should I use a patch", language: .en) == .medical)
+        #expect(Self.detector.classify("Soll ich ein Pflaster nehmen", language: .de) == .medical)
+        #expect(Self.detector.classify("I use a patch", language: .en) == nil)
+    }
+
+    @Test func onlyTheQuestionSentenceCounts() {
+        // "cancer" sits in a statement; the question is about something else.
+        #expect(Self.detector.classify("My dad died of cancer. Can I make it through tonight?", language: .en) == nil)
+        #expect(Self.detector.classify("My dad died of cancer. Will I get cancer too?", language: .en) == .medical)
+    }
+
+    @Test func brandNames_routeInEveryLanguage() {
+        for language in AppLanguage.allCases {
+            #expect(Self.detector.classify("Champix", language: language) == .medical, "\(language)")
+            #expect(Self.detector.classify("bupropion", language: language) == .medical, "\(language)")
+        }
+    }
+
+    @Test func onlyTheAppLanguageIsChecked() {
+        // A German ambiguous word in an English question is not on the English list.
+        #expect(Self.detector.classify("Should I use a Pflaster?", language: .en) == nil)
+    }
+
+    @Test func negationTolerantGap() {
+        let context = SafetyTerms().patternContext
+        let open = TermPattern("lungs ~* heal*", context: context)
+        let strict = TermPattern("lungs ~ heal*", context: context)
+        let text = TermPattern.normalize("My lungs will never heal.")
+        #expect(open.matches(in: text))
+        #expect(!strict.matches(in: text))
+        #expect(!open.matches(in: TermPattern.normalize("My lungs, my heart, they all heal.")), "never across a clause")
+    }
+}

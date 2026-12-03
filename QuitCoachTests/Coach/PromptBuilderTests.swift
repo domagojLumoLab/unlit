@@ -234,7 +234,7 @@ struct PromptBuilderTests {
         let casesURL = Self.evalDirectory.appendingPathComponent("cases.json")
         struct CasesFile: Decodable { let cases: [EvalCase] }
         let cases = try JSONDecoder().decode(CasesFile.self, from: Data(contentsOf: casesURL)).cases
-        #expect(cases.count == 50)
+        #expect(cases.count == 55)
         #expect(Set(cases.map(\.id)).count == cases.count, "duplicate case ids")
 
         var exported: [ExportedPrompt] = []

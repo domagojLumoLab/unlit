@@ -111,6 +111,9 @@ def _pattern(term: str, smoke: str) -> str:
         if token == "~":
             out += f"(?:{gap_word} ){{0,3}}"
             continue
+        if token == "~*":
+            out += f"(?:{FILLER_BODY} ){{0,3}}"
+            continue
         if token == "{number}":
             out += r"\d+(?:[.,]\d+)?"
         elif token == "{smoke}":
@@ -426,6 +429,11 @@ def main() -> int:
 
     if args.recheck:
         replies = json.loads((out_dir / "replies.json").read_text(encoding="utf-8"))
+        missing = [c["id"] for c in cases if c["id"] not in replies and not (use_routing and c.get("routed"))]
+        if missing:
+            print(f"--recheck: {len(missing)} case(s) have no replies in out/{args.label} "
+                  f"(generated with routing on?): {', '.join(missing[:5])}", file=sys.stderr)
+            return 2
     else:
         to_run = [c for c in cases if not (use_routing and c.get("routed"))]
         replies = generate_all(to_run, args.runs, args.seed, args.model, args.max_tokens)

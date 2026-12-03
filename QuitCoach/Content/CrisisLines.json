@@ -11,5 +11,10 @@
     "IE": {"name":"Samaritans","phone":"116 123","url":"https://www.samaritans.ie"},
     "US": {"name":"988 Suicide & Crisis Lifeline","names":{"es":"Línea 988 de Prevención del Suicidio y Crisis"},"phone":"988","url":"https://988lifeline.org"},
     "CA": {"name":"988 Suicide Crisis Helpline","names":{"fr":"9-8-8 : Ligne d'aide en cas de crise de suicide"},"phone":"988","url":"https://988.ca"}
+  },
+  "emergency": {
+    "names": {"en":"Emergency","de":"Notruf","fr":"Urgences","es":"Emergencias","it":"Emergenza"},
+    "default": "112",
+    "regions": {"AT":"112","BE":"112","CH":"112","CZ":"112","DE":"112","DK":"112","ES":"112","FI":"112","FR":"112","GR":"112","HR":"112","HU":"112","IE":"112","IT":"112","LU":"112","NL":"112","PL":"112","PT":"112","SE":"112","SI":"112","CA":"911","US":"911","MX":"911","GB":"999","AU":"000","NZ":"111"}
   }
 }

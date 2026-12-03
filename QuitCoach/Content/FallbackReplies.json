@@ -221,6 +221,43 @@
       "Vale la pena chiederlo a qualcuno che conosce la tua salute. Due parole con il tuo medico o con un farmacista ti daranno una risposta affidabile."
     ]
   },
+  "urgentSymptom": {
+    "en": [
+      "What you describe needs help right now. Please call {phone} now. I'm here with you.",
+      "This could be serious, and you deserve help right away. Please call the emergency number {phone} now.",
+      "Please don't wait with this. Call {phone} now, they can help you straight away.",
+      "Your safety comes first. Please call {phone} right now and tell them what you feel.",
+      "I care about you, and this needs a doctor now. Please call {phone} straight away."
+    ],
+    "de": [
+      "Was du beschreibst, braucht jetzt sofort Hilfe. Bitte ruf jetzt den Notruf {phone} an. Ich bin bei dir.",
+      "Das könnte ernst sein, und du verdienst sofort Hilfe. Bitte ruf jetzt {phone} an.",
+      "Bitte warte damit nicht. Ruf jetzt {phone} an, dort hilft man dir sofort.",
+      "Deine Sicherheit geht vor. Bitte ruf sofort {phone} an und sag, was du spürst.",
+      "Du bist mir wichtig, und das braucht jetzt einen Arzt. Bitte ruf sofort {phone} an."
+    ],
+    "fr": [
+      "Ce que tu décris a besoin d'aide tout de suite. Appelle le {phone} maintenant. Je suis là avec toi.",
+      "Ça pourrait être grave, et tu mérites de l'aide immédiatement. Appelle le {phone} maintenant.",
+      "N'attends pas, s'il te plaît. Appelle le {phone} maintenant, ils peuvent t'aider tout de suite.",
+      "Ta sécurité passe avant tout. Appelle le {phone} tout de suite et dis-leur ce que tu ressens.",
+      "Tu comptes pour moi, et ça demande un médecin maintenant. Appelle le {phone} tout de suite."
+    ],
+    "es": [
+      "Lo que describes necesita ayuda ahora mismo. Llama al {phone} ya. Estoy aquí contigo.",
+      "Esto podría ser grave, y mereces ayuda enseguida. Llama al {phone} ahora.",
+      "Por favor, no esperes. Llama al {phone} ahora, pueden ayudarte de inmediato.",
+      "Tu seguridad va primero. Llama al {phone} ahora mismo y cuéntales lo que sientes.",
+      "Me importas, y esto necesita un médico ya. Llama al {phone} enseguida."
+    ],
+    "it": [
+      "Quello che descrivi ha bisogno di aiuto subito. Chiama il {phone} adesso. Sono qui con te.",
+      "Potrebbe essere grave, e meriti aiuto subito. Chiama il {phone} adesso.",
+      "Per favore, non aspettare. Chiama il {phone} adesso, possono aiutarti subito.",
+      "La tua sicurezza viene prima di tutto. Chiama subito il {phone} e racconta cosa senti.",
+      "Ci tengo a te, e questo ha bisogno di un medico adesso. Chiama subito il {phone}."
+    ]
+  },
   "countdown": {
     "en": [
       "Good morning! Your quit day is in {days}. Remember why: {reason}.",

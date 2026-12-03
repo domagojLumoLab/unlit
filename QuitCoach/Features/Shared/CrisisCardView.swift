@@ -34,3 +34,35 @@ struct CrisisCardView: View {
         .accessibilityElement(children: .contain)
     }
 }
+
+/// The emergency card for urgent symptoms (chest pain, stroke signs, …): the regional emergency
+/// number (112, 911, 999) with a call button. Not a crisis line.
+struct EmergencyCardView: View {
+    let line: EmergencyLine
+    /// `tel:` link; nil when the number is not dialable.
+    let callURL: URL?
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Call for help now")
+                .font(.headline)
+            Text(line.name)
+            if let callURL {
+                Button { openURL(callURL) } label: {
+                    Label(line.phone, systemImage: "phone.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.red)
+                .controlSize(.large)
+            } else {
+                Text(line.phone)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(.thinMaterial, in: .rect(cornerRadius: 20))
+        .accessibilityElement(children: .contain)
+    }
+}

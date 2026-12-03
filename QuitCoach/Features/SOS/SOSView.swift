@@ -17,6 +17,9 @@ struct SOSView: View {
                     VStack(spacing: 24) {
                         BreathingView(viewModel: breathing)
                         chat
+                        if let line = viewModel.emergencyLine {
+                            EmergencyCardView(line: line, callURL: viewModel.emergencyCallURL)
+                        }
                         if let line = viewModel.crisisLine { crisisCard(line) }
                         Color.clear.frame(height: 1).id("end")
                     }

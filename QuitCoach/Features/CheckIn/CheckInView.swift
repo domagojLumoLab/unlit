@@ -17,6 +17,9 @@ struct CheckInView: View {
                     if viewModel.isAILocked, let line = viewModel.crisisLine {
                         CrisisCardView(line: line, callURL: viewModel.crisisCallURL, helplineURL: viewModel.helplineURL)
                     }
+                    if let line = viewModel.emergencyLine {
+                        EmergencyCardView(line: line, callURL: viewModel.emergencyCallURL)
+                    }
                     if viewModel.saveFailed {
                         Text("Something could not be saved. Please try again.")
                             .font(.footnote)

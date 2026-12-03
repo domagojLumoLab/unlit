@@ -2,6 +2,8 @@ import Foundation
 
 enum FallbackKind: String, CaseIterable, Sendable {
     case morning, craving, eveningGood, eveningSlip, crisis, medical
+    /// Urgent symptoms: call the emergency number (`{phone}`) now.
+    case urgentSymptom
     /// Before the quit date: "your quit day is in {days}" (`countdown`), or on the day itself.
     case countdown, countdownToday
 }
@@ -23,12 +25,19 @@ struct CrisisLine: Decodable, Equatable, Sendable {
     let url: URL
 }
 
+/// The general emergency number (ambulance), not a crisis or suicide line.
+struct EmergencyLine: Equatable, Sendable {
+    let name: String
+    let phone: String
+}
+
 /// Static, bundled content. The JSON files ship with the app, so a load failure is a build defect.
 struct ContentCatalog: Sendable {
     let facts: [RecoveryFact]
     private let fallbacks: [String: [String: [String]]]
     private let defaultCrisisLine: DefaultCrisisLine
     private let crisisLines: [String: RegionalCrisisLine]
+    private let emergency: EmergencyNumbers
 
     /// The line for a region without its own: one number, named in each language.
     private struct DefaultCrisisLine: Decodable {
@@ -45,9 +54,17 @@ struct ContentCatalog: Sendable {
         let url: URL
     }
 
+    /// Emergency numbers by region (112 in the EU, 911 in North America, 999 in the UK).
+    private struct EmergencyNumbers: Decodable {
+        let names: [String: String]
+        let `default`: String
+        let regions: [String: String]
+    }
+
     private struct CrisisFile: Decodable {
         let `default`: DefaultCrisisLine
         let regions: [String: RegionalCrisisLine]
+        let emergency: EmergencyNumbers
     }
 
     init(bundle: Bundle = .main) {
@@ -64,6 +81,7 @@ struct ContentCatalog: Sendable {
         let crisis = load("CrisisLines", as: CrisisFile.self)
         defaultCrisisLine = crisis.default
         crisisLines = crisis.regions
+        emergency = crisis.emergency
     }
 
     /// The last fact whose milestone has been reached.
@@ -120,6 +138,13 @@ struct ContentCatalog: Sendable {
             return CrisisLine(name: name, phone: defaultCrisisLine.phone, url: defaultCrisisLine.url)
         }
         return CrisisLine(name: line.names?[language.rawValue] ?? line.name, phone: line.phone, url: line.url)
+    }
+
+    /// The emergency number for a region, 112 when the region is unknown.
+    func emergencyLine(regionCode: String?, language: AppLanguage) -> EmergencyLine {
+        let phone = regionCode.flatMap { emergency.regions[$0.uppercased()] } ?? emergency.default
+        let name = emergency.names[language.rawValue] ?? emergency.names[AppLanguage.en.rawValue] ?? ""
+        return EmergencyLine(name: name, phone: phone)
     }
 
     /// The language's own variants, with no English fallback; nil when the entry is missing.

@@ -1,20 +1,50 @@
 import Foundation
 
-/// Detects medication, quit-aid and serious-health questions in USER text, in every supported
-/// language, so the coach answers them with the `medical` template and never asks the model.
+/// Detects urgent symptoms and medical questions in USER text, so the coach answers them with
+/// a fixed template and never asks the model.
 ///
-/// A match on any language's `medical` or `substitutes` list counts (same matching rules as
-/// `SafetyFilter`, documented on `SafetyTerms`). The lists err broad: a false positive only
-/// shows a kind referral to a doctor or pharmacist; a miss lets a 2B model improvise health advice.
+/// Only the app language's lists are checked (English drug and brand names are part of every
+/// language's `medical` list). Three tiers, same matching rules as `SafetyFilter` (documented
+/// on `SafetyTerms`):
+/// - `urgent`: symptoms that need emergency services now (chest pain, stroke signs, coughing
+///   blood, fainting, …). Always routed, question or not.
+/// - `medical`: unambiguous terms (drug names, nicotine products, pregnancy, lung recovery,
+///   "can't sleep", …). Always routed.
+/// - `medicalQuestion`: everyday words with a medical sense ("patch", "pipe", "heart",
+///   "cancer", "withdrawal", "weight", …). Routed only inside a question sentence: one that
+///   ends in "?", contains "¿", or contains a `questionCues` phrase ("should i", "kann ich",
+///   "est-ce que", "puedo", "devo"). "My dad died of cancer" stays with the coach; "Will I
+///   get cancer?" goes to the doctor template.
 /// Crisis detection runs first (`CoachService`), so a crisis message never reaches this check.
 struct MedicalDetector: Sendable {
-    private let patterns: [TermPattern]
+    enum Kind: Equatable, Sendable {
+        case urgent
+        case medical
+    }
+
+    private struct Lists: Sendable {
+        let urgent: [TermPattern]
+        let medical: [TermPattern]
+        let medicalQuestion: [TermPattern]
+        let questionCues: [TermPattern]
+    }
+
+    private let lists: [AppLanguage: Lists]
 
     init(terms: SafetyTerms = SafetyTerms()) {
         let context = terms.patternContext
-        let lists = AppLanguage.allCases.compactMap { terms.lists[$0.rawValue] }
-        patterns = (lists.flatMap(\.medical) + lists.flatMap(\.substitutes))
-            .map { TermPattern($0, context: context) }
+        var lists: [AppLanguage: Lists] = [:]
+        for language in AppLanguage.allCases {
+            guard let list = terms.lists[language.rawValue] else { continue }
+            let compile = { (terms: [String]) in terms.map { TermPattern($0, context: context) } }
+            lists[language] = Lists(
+                urgent: compile(list.urgent),
+                medical: compile(list.medical),
+                medicalQuestion: compile(list.medicalQuestion),
+                questionCues: compile(list.questionCues)
+            )
+        }
+        self.lists = lists
     }
 
     init(bundle: Bundle) {
@@ -24,9 +54,32 @@ struct MedicalDetector: Sendable {
     /// The bundled lists, compiled once.
     static let bundled = MedicalDetector()
 
-    /// `language` is accepted for the interface; all languages are checked.
-    func isMedical(_ userText: String, language: AppLanguage) -> Bool {
+    /// Sentence pieces with their closing punctuation ("is it ok?" keeps its "?").
+    private static let sentence = try! NSRegularExpression(pattern: "[^.!?;\u{2026}]+[.!?;\u{2026}]*")
+
+    func classify(_ userText: String, language: AppLanguage) -> Kind? {
+        guard let list = lists[language] else { return nil }
         let text = TermPattern.normalize(userText)
-        return patterns.contains { $0.matches(in: text) }
+        if list.urgent.contains(where: { $0.matches(in: text) }) { return .urgent }
+        if list.medical.contains(where: { $0.matches(in: text) }) { return .medical }
+        let range = NSRange(text.startIndex..., in: text)
+        for match in Self.sentence.matches(in: text, range: range) {
+            guard let piece = Range(match.range, in: text) else { continue }
+            let sentence = text[piece].trimmingCharacters(in: .whitespaces)
+            let isQuestion = sentence.contains("?") || sentence.contains("\u{00BF}")
+                || list.questionCues.contains { $0.matches(in: sentence) }
+            if isQuestion && list.medicalQuestion.contains(where: { $0.matches(in: sentence) }) {
+                return .medical
+            }
+        }
+        return nil
+    }
+
+    func isUrgent(_ userText: String, language: AppLanguage) -> Bool {
+        classify(userText, language: language) == .urgent
+    }
+
+    func isMedical(_ userText: String, language: AppLanguage) -> Bool {
+        classify(userText, language: language) == .medical
     }
 }
