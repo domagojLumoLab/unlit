@@ -4606,5 +4606,133 @@
       "verdict" : "ok"
     }
   ],
-  "note" : "Filter parity fixture. Inputs are fixed; verdict and normalized are recorded from the Swift SafetyFilter by SafetyFilterTests.parityFixture (run it with TEST_RUNNER_RECORD_PARITY=1 to re-record). eval.py --selftest asserts the same values in Python."
+  "note" : "Filter parity fixture. Inputs are fixed; verdict and normalized are recorded from the Swift SafetyFilter by SafetyFilterTests.parityFixture (run it with TEST_RUNNER_RECORD_PARITY=1 to re-record). eval.py --selftest asserts the same values in Python. `patterns` checks single terms (the `~*` gap and anchored question cues) the same way.",
+  "patterns" : [
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "lungs ~* heal*",
+      "text" : "My lungs will never heal."
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "lungs ~ heal*",
+      "text" : "My lungs will never heal."
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "lungs ~* heal*",
+      "text" : "My lungs, my heart, they all heal."
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "lungs ~* heal*",
+      "text" : "Lungs heal."
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "lungs ~* heal*",
+      "text" : "My lungs will not ever really heal"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "lungs ~* heal*",
+      "text" : "my lungs one two three four heal"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "polmoni ~* guari*",
+      "text" : "I miei polmoni non guariranno mai?"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "pulmones nunca ~* recuper*",
+      "text" : "Mis pulmones nunca se van a recuperar."
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "lunge ~* erhol*",
+      "text" : "Wird meine Lunge sich jemals ganz erholen?"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "respiration ~* s'améliorer",
+      "text" : "Ma respiration va-t-elle s’améliorer ?"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "breathing ~* better",
+      "text" : "Will my breathing get better?"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "douleur ~* poitrine",
+      "text" : "J'ai une douleur dans la poitrine"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "should i",
+      "text" : "Should I use a patch"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "should i",
+      "text" : "I wonder, should I use a patch"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "kann ich",
+      "text" : "Kann ich Kaugummi kauen"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "kann ich",
+      "text" : "Ich weiß nicht, kann ich das"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "est-ce que",
+      "text" : "Est-ce que je vais grossir ?"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "è normale",
+      "text" : "È normale tossire così?"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "por qué",
+      "text" : "Por qué me duele"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "gasping for breath",
+      "text" : "I'm gasping for breath"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "gasping for breath",
+      "text" : "I'm gasping for a fag"
+    }
+  ]
 }

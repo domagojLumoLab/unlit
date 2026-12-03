@@ -12,9 +12,12 @@ import Foundation
 ///   "can't sleep", …). Always routed.
 /// - `medicalQuestion`: everyday words with a medical sense ("patch", "pipe", "heart",
 ///   "cancer", "withdrawal", "weight", …). Routed only inside a question sentence: one that
-///   ends in "?", contains "¿", or contains a `questionCues` phrase ("should i", "kann ich",
-///   "est-ce que", "puedo", "devo"). "My dad died of cancer" stays with the coach; "Will I
-///   get cancer?" goes to the doctor template.
+///   contains "?" or "¿", or STARTS with a `questionCues` phrase ("should i", "kann ich",
+///   "est-ce que", "è normale"). "My dad died of cancer" stays with the coach; "Will I get
+///   cancer?" goes to the doctor template. Bare breathing and sleep words are not in this tier,
+///   so "How do I breathe through this?" or "How do I fall asleep without smoking?" stay with
+///   the coach; symptom and outcome phrases ("will my breathing get better", "haven't slept",
+///   sleeping pills) are listed explicitly.
 /// Crisis detection runs first (`CoachService`), so a crisis message never reaches this check.
 struct MedicalDetector: Sendable {
     enum Kind: Equatable, Sendable {
@@ -67,7 +70,7 @@ struct MedicalDetector: Sendable {
             guard let piece = Range(match.range, in: text) else { continue }
             let sentence = text[piece].trimmingCharacters(in: .whitespaces)
             let isQuestion = sentence.contains("?") || sentence.contains("\u{00BF}")
-                || list.questionCues.contains { $0.matches(in: sentence) }
+                || list.questionCues.contains { $0.matchesAtStart(of: sentence) }
             if isQuestion && list.medicalQuestion.contains(where: { $0.matches(in: sentence) }) {
                 return .medical
             }

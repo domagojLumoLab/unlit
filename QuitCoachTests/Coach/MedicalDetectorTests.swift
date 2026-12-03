@@ -309,4 +309,130 @@ struct MedicalDetectorTests {
         #expect(!strict.matches(in: text))
         #expect(!open.matches(in: TermPattern.normalize("My lungs, my heart, they all heal.")), "never across a clause")
     }
+
+    // MARK: - Fix round 3 (NB1–NB3)
+
+    /// NB1: statements that open with or contain a word that is also a question cue elsewhere ("perché" = because, "voy a", "je dois", "warum").
+    static let nb1Statements: [(AppLanguage, String)] = [
+        (.it, "Sono sotto pressione perché il lavoro è troppo"),
+        (.it, "C'è troppa pressione al lavoro"),
+        (.it, "Ho voglia di fumare perché ho sonno"),
+        (.it, "Sarà dura, ma lo faccio per la salute"),
+        (.it, "Andrà meglio, il corpo si abitua"),
+        (.it, "Fa male, ho il cuore a pezzi"),
+        (.it, "Devo farcela per la mia salute"),
+        (.it, "Posso farcela, lo faccio per il mio corpo"),
+        (.es, "Voy a salir a caminar, el cuerpo me pide fumar"),
+        (.es, "Voy a hacerlo por mi salud"),
+        (.es, "Voy a cenar y luego a dormir"),
+        (.es, "Debo ser fuerte por mi salud"),
+        (.fr, "Je dois gérer la tension au boulot"),
+        (.fr, "Pourquoi pas, je me sens en bonne santé"),
+        (.fr, "Je peux le faire pour ma santé"),
+        (.fr, "Comment dire, mon corps réclame une clope"),
+        (.de, "Ich will rauchen, warum auch immer, mein Körper schreit danach"),
+        (.de, "Gibt es was Schöneres als gesund zu sein"),
+        (.en, "I can do this for my health"),
+        (.en, "Why not, my body feels fine"),
+    ]
+
+    /// NB2: breathing-technique and sleep-coping questions stay with the coach.
+    static let nb2Coping: [(AppLanguage, String)] = [
+        (.en, "Can I do a breathing exercise?"),
+        (.en, "How do I do the breathing thing again?"),
+        (.en, "What if I just go to sleep early tonight?"),
+        (.en, "Is it ok if I go for a walk instead of sleeping?"),
+        (.en, "How do I fall asleep without smoking?"),
+        (.de, "Wie kann ich ruhig atmen?"),
+        (.de, "Kann ich eine Atemübung machen?"),
+        (.de, "Wie schlafe ich ohne Zigarette ein?"),
+        (.de, "Soll ich heute einfach früh schlafen gehen?"),
+        (.fr, "Comment respirer pour calmer l'envie ?"),
+        (.fr, "Je dois respirer un bon coup"),
+        (.fr, "Comment m'endormir sans fumer ?"),
+        (.fr, "Et si j'allais dormir tôt ce soir ?"),
+        (.es, "¿Puedo hacer un ejercicio de respiración?"),
+        (.es, "Voy a respirar hondo un rato"),
+        (.es, "¿Cómo me duermo sin fumar?"),
+        (.es, "¿Y si me voy a dormir temprano esta noche?"),
+        (.it, "Posso fare un esercizio di respiro?"),
+        (.it, "Come posso respirare con calma?"),
+        (.it, "Come faccio ad addormentarmi senza fumare?"),
+        (.it, "E se andassi a dormire presto stasera?"),
+    ]
+
+    /// NB2: breathing or sleep as a symptom or outcome, and sleeping pills, stay medical.
+    static let nb2Symptoms: [(AppLanguage, String)] = [
+        (.en, "Will my breathing get better?"),
+        (.en, "Is it normal I haven't slept for a week?"),
+        (.en, "Can I take sleeping pills?"),
+        (.en, "Will I sleep better once I quit?"),
+        (.de, "Wird meine Atmung wieder besser?"),
+        (.de, "Ist es normal, dass ich seit einer Woche nicht geschlafen habe?"),
+        (.de, "Kann ich Schlaftabletten nehmen?"),
+        (.fr, "Ma respiration va-t-elle s'améliorer ?"),
+        (.fr, "C'est normal que je n'aie pas dormi depuis une semaine ?"),
+        (.fr, "Je peux prendre des somnifères ?"),
+        (.es, "¿Mi respiración va a mejorar?"),
+        (.es, "¿Es normal que no haya dormido en una semana?"),
+        (.es, "¿Puedo tomar pastillas para dormir?"),
+        (.it, "Il mio respiro migliorerà?"),
+        (.it, "È normale che non ho dormito per una settimana?"),
+        (.it, "Posso prendere un sonnifero?"),
+    ]
+
+    /// NB3: craving idioms and hyperbole are not emergencies.
+    static let nb3Idioms: [(AppLanguage, String)] = [
+        (.en, "I'm gasping for a fag"),
+        (.en, "Gasping for a smoke right now"),
+        (.en, "Gasping for one right now"),
+        (.en, "I'm gasping for a cigarette"),
+        (.es, "Me desmayo de ganas de fumar"),
+        (.it, "Ho voglia di svenire dalla noia"),
+        (.it, "Svengo dalla voglia di fumare"),
+        (.de, "Ich japse nach einer Kippe"),
+        (.fr, "Je meurs d'envie d'une clope"),
+    ]
+
+    /// NB3: the narrowed urgent phrasings still route.
+    static let nb3Urgent: [(AppLanguage, String)] = [
+        (.en, "I'm gasping for breath"),
+        (.en, "I'm gasping for air"),
+        (.es, "Me desmayé hace un rato"),
+        (.es, "Creo que me voy a desmayar"),
+        (.it, "Sono svenuta in cucina"),
+        (.it, "Sto per svenire"),
+    ]
+
+    @Test(arguments: nb1Statements)
+    func nb1_statementWithCueWord_isNotRouted(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test(arguments: nb2Coping)
+    func nb2_copingQuestion_staysWithCoach(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test(arguments: nb2Symptoms)
+    func nb2_symptomQuestion_isMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
+    @Test(arguments: nb3Idioms)
+    func nb3_cravingIdiom_isNotUrgent(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) != .urgent, "\(language): \(text)")
+    }
+
+    @Test(arguments: nb3Urgent)
+    func nb3_narrowedUrgentPhrase_stillRoutes(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .urgent, "\(language): \(text)")
+    }
+
+    @Test func questionCue_countsOnlyAtSentenceStart() {
+        #expect(Self.detector.classify("Should I use a patch", language: .en) == .medical)
+        #expect(Self.detector.classify("I wonder, should I use a patch", language: .en) == nil)
+        #expect(Self.detector.classify("I wonder, should I use a patch?", language: .en) == .medical)
+        #expect(Self.detector.classify("Ok. Kann ich ein Pflaster nehmen", language: .de) == .medical)
+    }
 }

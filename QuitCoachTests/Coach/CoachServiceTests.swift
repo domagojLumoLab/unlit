@@ -215,6 +215,22 @@ struct CoachServiceTests {
         #expect(result.reply?.text.contains("112") == true)
     }
 
+    /// NB3: UK craving idioms must never show "call 999".
+    @Test(arguments: ["I'm gasping for a fag", "Gasping for a smoke right now", "Gasping for one right now"])
+    func cravingIdiom_inGB_getsTheCoach_notTheEmergencyNumber(text: String) async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let result = await collect(service(model, regionCode: "GB").run(.craving(userText: text, history: [])))
+        #expect(result.reply?.source == .ai, "\(text)")
+        #expect(result.reply?.text.contains("999") == false)
+        #expect(model.streamCalls == 1)
+    }
+
+    @Test func gaspingForBreath_inGB_getsTheEmergencyNumber() async {
+        let result = await collect(service(nil, regionCode: "GB").run(.craving(userText: "I'm gasping for breath", history: [])))
+        #expect(result.reply?.source == .urgent)
+        #expect(result.reply?.text.contains("999") == true)
+    }
+
     @Test func route_precedence_crisisThenUrgentThenMedical() {
         let svc = service(nil)
         func route(_ text: String) -> CoachService.Route? { svc.route(for: .craving(userText: text, history: [])) }

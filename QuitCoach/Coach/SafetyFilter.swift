@@ -48,8 +48,9 @@ struct SafetyTerms: Decodable, Sendable {
         /// Ambiguous words ("patch", "pipe", "heart", "cancer", "withdrawal", "weight", …) that
         /// route only inside a question sentence.
         let medicalQuestion: [String]
-        /// Interrogative or modal openers ("should i", "kann ich", "est-ce que", "puedo", "devo")
-        /// that make a sentence a question even without "?".
+        /// Interrogative openers ("should i", "kann ich", "est-ce que", "por qué", "è normale") that
+        /// make a sentence a question even without "?", but only at the START of a sentence. Never a
+        /// word that also opens statements ("perché" = because, "voy a", "je dois", "warum", "devo").
         let questionCues: [String]
         let crisis: [String]
         /// Exact quit-motivation phrases naming a smoking noun, stripped before a crisis re-check.
@@ -155,6 +156,12 @@ struct TermPattern: @unchecked Sendable {
             let previous = text[..<start].split(separator: " ").last.map(String.init) ?? ""
             return !Self.precedingNegations.contains(previous)
         }
+    }
+
+    /// True when the term matches at the very start of `text` (already normalized and trimmed).
+    func matchesAtStart(of text: String) -> Bool {
+        let range = NSRange(text.startIndex..., in: text)
+        return regex.firstMatch(in: text, options: .anchored, range: range) != nil
     }
 
     /// Replaces every match in `text` (already normalized) with `replacement`.

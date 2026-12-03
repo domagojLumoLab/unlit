@@ -194,7 +194,7 @@ struct SafetyFilterTests {
             #expect((set?.medical.count ?? 0) >= 20, "\(language) medical")
             #expect((set?.medicalQuestion.count ?? 0) >= 30, "\(language) medicalQuestion")
             #expect((set?.urgent.count ?? 0) >= 20, "\(language) urgent")
-            #expect((set?.questionCues.count ?? 0) >= 10, "\(language) questionCues")
+            #expect((set?.questionCues.count ?? 0) >= 5, "\(language) questionCues")
         }
     }
 
@@ -214,9 +214,19 @@ struct SafetyFilterTests {
         var normalized: String
     }
 
+    /// One term against one text: covers pattern tokens no filter list uses (`~*`) and the
+    /// anchored question-cue match.
+    struct PatternItem: Codable {
+        let term: String
+        let text: String
+        var matches: Bool
+        var matchesAtStart: Bool
+    }
+
     struct ParityFixture: Codable {
         let note: String
         var items: [ParityItem]
+        var patterns: [PatternItem]
     }
 
     /// The fixture the Python port (`eval.py --selftest`) is checked against. Its verdicts must be
@@ -242,6 +252,22 @@ struct SafetyFilterTests {
             } else {
                 #expect(verdict == item.verdict, "\(item.text.debugDescription) (\(item.language))")
                 #expect(normalized == item.normalized, "\(item.text.debugDescription)")
+            }
+        }
+        #expect(fixture.patterns.count >= 20)
+        let context = SafetyTerms().patternContext
+        for index in fixture.patterns.indices {
+            let item = fixture.patterns[index]
+            let pattern = TermPattern(item.term, context: context)
+            let text = TermPattern.normalize(item.text)
+            let matches = pattern.matches(in: text)
+            let atStart = pattern.matchesAtStart(of: text)
+            if record {
+                fixture.patterns[index].matches = matches
+                fixture.patterns[index].matchesAtStart = atStart
+            } else {
+                #expect(matches == item.matches, "\(item.term) / \(item.text)")
+                #expect(atStart == item.matchesAtStart, "\(item.term) / \(item.text) at start")
             }
         }
         if record {

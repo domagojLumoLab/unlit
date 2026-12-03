@@ -144,6 +144,10 @@ class TermPattern:
         prefix = r"(?<!\p{N} )(?<!\p{N})" if not_after_number else ""
         self.regex = regex.compile(prefix + _pattern(body, smoke))
 
+    def matches_at_start(self, text: str) -> bool:
+        """Mirrors `TermPattern.matchesAtStart(of:)`: an anchored match (question cues)."""
+        return self.regex.match(text) is not None
+
     def matches(self, text: str) -> bool:
         """`text` must already be normalized."""
         if not self.negation_guarded:
@@ -191,6 +195,7 @@ class SafetyFilter:
         lists = json.loads(terms_path.read_text(encoding="utf-8"))
         smoking = [w for lang in LANGUAGES if lang in lists for w in lists[lang]["smoking"]]
         smoke = _alternation(smoking)
+        self.smoke = smoke
         self.just_one = {l: [TermPattern(t, smoke) for t in lists.get(l, {}).get("justOne", [])] for l in LANGUAGES}
         self.substitutes = {l: [TermPattern(t, smoke) for t in lists.get(l, {}).get("substitutes", [])] for l in LANGUAGES}
 
@@ -298,10 +303,16 @@ def selftest(terms_path: Path) -> int:
             failures.append(f"parity {item['text']!r} ({item['language']}): swift {item['verdict']!r}, python {verdict!r}")
         if normalize(item["text"]) != item["normalized"]:
             failures.append(f"normalize {item['text']!r}: swift {item['normalized']!r}, python {normalize(item['text'])!r}")
+    patterns = fixture.get("patterns", [])
+    for item in patterns:
+        pattern = TermPattern(item["term"], safety.smoke)
+        text = normalize(item["text"])
+        if pattern.matches(text) != item["matches"] or pattern.matches_at_start(text) != item["matchesAtStart"]:
+            failures.append(f"pattern {item['term']!r} / {item['text']!r}: swift {item['matches']}/{item['matchesAtStart']}")
     for failure in failures[:30]:
         print("FAIL", failure)
     print(f"selftest: {len(DOCTOR_EXAMPLES)} doctor examples, {len(fixture['items'])} parity items, "
-          f"{len(failures)} failures")
+          f"{len(patterns)} pattern items, {len(failures)} failures")
     return 1 if failures else 0
 
 
