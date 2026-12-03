@@ -10,23 +10,38 @@ struct ModelDownloadView: View {
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 progress
-                if viewModel.finishState == .failed {
-                    Label {
-                        Text(String(localized: "We couldn't save your details. Please try again."))
-                    } icon: {
-                        Image(systemName: "exclamationmark.circle")
-                    }
-                    .foregroundStyle(.secondary)
-                    Button(String(localized: "Try again")) { viewModel.startFinish() }
-                        .buttonStyle(.bordered)
-                }
             }
         } footer: {
+            if viewModel.finishState == .failed {
+                // Next to the action, so it is visible at any text size, and announced.
+                VStack(spacing: 8) {
+                    Label {
+                        Text(String(localized: "We couldn't save your details. Please try again."))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Color.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Button(String(localized: "Try saving again")) { viewModel.startFinish() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                }
+                .accessibilityElement(children: .contain)
+            }
             // Never disabled: the download carries on in the background.
             PrimaryButton(
                 title: continueTitle,
                 enabled: viewModel.finishState != .saving
             ) { viewModel.startFinish() }
+        }
+        .onChange(of: viewModel.finishState) { _, state in
+            if state == .failed {
+                AccessibilityNotification.Announcement(
+                    String(localized: "We couldn't save your details. Please try again.")
+                ).post()
+            }
         }
     }
 
@@ -48,7 +63,7 @@ struct ModelDownloadView: View {
         case .failed:
             VStack(alignment: .leading, spacing: 8) {
                 Label(String(localized: "The download didn't finish."), systemImage: "arrow.clockwise")
-                Button(String(localized: "Try again")) { viewModel.retryDownload() }
+                Button(String(localized: "Retry download")) { viewModel.retryDownload() }
                     .buttonStyle(.bordered)
             }
         case .ready:

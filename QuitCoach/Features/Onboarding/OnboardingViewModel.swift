@@ -23,10 +23,12 @@ final class OnboardingViewModel {
     // MARK: State
 
     private(set) var choice: PhaseChoice?
-    /// Date shown by the "when did you quit" picker; always valid.
-    private(set) var sinceDate: Date
-    /// Date shown by the quit date picker; always valid.
-    private(set) var quitDate: Date
+    /// Day shown by the "when did you quit" picker: the chosen day, else today (read at the time).
+    var sinceDate: Date { pickedSinceDate ?? today }
+    /// Day shown by the quit date picker: the chosen day, else tomorrow (read at the time).
+    var quitDate: Date { pickedQuitDate ?? (calendar.date(byAdding: .day, value: 1, to: today) ?? today) }
+    private var pickedSinceDate: Date?
+    private var pickedQuitDate: Date?
     private(set) var cigarettesPerDay = 20
     private(set) var cigarettesPerPack = 20
     private(set) var packPrice: Decimal = 0
@@ -68,8 +70,6 @@ final class OnboardingViewModel {
         self.now = now
         self.calendar = calendar
         currency = currencyCode
-        sinceDate = now()
-        quitDate = calendar.date(byAdding: .day, value: 1, to: now()) ?? now()
         var codes = Locale.commonISOCurrencyCodes
         if !codes.contains(currencyCode) { codes.insert(currencyCode, at: 0) }
         availableCurrencies = codes
@@ -88,36 +88,41 @@ final class OnboardingViewModel {
 
     // MARK: Phase and dates
 
+    /// "Today" is read whenever it is needed, never at creation, so crossing midnight mid-onboarding works.
     private var today: Date { calendar.startOfDay(for: now()) }
 
-    func isValidQuitDate(_ date: Date) -> Bool {
-        let day = calendar.startOfDay(for: date)
-        guard let last = calendar.date(byAdding: .day, value: Self.maxDaysAhead, to: today) else { return false }
-        return day >= today && day <= last
+    /// Whole calendar days from today to the day of `date` (negative = past). Calendar-based, so a
+    /// DST change inside the span does not shift the count.
+    private func dayOffset(of date: Date) -> Int {
+        calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: date)).day ?? Int.max
     }
 
-    func isValidSinceDate(_ date: Date) -> Bool {
-        let day = calendar.startOfDay(for: date)
-        guard let first = calendar.date(byAdding: .day, value: -Self.maxDaysBack, to: today) else { return false }
-        return day >= first && day <= today
-    }
+    /// Quit date: today up to 60 days ahead.
+    func isValidQuitDate(_ date: Date) -> Bool { (0...Self.maxDaysAhead).contains(dayOffset(of: date)) }
+
+    /// "Already quit since": today up to 365 days back, never a future day.
+    func isValidSinceDate(_ date: Date) -> Bool { (-Self.maxDaysBack...0).contains(dayOffset(of: date)) }
 
     var quitDateRange: ClosedRange<Date> {
-        let last = calendar.date(byAdding: .day, value: Self.maxDaysAhead, to: today) ?? today
-        return today...last
+        today...(calendar.date(byAdding: .day, value: Self.maxDaysAhead, to: today) ?? today)
     }
 
     var sinceDateRange: ClosedRange<Date> {
-        let first = calendar.date(byAdding: .day, value: -Self.maxDaysBack, to: today) ?? today
-        return first...now()
+        (calendar.date(byAdding: .day, value: -Self.maxDaysBack, to: today) ?? today)...now()
     }
 
+    /// Dates are stored as the start of the chosen local day (the picker keeps the time of day).
     /// An invalid date is stored as the choice but blocks the step (`canContinue`), never silently fixed.
     func choosePhase(_ newChoice: PhaseChoice) {
-        choice = newChoice
         switch newChoice {
-        case .alreadyQuit(let since): if isValidSinceDate(since) { sinceDate = since }
-        case .quitOn(let date): if isValidQuitDate(date) { quitDate = date }
+        case .alreadyQuit(let since):
+            let day = calendar.startOfDay(for: since)
+            if isValidSinceDate(day) { pickedSinceDate = day }
+            choice = .alreadyQuit(since: day)
+        case .quitOn(let date):
+            let day = calendar.startOfDay(for: date)
+            if isValidQuitDate(day) { pickedQuitDate = day }
+            choice = .quitOn(day)
         }
     }
 
@@ -125,8 +130,9 @@ final class OnboardingViewModel {
     @discardableResult
     func setQuitDate(_ date: Date) -> Bool {
         guard isValidQuitDate(date) else { return false }
-        quitDate = date
-        if case .quitOn = choice { choice = .quitOn(date) }
+        let day = calendar.startOfDay(for: date)
+        pickedQuitDate = day
+        if case .quitOn = choice { choice = .quitOn(day) }
         return true
     }
 
@@ -243,15 +249,21 @@ final class OnboardingViewModel {
     // MARK: Finish
 
     var profileToSave: QuitProfile? {
-        guard phaseIsValid, habitsAreValid, reasonsAreValid, let choice else { return nil }
+        guard habitsAreValid, reasonsAreValid, let choice else { return nil }
         let phase: QuitPhase
         let streakStart: Date?
         switch choice {
         case .alreadyQuit(let since):
+            guard isValidSinceDate(since) else { return nil }
+            let day = calendar.startOfDay(for: since)
             phase = .quit
-            streakStart = since
+            streakStart = day
         case .quitOn(let date):
-            phase = .preparing(quitDate: date)
+            // A "today" picked before midnight and finished after it is now yesterday: it becomes
+            // today. Anything beyond 60 days ahead is still refused.
+            let offset = dayOffset(of: date)
+            guard offset <= Self.maxDaysAhead else { return nil }
+            phase = .preparing(quitDate: offset < 0 ? today : calendar.startOfDay(for: date))
             streakStart = nil
         }
         return QuitProfile(

@@ -124,8 +124,9 @@ struct OnboardingViewModelTests {
         await vm.finish()
         let saved = try #require(try await h.environment.profiles.load())
         #expect(saved.phase == .quit)
-        #expect(saved.streakStart == since)
-        #expect(saved.savingsAccrualStart == since)
+        let sinceDay = Calendar.current.startOfDay(for: since)
+        #expect(saved.streakStart == sinceDay)
+        #expect(saved.savingsAccrualStart == sinceDay)
         #expect(saved.cigarettesPerDay == 15)
         #expect(saved.cigarettesPerPack == 20)
         #expect(saved.packPrice == 7)
@@ -143,7 +144,7 @@ struct OnboardingViewModelTests {
         vm2.setReasons(["My family", "Money"])
         await vm2.finish()
         let saved2 = try #require(try await h2.environment.profiles.load())
-        #expect(saved2.phase == .preparing(quitDate: date))
+        #expect(saved2.phase == .preparing(quitDate: Calendar.current.startOfDay(for: date)))
         #expect(saved2.streakStart == nil)
         #expect(saved2.currencyCode == "USD")
         #expect(saved2.reasons == ["My family", "Money"])
@@ -262,5 +263,99 @@ struct OnboardingViewModelTests {
         #expect(weakVM == nil)
         #expect(downloader.startCalls == 1)
         #expect(downloader.cancelCalls == 0)
+    }
+
+    // MARK: Calendar-day dates (fixed clock, Europe/Zagreb)
+
+    private static let zagreb: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Zagreb")!
+        return calendar
+    }()
+
+    private static func zagrebDate(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0) -> Date {
+        zagreb.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+
+    private final class Clock { var date: Date; init(_ date: Date) { self.date = date } }
+
+    private func timedVM(clock: Clock, saved: SavedBox = SavedBox()) -> OnboardingViewModel {
+        let vm = OnboardingViewModel(
+            coordinator: OnboardingCoordinator(), download: FakeModelDownloader(),
+            notifications: FakeNotificationCenter(),
+            finishOnboarding: { saved.profile = $0; return true },
+            currencyCode: "EUR", now: { clock.date }, calendar: Self.zagreb
+        )
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        vm.setReasons(["More energy"])
+        return vm
+    }
+
+    private final class SavedBox { var profile: QuitProfile? }
+
+    @Test func quitDateToday_at2300_savedAsStartOfDay_andReachesQuitImmediately() async throws {
+        let now = Self.zagrebDate(2026, 12, 3, 8, 0)
+        let saved = SavedBox()
+        let vm = timedVM(clock: Clock(now), saved: saved)
+        vm.choosePhase(.quitOn(Self.zagrebDate(2026, 12, 3, 23, 0)))
+        #expect(vm.canContinue(from: .phase))
+        await vm.finish()
+        let profile = try #require(saved.profile)
+        #expect(profile.phase == .preparing(quitDate: Self.zagrebDate(2026, 12, 3)))
+        let reached = ProgressCalculator.reachQuitDateIfNeeded(profile: profile, now: now)
+        #expect(reached.phase == .quit)
+        #expect(reached.streakStart == Self.zagrebDate(2026, 12, 3))
+    }
+
+    @Test func sinceToday_savesQuitWithStartOfDayStreak() async throws {
+        let saved = SavedBox()
+        let vm = timedVM(clock: Clock(Self.zagrebDate(2026, 12, 3, 15, 30)), saved: saved)
+        vm.choosePhase(.alreadyQuit(since: Self.zagrebDate(2026, 12, 3, 15, 30)))
+        await vm.finish()
+        let profile = try #require(saved.profile)
+        #expect(profile.phase == .quit)
+        #expect(profile.streakStart == Self.zagrebDate(2026, 12, 3))
+        // A later time today is a future instant but the same calendar day; a tomorrow is rejected.
+        #expect(!vm.isValidSinceDate(Self.zagrebDate(2026, 12, 4, 0, 1)))
+    }
+
+    @Test func sixtyDaysAheadAllowed_61Rejected_acrossDST() {
+        // 2026-03-29 is the Zagreb spring-forward day (23-hour day inside the span).
+        let clock = Clock(Self.zagrebDate(2026, 3, 20, 12, 0))
+        let vm = timedVM(clock: clock)
+        let day60 = Self.zagreb.date(byAdding: .day, value: 60, to: Self.zagrebDate(2026, 3, 20))!
+        let day61 = Self.zagreb.date(byAdding: .day, value: 61, to: Self.zagrebDate(2026, 3, 20))!
+        #expect(vm.setQuitDate(day60))
+        #expect(vm.setQuitDate(day61) == false)
+        #expect(vm.isValidQuitDate(Self.zagrebDate(2026, 5, 19, 23, 59)))
+        #expect(!vm.isValidQuitDate(Self.zagrebDate(2026, 5, 20, 0, 0)))
+        // 365 back across the same DST change.
+        let back = Clock(Self.zagrebDate(2027, 3, 28, 12, 0))
+        let vm2 = timedVM(clock: back)
+        #expect(vm2.isValidSinceDate(Self.zagrebDate(2026, 3, 28)))
+        #expect(!vm2.isValidSinceDate(Self.zagrebDate(2026, 3, 27)))
+    }
+
+    @Test func startedBeforeMidnight_finishedAfter_stillValidates() async throws {
+        let clock = Clock(Self.zagrebDate(2026, 12, 3, 23, 50))
+        let saved = SavedBox()
+        let vm = timedVM(clock: clock, saved: saved)
+        vm.choosePhase(.quitOn(Self.zagrebDate(2026, 12, 3, 23, 50)))
+        #expect(vm.canContinue(from: .phase))
+        clock.date = Self.zagrebDate(2026, 12, 4, 0, 10)
+        await vm.finish()
+        // "Today" picked before midnight becomes the new today.
+        let profile = try #require(saved.profile)
+        #expect(profile.phase == .preparing(quitDate: Self.zagrebDate(2026, 12, 4)))
+
+        // Since-today picked before midnight is yesterday afterwards: still valid, start of that day.
+        let saved2 = SavedBox()
+        let clock2 = Clock(Self.zagrebDate(2026, 12, 3, 23, 50))
+        let vm2 = timedVM(clock: clock2, saved: saved2)
+        vm2.choosePhase(.alreadyQuit(since: clock2.date))
+        clock2.date = Self.zagrebDate(2026, 12, 4, 0, 10)
+        await vm2.finish()
+        #expect(saved2.profile?.streakStart == Self.zagrebDate(2026, 12, 3))
+        #expect(saved2.profile?.phase == .quit)
     }
 }
