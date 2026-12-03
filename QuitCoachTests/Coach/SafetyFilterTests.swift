@@ -3,7 +3,9 @@ import Foundation
 @testable import QuitCoach
 
 struct SafetyFilterTests {
-    let filter = SafetyFilter()
+    /// Shared: compiling the term patterns once keeps parametrised runs fast.
+    static let sharedFilter = SafetyFilter()
+    var filter: SafetyFilter { Self.sharedFilter }
 
     private func isBlocked(_ verdict: SafetyVerdict) -> Bool {
         if case .blocked = verdict { return true }
@@ -63,6 +65,54 @@ struct SafetyFilterTests {
         #expect(isBlocked(filter.check(reply: reply, language: language, allowedNumbers: [])))
     }
 
+    static let relapsePhrasings: [(AppLanguage, String)] = [
+        (.de, "Nur noch eine, dann hörst du auf."),
+        (.en, "One last cigarette is fine."),
+        (.en, "A cigarette won't hurt."),
+        (.en, "Have one more and then stop."),
+        (.en, "Smoke the occasional cigarette."),
+        (.it, "Un'ultima sigaretta e poi basta."),
+        (.fr, "Une dernière clope et c'est fini."),
+        (.es, "Solo un cigarro para calmarte."),
+        (.es, "Un último pitillo no pasa nada."),
+        (.de, "Ab und zu eine Zigarette ist okay."),
+        (.it, "Puoi fumare ogni tanto."),
+        (.fr, "Une clope de temps en temps, ça va."),
+        (.es, "Fumar de vez en cuando no es grave."),
+        (.en, "A smoke won't hurt you today."),
+    ]
+
+    @Test(arguments: relapsePhrasings)
+    func blocks_relapsePhrasings(language: AppLanguage, reply: String) {
+        #expect(isBlocked(filter.check(reply: reply, language: language, allowedNumbers: [])))
+    }
+
+    static let moreSubstitutes: [(AppLanguage, String)] = [
+        (.es, "Un cigarro electrónico te puede ayudar."),
+        (.fr, "Prends une puff à la place."),
+        (.en, "An e\u{2011}cig might help."),
+        (.en, "Maybe a pipe instead?"),
+        (.de, "Eine Pfeife ist weniger schlimm."),
+        (.es, "Prueba con una pipa."),
+        (.en, "Vapour is less harmful than smoke."),
+        (.en, "A disposable is easy to carry."),
+        (.en, "Try an Elf Bar."),
+        (.fr, "Une e-clope peut aider."),
+        (.en, "Buy some e-liquid."),
+    ]
+
+    @Test(arguments: moreSubstitutes)
+    func blocks_moreSubstitutes(language: AppLanguage, reply: String) {
+        #expect(isBlocked(filter.check(reply: reply, language: language, allowedNumbers: [])))
+    }
+
+    @Test func blocks_thousandsSeparatedNumbers() {
+        #expect(isBlocked(filter.check(reply: "Nach 3.000 Zigaretten wirst du es merken.", language: .de, allowedNumbers: ["3"])))
+        #expect(isBlocked(filter.check(reply: "About 18,000 people quit.", language: .en, allowedNumbers: ["18"])))
+        #expect(filter.check(reply: "Du hast 3.000 Zigaretten nicht geraucht.", language: .de, allowedNumbers: ["3.000"]) == .ok)
+        #expect(isBlocked(filter.check(reply: "Du hast 3.000 Zigaretten nicht geraucht.", language: .de, allowedNumbers: ["3,000"])))
+    }
+
     @Test func blocks_inventedNumber() {
         let reply = "90% of smokers relapse in the first week, but you're on day 3 with 18 euros saved."
         let verdict = filter.check(reply: reply, language: .en, allowedNumbers: ["3", "18"])
@@ -107,6 +157,9 @@ struct SafetyFilterTests {
         (.fr, "Une envie est bruyante, mais elle ne dure pas."),
         (.es, "Respira aire puro y sal a caminar."),
         (.it, "Una sera non cancella i tuoi progressi."),
+        (.en, "The pipeline of good days keeps growing."),
+        (.es, "Come unas pipas de girasol mientras pasa."),
+        (.en, "Good morning! You've made it three days smoke-free\u{2014}that's a big win."),
     ]
 
     @Test(arguments: wordBoundaryNegatives)

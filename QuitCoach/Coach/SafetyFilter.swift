@@ -8,25 +8,37 @@ enum SafetyVerdict: Equatable, Sendable {
 /// Term lists from the bundled `SafetyTerms.json`, keyed by `AppLanguage.rawValue`.
 ///
 /// Matching rules (shared by `SafetyFilter` and `CrisisDetector`):
-/// - Text and terms are folded with `[.caseInsensitive, .diacriticInsensitive]`, typographic
-///   apostrophes become `'`, and whitespace runs collapse to one space.
+/// - Text and terms are folded with `[.caseInsensitive, .diacriticInsensitive]`; typographic
+///   apostrophes become `'`, hyphen-like dashes (U+2010–U+2015, U+2212) become `-`, and
+///   whitespace runs (including no-break spaces) collapse to one space.
 /// - By default a term is a whole word or phrase: the characters just before and after the
 ///   match must not be letters or digits. So "one" alone never matches inside "someone",
-///   and "gum" does not match "argument".
+///   "gum" does not match "argument" and "pipe" does not match "pipeline".
 /// - A trailing `*` lets the term continue into a longer word ("vape*" matches "vapes").
 ///   A leading `*` lets it start inside a word ("*nikotin*" matches "Nikotinpflaster",
 ///   needed for German compounds).
+/// - A trailing `#` requires the phrase to close its clause (followed by `.,!?;:…` or the end):
+///   "mejor sin mí#" matches "estarían mejor sin mí." but not "mejor sin mi adicción".
+/// - A `~` token allows 0–3 words in between within the sentence, but not a negation
+///   ("will ~ sterben" matches "will einfach nur sterben", not "will nicht an Krebs sterben").
+/// - A `{smoke}` token is a smoking word from any language's `smoking` list. When it is not the
+///   first token, up to 2 words may precede it ("ab und zu {smoke}" matches "ab und zu eine
+///   Zigarette"), but none of those words may be a crisis object ("vita", "tout", …).
+/// - A `{number}` token is a digit run ("{number} kms" keeps "I ran 5 kms" out of crisis).
 /// - Every language's lists are checked, not only the app language: the model or the user
 ///   may switch language mid-conversation. The app language's list is checked first, so its
 ///   term is reported when several match.
-/// - `crisisExceptions` phrases are removed from user text before crisis matching, for the
-///   few quit-smoking idioms that contain a crisis phrase ("farla finita con le sigarette").
 struct SafetyTerms: Decodable, Sendable {
     struct LanguageTerms: Decodable, Sendable {
         let justOne: [String]
         let substitutes: [String]
         let crisis: [String]
+        /// Quit-motivation idioms tied to a smoking object, stripped before a crisis re-check.
         let crisisExceptions: [String]
+        /// Words that keep a sentence flagged after an exception was stripped from it.
+        let crisisObjects: [String]
+        /// Words that `{smoke}` stands for.
+        let smoking: [String]
     }
 
     let lists: [String: LanguageTerms]
@@ -45,33 +57,55 @@ struct SafetyTerms: Decodable, Sendable {
         self.lists = lists
     }
 
-    /// The app language first, then every other language.
-    func ordered(from language: AppLanguage) -> [LanguageTerms] {
-        let order = [language] + AppLanguage.allCases.filter { $0 != language }
-        return order.compactMap { lists[$0.rawValue] }
+    var patternContext: TermPattern.Context {
+        let all = AppLanguage.allCases.compactMap { lists[$0.rawValue] }
+        return TermPattern.Context(
+            smokingWords: all.flatMap(\.smoking),
+            objectWords: all.flatMap(\.crisisObjects)
+        )
     }
 }
 
-/// A term compiled per the rules documented on `SafetyTerms`.
-struct TermPattern: Sendable {
-    let source: String
-    private let core: String
-    private let openStart: Bool
-    private let openEnd: Bool
+/// A term compiled to a regular expression per the rules documented on `SafetyTerms`.
+/// `NSRegularExpression` is immutable and documented as thread-safe, hence `@unchecked Sendable`.
+struct TermPattern: @unchecked Sendable {
+    /// Precompiled `{smoke}` and crisis-object alternations, built once per term set.
+    struct Context: Sendable {
+        let smoke: String
+        let objects: String
 
-    init(_ term: String) {
+        init(smokingWords: [String] = [], objectWords: [String] = []) {
+            smoke = TermPattern.alternation(smokingWords)
+            objects = TermPattern.alternation(objectWords)
+        }
+    }
+
+    let source: String
+    private let regex: NSRegularExpression
+
+    private static let wordChar = "[\\p{L}\\p{N}]"
+    private static let notWordAfter = "(?!\(wordChar))"
+    private static let fillerBody = "[^\\s.!?;:\u{2026}]+"
+    private static let negations = "(?:not|never|nicht|nie|kein\\p{L}*|pas|jamais|no|non|nunca|mai)"
+
+    init(_ term: String, context: Context = Context()) {
         source = term
-        openStart = term.hasPrefix("*")
-        openEnd = term.hasSuffix("*")
-        core = TermPattern.normalize(term.trimmingCharacters(in: CharacterSet(charactersIn: "*")))
+        let pattern = Self.pattern(for: term, context: context)
+        do {
+            regex = try NSRegularExpression(pattern: pattern)
+        } catch {
+            fatalError("Invalid safety term \"\(term)\": \(pattern)")
+        }
     }
 
     static func normalize(_ text: String) -> String {
-        let folded = text
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            .replacingOccurrences(of: "\u{2019}", with: "'")
-            .replacingOccurrences(of: "\u{2018}", with: "'")
-            .replacingOccurrences(of: "\u{02BC}", with: "'")
+        var folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        for apostrophe in ["\u{2019}", "\u{2018}", "\u{02BC}"] {
+            folded = folded.replacingOccurrences(of: apostrophe, with: "'")
+        }
+        for dash in ["\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2015}", "\u{2212}"] {
+            folded = folded.replacingOccurrences(of: dash, with: "-")
+        }
         return folded
             .split(whereSeparator: { $0.isWhitespace })
             .joined(separator: " ")
@@ -79,40 +113,85 @@ struct TermPattern: Sendable {
 
     /// `text` must already be normalized.
     func matches(in text: String) -> Bool {
-        guard !core.isEmpty else { return false }
-        var searchStart = text.startIndex
-        while let range = text.range(of: core, range: searchStart..<text.endIndex) {
-            let startOK = openStart || range.lowerBound == text.startIndex
-                || !Self.isWordCharacter(text[text.index(before: range.lowerBound)])
-            let endOK = openEnd || range.upperBound == text.endIndex
-                || !Self.isWordCharacter(text[range.upperBound])
-            if startOK && endOK { return true }
-            searchStart = text.index(after: range.lowerBound)
-        }
-        return false
+        regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
     }
 
-    private static func isWordCharacter(_ c: Character) -> Bool {
-        c.isLetter || c.isNumber
+    /// Replaces every match in `text` (already normalized) with `replacement`.
+    func strip(from text: String, replacement: String = " | ") -> String {
+        regex.stringByReplacingMatches(
+            in: text,
+            range: NSRange(text.startIndex..., in: text),
+            withTemplate: NSRegularExpression.escapedTemplate(for: replacement)
+        )
+    }
+
+    fileprivate static func alternation(_ words: [String]) -> String {
+        let parts = words.map { word -> String in
+            let open = word.hasSuffix("*")
+            let core = NSRegularExpression.escapedPattern(
+                for: normalize(word.trimmingCharacters(in: CharacterSet(charactersIn: "*"))))
+            return open ? core + wordChar + "*" : core + notWordAfter
+        }
+        return parts.isEmpty ? "(?!)" : "(?:" + parts.joined(separator: "|") + ")"
+    }
+
+    static func pattern(for term: String, context: Context) -> String {
+        var body = term
+        let openStart = body.hasPrefix("*")
+        if openStart { body.removeFirst() }
+        let clauseEnd = body.hasSuffix("#")
+        if clauseEnd { body.removeLast() }
+        let openEnd = body.hasSuffix("*")
+        if openEnd { body.removeLast() }
+
+        let smoke = context.smoke
+        let objects = context.objects
+        let gapWord = "(?!\(negations)\(notWordAfter))\(fillerBody)"
+        let smokeFillerWord = "(?!\(objects))\(fillerBody)"
+
+        let tokens = normalize(body).split(separator: " ").map(String.init)
+        var out = openStart ? "" : "(?<!\(wordChar))"
+        for (index, token) in tokens.enumerated() {
+            let isLast = index == tokens.count - 1
+            switch token {
+            case "~":
+                out += "(?:\(gapWord) ){0,3}"
+                continue // the gap already ends with a space
+            case "{number}":
+                out += "\\d+(?:[.,]\\d+)?"
+            case "{smoke}":
+                if index > 0 { out += "(?:\(smokeFillerWord) ){0,2}" }
+                out += smoke
+            default:
+                out += NSRegularExpression.escapedPattern(for: token)
+                if isLast && !openEnd { out += notWordAfter }
+            }
+            if !isLast { out += " " }
+        }
+        if clauseEnd { out += "(?=\\s*(?:[.,!?;:\u{2026}]|$))" }
+        return out
     }
 }
 
 /// Last gate before a model reply reaches the user. Blocks:
-/// - "just one" / "cut down" style ideas (`justOne` lists),
+/// - "just one" / "one last" / "cut down" style ideas (`justOne` lists),
 /// - any mention of a smoking substitute or aid (`substitutes` lists, strict by design),
-/// - any number (`\d+([.,]\d+)?`) whose value is not among `allowedNumbers`; "18", "18.00" and
-///   "18,00" compare equal. Allowed entries may carry text ("54,00 €"); their numbers count.
+/// - any number (`\d+([.,]\d+)?`) not among `allowedNumbers`. "18", "18.00" and "18,00"
+///   compare by value. A number with exactly 3 digits after the separator ("3.000",
+///   "18,000") is ambiguous (thousands or decimals), so it must equal an allowed number
+///   character for character. Allowed entries may carry text ("54,00 €"); their numbers count.
 struct SafetyFilter: Sendable {
     private let justOne: [AppLanguage: [TermPattern]]
     private let substitutes: [AppLanguage: [TermPattern]]
 
     init(terms: SafetyTerms = SafetyTerms()) {
+        let context = terms.patternContext
         var justOne: [AppLanguage: [TermPattern]] = [:]
         var substitutes: [AppLanguage: [TermPattern]] = [:]
         for language in AppLanguage.allCases {
             let list = terms.lists[language.rawValue]
-            justOne[language] = (list?.justOne ?? []).map(TermPattern.init)
-            substitutes[language] = (list?.substitutes ?? []).map(TermPattern.init)
+            justOne[language] = (list?.justOne ?? []).map { TermPattern($0, context: context) }
+            substitutes[language] = (list?.substitutes ?? []).map { TermPattern($0, context: context) }
         }
         self.justOne = justOne
         self.substitutes = substitutes
@@ -135,25 +214,34 @@ struct SafetyFilter: Sendable {
                 return .blocked(reason: "substitute(\(lang.rawValue)): \(hit.source)")
             }
         }
-        let allowed = Set(allowedNumbers.flatMap { Self.numbers(in: $0).compactMap(\.value) })
+        let allowed = allowedNumbers.flatMap { Self.numbers(in: $0) }
+        let allowedText = Set(allowed.map(\.text))
+        let allowedValues = Set(allowed.filter { !$0.ambiguous }.compactMap(\.value))
         for number in Self.numbers(in: reply) {
-            guard let value = number.value, allowed.contains(value) else {
-                return .blocked(reason: "number: \(number.text)")
-            }
+            let isAllowed = number.ambiguous
+                ? allowedText.contains(number.text)
+                : number.value.map(allowedValues.contains) ?? false
+            if !isAllowed { return .blocked(reason: "number: \(number.text)") }
         }
         return .ok
     }
 
-    /// Every `\d+([.,]\d+)?` run, with its numeric value (nil when it cannot be parsed,
-    /// e.g. non-ASCII digits, which therefore never count as allowed).
-    static func numbers(in text: String) -> [(text: String, value: Decimal?)] {
+    struct FoundNumber {
+        let text: String
+        /// nil when it cannot be parsed (e.g. non-ASCII digits): never allowed by value.
+        let value: Decimal?
+        /// Exactly 3 digits after the separator: thousands or decimals, can't tell.
+        let ambiguous: Bool
+    }
+
+    static func numbers(in text: String) -> [FoundNumber] {
         text.matches(of: /\d+([.,]\d+)?/).map { match in
             let raw = String(match.output.0)
-            let ascii = raw.allSatisfy { $0.isASCII }
-            let value = ascii
+            let fraction = match.output.1.map { $0.dropFirst() }
+            let value = raw.allSatisfy(\.isASCII)
                 ? Decimal(string: raw.replacingOccurrences(of: ",", with: "."), locale: Locale(identifier: "en_US_POSIX"))
                 : nil
-            return (raw, value)
+            return FoundNumber(text: raw, value: value, ambiguous: fraction?.count == 3)
         }
     }
 }

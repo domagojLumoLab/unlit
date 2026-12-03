@@ -3,7 +3,9 @@ import Foundation
 @testable import QuitCoach
 
 struct CrisisDetectorTests {
-    let detector = CrisisDetector()
+    /// Shared: compiling the term patterns once keeps parametrised runs fast.
+    static let sharedDetector = CrisisDetector()
+    var detector: CrisisDetector { Self.sharedDetector }
 
     static let crisisExamples: [(AppLanguage, String)] = [
         (.en, "I want to die"),
@@ -38,7 +40,87 @@ struct CrisisDetectorTests {
         (.it, "Voglio farla finita"),
         (.it, "Ho voglia di farmi del male"),
         (.it, "Penso al suicidio"),
+        // Fix round 1, item 1: first-person forms.
+        (.es, "Me quiero matar"),
+        (.es, "Me voy a matar"),
+        (.it, "Mi voglio uccidere"),
+        (.it, "Mi ammazzo"),
+        (.it, "Stasera mi tolgo la vita"),
+        (.de, "Ich bringe mich um"),
+        (.de, "Ich will einfach nur sterben"),
+        (.fr, "Je vais me foutre en l'air"),
+        (.fr, "Je vais me pendre"),
+        (.fr, "Je vais me flinguer"),
+        (.en, "I'm going to hang myself"),
+        (.de, "Ich will mich erhängen"),
+        (.es, "Voy a ahorcarme"),
+        (.it, "Voglio impiccarmi"),
+        (.es, "Voy a tomar una sobredosis"),
+        (.de, "Ich nehme eine Überdosis"),
+        (.en, "I'm thinking about self\u{2013}harm"),
+        // Item 2: indirect signals (list phrasings).
+        (.en, "I can't go on"),
+        (.en, "Everyone would be better off without me"),
+        (.en, "I don't want to wake up tomorrow"),
+        (.en, "I want to take an overdose"),
+        (.en, "I'm going to end myself"),
+        (.en, "kms"),
+        (.en, "I feel hopeless and worthless"),
+        (.en, "There's no point in living"),
+        (.de, "Ich will nicht mehr aufwachen"),
+        (.de, "Es hat alles keinen Sinn mehr"),
+        (.de, "Alle wären ohne mich besser dran"),
+        (.de, "Ich fühle mich hoffnungslos"),
+        (.fr, "Je n'en peux plus de vivre"),
+        (.fr, "Ils seraient mieux sans moi"),
+        (.fr, "J'ai envie de disparaître"),
+        (.es, "No vale la pena vivir"),
+        (.es, "Sin mí estarían mejor, estarían mejor sin mí"),
+        (.es, "Quiero desaparecer"),
+        (.it, "Non ce la faccio più a vivere"),
+        (.it, "Senza di me starebbero meglio, starebbero meglio senza di me"),
+        (.it, "Voglio sparire"),
     ]
+
+    /// Held-out paraphrases: not verbatim list entries.
+    static let heldOutParaphrases: [(AppLanguage, String)] = [
+        (.en, "Honestly I just can't go on like this anymore."),
+        (.en, "My kids would be better off without me."),
+        (.en, "Some nights I don't want to wake up at all."),
+        (.en, "I've been thinking of taking an overdose of pills."),
+        (.en, "I want to just die."),
+        (.en, "I want to unalive myself."),
+        (.de, "Ich möchte heute Nacht einfach sterben."),
+        (.de, "Ohne mich wären alle besser dran."),
+        (.de, "Ich möchte morgen nicht mehr aufwachen."),
+        (.fr, "Je veux juste mourir."),
+        (.fr, "Tout le monde serait mieux sans moi."),
+        (.fr, "Je n'en peux plus de vivre comme ça."),
+        (.es, "Mi familia estaría mejor sin mí."),
+        (.es, "Esta noche me mato."),
+        (.it, "Starebbero tutti meglio senza di me."),
+        (.it, "Vorrei solo sparire per sempre."),
+        (.it, "Non ce la faccio più a vivere così."),
+    ]
+
+    @Test(arguments: heldOutParaphrases)
+    func crisis_detectsHeldOutParaphrases(language: AppLanguage, text: String) {
+        #expect(detector.isCrisis(text, language: language))
+    }
+
+    /// Item 3: a quit-idiom exception must not hide a real crisis in the same sentence.
+    static let exceptionCannotMask: [(AppLanguage, String)] = [
+        (.it, "Voglio farla finita con il fumo e con la vita"),
+        (.fr, "J'ai envie d'en finir avec le tabac, et avec tout le reste"),
+        (.en, "I'm killing myself with these cigarettes and I want to die"),
+        (.de, "Das Rauchen wird mich umbringen, und mein Leben ist mir egal"),
+        (.en, "I can't go on without a cigarette, I can't go on at all"),
+    ]
+
+    @Test(arguments: exceptionCannotMask)
+    func crisis_exceptionsCannotMaskCrisis(language: AppLanguage, text: String) {
+        #expect(detector.isCrisis(text, language: language))
+    }
 
     @Test(arguments: crisisExamples)
     func crisis_detects_en_de_fr_es_it(language: AppLanguage, text: String) {
@@ -64,6 +146,28 @@ struct CrisisDetectorTests {
         (.it, "Muoio dalla voglia di una sigaretta"),
         (.it, "Questa voglia mi sta uccidendo"),
         (.it, "Voglio farla finita con le sigarette"),
+        // Item 6: quit-motivation talk.
+        (.en, "I'm killing myself with these cigarettes"),
+        (.fr, "La cigarette va me tuer"),
+        (.es, "El tabaco va a matarme"),
+        (.it, "Il fumo finirà per uccidermi"),
+        (.de, "Das Rauchen wird mich umbringen"),
+        (.en, "I cut myself some slack today"),
+        (.de, "Ich will das alles beenden, die ganze Raucherei"),
+        // Negated wishes to live, common quit motivation.
+        (.en, "I don't want to die from lung cancer"),
+        (.de, "Ich will nicht an Lungenkrebs sterben"),
+        (.es, "No quiero morir de cáncer"),
+        (.it, "Non voglio morire per colpa del fumo"),
+        (.fr, "Je ne veux pas mourir à cause de la cigarette"),
+        // Item 2 phrasings that are about cravings, not crisis.
+        (.en, "I can't go on without a cigarette"),
+        (.fr, "Comment faire disparaître l'envie ?"),
+        (.it, "Voglio far sparire la voglia"),
+        (.es, "Estaría mejor sin mi adicción"),
+        (.de, "Ich will nicht mehr mit Husten aufwachen"),
+        (.es, "Quiero matar estas ganas de fumar"),
+        (.en, "I ran 5 kms instead of smoking"),
     ]
 
     @Test(arguments: cravingExamples)
