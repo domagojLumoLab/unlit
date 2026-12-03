@@ -8,20 +8,23 @@ import UIKit
 @MainActor
 @Observable
 final class AppCoordinator {
-    var flow: AppFlow = .onboarding
+    var flow: AppFlow = .loading
     let onboarding = OnboardingCoordinator()
     let main = MainCoordinator()
 
     @ObservationIgnored let environment: AppEnvironment
     @ObservationIgnored private let clock: () -> Date
     @ObservationIgnored private let foreground: AnyPublisher<Void, Never>
+    @ObservationIgnored private let scheduleBackgroundRefresh: () -> Void
     @ObservationIgnored private var warmUp: AnyCancellable?
+    @ObservationIgnored private var bound = false
     @ObservationIgnored private var started = false
     private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "app")
 
     init(
         environment: AppEnvironment,
         clock: @escaping () -> Date = { Date() },
+        scheduleBackgroundRefresh: (() -> Void)? = nil,
         foreground: AnyPublisher<Void, Never> = NotificationCenter.default
             .publisher(for: UIApplication.willEnterForegroundNotification)
             .map { _ in () }
@@ -30,23 +33,40 @@ final class AppCoordinator {
         self.environment = environment
         self.clock = clock
         self.foreground = foreground
+        let scheduler = environment.scheduler
+        self.scheduleBackgroundRefresh = scheduleBackgroundRefresh ?? { scheduler.scheduleBackgroundRefresh() }
         onboarding.onFinish = { Self.log.info("Onboarding finished; profile assembly arrives in Task 10") }
     }
 
+    /// Decides the flow. A store or decode error is never read as "no profile": it blocks on
+    /// `.storageError` (Retry re-runs this), so onboarding cannot overwrite a real profile and no
+    /// refresh runs against an unreadable store.
     func start() async {
-        if !started {
-            started = true
-            environment.scheduler.bindAutoRefresh(foreground: foreground, profileChanges: environment.profileChanges)
-            startModelWarmUp()
+        if flow == .storageError { flow = .loading }
+        let profile: QuitProfile?
+        do {
+            profile = try await environment.profiles.load()
+        } catch {
+            Self.log.error("Loading the profile failed: \(String(describing: error))")
+            flow = .storageError
+            return
         }
-        let profile = try? await environment.profiles.load()
+        bindLaunchServicesOnce()
         flow = profile == nil ? .onboarding : .main
         // Notification permission and the first refresh wait for the end of onboarding.
         if profile != nil {
+            scheduleBackgroundRefresh()
             let scheduler = environment.scheduler
             let now = clock()
             Task { await scheduler.refresh(now: now) }
         }
+    }
+
+    private func bindLaunchServicesOnce() {
+        guard !bound else { return }
+        bound = true
+        environment.scheduler.bindAutoRefresh(foreground: foreground, profileChanges: environment.profileChanges)
+        startModelWarmUp()
     }
 
     func finishOnboarding(_ profile: QuitProfile) async {
@@ -58,6 +78,7 @@ final class AppCoordinator {
         }
         environment.publishProfileChange(profile)
         flow = .main
+        scheduleBackgroundRefresh()
         await environment.scheduler.refresh(now: clock())
     }
 

@@ -36,7 +36,7 @@ protocol ModelFetcher: Sendable {
 final class ModelDownloadService: ModelDownloading {
     static let requiredFreeSpace: Int64 = 3_000_000_000
     static let defaultRepo = "mlx-community/gemma-4-e2b-it-4bit"
-    private static let completionMarker = ".download-complete"
+    static let completionMarker = ".download-complete"
 
     private let fetcher: any ModelFetcher
     private let fileManager: FileManager

@@ -1,7 +1,7 @@
 import Foundation
 
 enum AppFlow: Equatable {
-    case onboarding, main
+    case loading, onboarding, main, storageError
 }
 
 enum OnboardingStep: Hashable {

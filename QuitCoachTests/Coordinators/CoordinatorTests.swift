@@ -19,7 +19,8 @@ extension AppEnvironment {
         profile: QuitProfile? = nil,
         center: FakeNotificationCenter = FakeNotificationCenter(),
         model: ScriptedCoachModel = ScriptedCoachModel(tokens: ["ok"]),
-        downloader: FakeModelDownloader = FakeModelDownloader()
+        downloader: FakeModelDownloader = FakeModelDownloader(),
+        profiles: (any ProfileStore)? = nil
     ) -> AppEnvironment {
         let store = InMemoryStore(profile: profile)
         let catalog = ContentCatalog()
@@ -28,11 +29,25 @@ extension AppEnvironment {
             crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE"
         )
         return AppEnvironment(
-            profiles: store, journal: store, messages: store, notifications: center,
+            profiles: profiles ?? store, journal: store, messages: store, notifications: center,
             catalog: catalog, language: .en, coachService: coach, modelDownload: downloader,
-            defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!
+            defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
+            debounceInterval: .milliseconds(10)
         )
     }
+}
+
+/// Profile store whose `load` throws; counts writes.
+actor FailingProfileStore: ProfileStore {
+    struct LoadError: Error {}
+    private(set) var saves = 0
+    var failing = true
+    func setFailing(_ value: Bool) { failing = value }
+    func load() throws -> QuitProfile? {
+        if failing { throw LoadError() }
+        return nil
+    }
+    func save(_ profile: QuitProfile) { saves += 1 }
 }
 
 @MainActor
@@ -43,12 +58,66 @@ struct CoordinatorTests {
     )
 
     @Test func start_noProfile_showsOnboarding() async {
-        let center = FakeNotificationCenter()
-        let coordinator = AppCoordinator(environment: .test(center: center))
+        let coordinator = AppCoordinator(environment: .test())
+        #expect(coordinator.flow == .loading)
         await coordinator.start()
         #expect(coordinator.flow == .onboarding)
-        // No refresh (and so no permission request) before onboarding has finished.
+    }
+
+    @Test func foregroundAndProfileChange_withoutProfile_neverAsksPermissionOrUsesModel() async throws {
+        let center = FakeNotificationCenter()
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let foreground = PassthroughSubject<Void, Never>()
+        let environment = AppEnvironment.test(center: center, model: model)
+        let coordinator = AppCoordinator(environment: environment, foreground: foreground.eraseToAnyPublisher())
+        await coordinator.start()
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(300))
+        // The refresh really ran (it cleared pending messages) but asked for nothing.
+        #expect(center.removeAllCalls >= 1)
+        #expect(center.authorizationCalls == 0)
+        #expect(model.streamCalls == 0)
+    }
+
+    @Test func start_loadThrows_showsStorageError_neverWritesOrRefreshes() async throws {
+        let failing = FailingProfileStore()
+        let center = FakeNotificationCenter()
+        let foreground = PassthroughSubject<Void, Never>()
+        var backgroundSubmits = 0
+        let coordinator = AppCoordinator(
+            environment: .test(center: center, profiles: failing),
+            scheduleBackgroundRefresh: { backgroundSubmits += 1 },
+            foreground: foreground.eraseToAnyPublisher()
+        )
+        await coordinator.start()
+        #expect(coordinator.flow == .storageError)
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(await failing.saves == 0)
         #expect(center.removeAllCalls == 0)
+        #expect(center.authorizationCalls == 0)
+        #expect(backgroundSubmits == 0)
+
+        // Retry after the store recovers: no profile, no error -> onboarding.
+        await failing.setFailing(false)
+        await coordinator.start()
+        #expect(coordinator.flow == .onboarding)
+    }
+
+    @Test func start_withProfile_submitsBackgroundRefresh() async {
+        var submits = 0
+        let coordinator = AppCoordinator(environment: .test(profile: Self.profile), scheduleBackgroundRefresh: { submits += 1 })
+        await coordinator.start()
+        #expect(submits == 1)
+    }
+
+    @Test func finishOnboarding_submitsBackgroundRefresh() async {
+        var submits = 0
+        let coordinator = AppCoordinator(environment: .test(), scheduleBackgroundRefresh: { submits += 1 })
+        await coordinator.start()
+        #expect(submits == 0)
+        await coordinator.finishOnboarding(Self.profile)
+        #expect(submits == 1)
     }
 
     @Test func start_withProfile_showsMain() async {
@@ -68,7 +137,7 @@ struct CoordinatorTests {
         #expect(coordinator.flow == .main)
         #expect(try await environment.profiles.load() == Self.profile)
         #expect(received == [Self.profile])
-        #expect(center.removeAllCalls >= 1)
+        #expect(center.authorizationCalls >= 1)
         #expect(!center.items.isEmpty)
         sub.cancel()
     }
@@ -103,16 +172,23 @@ struct CoordinatorTests {
         let coordinator = MainCoordinator()
         coordinator.show(.sos)
         #expect(coordinator.sheet == .sos)
-        #expect(coordinator.path.isEmpty)
+        #expect(coordinator.activePath.isEmpty)
         coordinator.dismiss()
         #expect(coordinator.sheet == nil)
     }
 
-    @Test func main_showPushRoute_appendsToPath() {
+    @Test func main_showRoute_appendsToActiveTabPathOnly() {
         let coordinator = MainCoordinator()
+        coordinator.tab = .settings
         coordinator.show(.about)
-        #expect(coordinator.path == [.about])
+        #expect(coordinator.settingsPath == [.about])
+        #expect(coordinator.homePath.isEmpty)
+        #expect(coordinator.checkInPath.isEmpty)
         #expect(coordinator.sheet == nil)
+        coordinator.tab = .home
+        coordinator.show(.slip)
+        #expect(coordinator.homePath == [.slip])
+        #expect(coordinator.settingsPath == [.about])
     }
 
     @Test func start_modelAlreadyReady_warmsUpInBackground() async throws {

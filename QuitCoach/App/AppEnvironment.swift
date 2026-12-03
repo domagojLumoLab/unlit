@@ -27,7 +27,8 @@ struct AppEnvironment {
         language: AppLanguage,
         coachService: CoachService,
         modelDownload: any ModelDownloading,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
     ) {
         self.profiles = profiles
         self.journal = journal
@@ -39,7 +40,8 @@ struct AppEnvironment {
         self.modelDownload = modelDownload
         scheduler = MorningMessageScheduler(
             coach: coachService, profiles: profiles, journal: journal, messages: messages,
-            notifications: notifications, catalog: catalog, language: language, defaults: defaults
+            notifications: notifications, catalog: catalog, language: language, defaults: defaults,
+            debounceInterval: debounceInterval
         )
     }
 
@@ -53,21 +55,18 @@ struct AppEnvironment {
     // MARK: - Live
 
     static func live() -> AppEnvironment {
-        let store: SwiftDataStore
-        do {
-            store = try SwiftDataStore(inMemory: false)
-        } catch {
-            // The app still has to open; data of this session is not persisted.
-            // swiftlint:disable:next force_try
-            store = try! SwiftDataStore(inMemory: true)
-        }
+        // Opens the database on first use and retries; never falls back to memory (see `LazyStore`).
+        let store = LazyStore()
         let language = AppLanguage.resolve(preferred: Locale.preferredLanguages)
         let catalog = ContentCatalog()
         let repo = ModelDownloadService.defaultRepo
         let root = URL.applicationSupportDirectory.appending(path: "Models")
-        // Same folder `ModelDownloadService` writes to; loading fails (template fallback) until it is complete.
+        // Same folder `ModelDownloadService` writes to.
         let modelDirectory = root.appending(path: repo.split(separator: "/").last.map(String.init) ?? repo)
-        let model = MLXCoachModel(modelID: repo, modelDirectory: root, localModelDirectory: modelDirectory)
+        let mlx = MLXCoachModel(modelID: repo, modelDirectory: root, localModelDirectory: modelDirectory)
+        // Nothing reaches MLX until the download's completion marker exists.
+        let marker = modelDirectory.appending(path: ModelDownloadService.completionMarker).path
+        let model = ReadyGatedCoachModel(base: mlx, isReady: { FileManager.default.fileExists(atPath: marker) })
         let coach = CoachService(
             model: model, catalog: catalog, filter: SafetyFilter(), crisis: CrisisDetector(),
             language: language, regionCode: Locale.current.region?.identifier

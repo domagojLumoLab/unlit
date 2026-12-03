@@ -1,18 +1,34 @@
 import Observation
 
-/// Owns the main tab, the `NavigationStack` path and the SOS full-screen cover.
+/// Owns the main tab, one `NavigationStack` path per tab and the SOS full-screen cover.
 @MainActor
 @Observable
 final class MainCoordinator {
     var tab: MainTab = .home
-    var path: [MainRoute] = []
+    var homePath: [MainRoute] = []
+    var checkInPath: [MainRoute] = []
+    var settingsPath: [MainRoute] = []
     /// Presented as a `fullScreenCover`.
     var sheet: MainRoute?
+
+    /// The path of the tab that is on screen.
+    var activePath: [MainRoute] {
+        switch tab {
+        case .home: homePath
+        case .checkIn: checkInPath
+        case .settings: settingsPath
+        }
+    }
 
     func show(_ route: MainRoute) {
         switch route {
         case .sos: sheet = .sos
-        default: path.append(route)
+        default:
+            switch tab {
+            case .home: homePath.append(route)
+            case .checkIn: checkInPath.append(route)
+            case .settings: settingsPath.append(route)
+            }
         }
     }
 

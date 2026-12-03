@@ -14,6 +14,7 @@ final class FakeNotificationCenter: NotificationCenterClient {
     private struct State {
         var items: [Item] = []
         var removeAllCalls = 0
+        var authorizationCalls = 0
     }
 
     private let state = Mutex(State())
@@ -23,8 +24,12 @@ final class FakeNotificationCenter: NotificationCenterClient {
 
     var items: [Item] { state.withLock { $0.items } }
     var removeAllCalls: Int { state.withLock { $0.removeAllCalls } }
+    var authorizationCalls: Int { state.withLock { $0.authorizationCalls } }
 
-    func requestAuthorization() async -> Bool { authorized }
+    func requestAuthorization() async -> Bool {
+        state.withLock { $0.authorizationCalls += 1 }
+        return authorized
+    }
     func pendingIDs() async -> [String] { state.withLock { $0.items.map(\.id) } }
 
     func add(id: String, title: String, body: String, at: DateComponents) async throws {

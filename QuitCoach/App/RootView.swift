@@ -6,6 +6,12 @@ struct RootView: View {
 
     var body: some View {
         switch coordinator.flow {
+        case .loading: ProgressView()
+        case .storageError:
+            VStack(spacing: 16) {
+                Text("Podaci trenutno nisu dostupni.")
+                Button("Pokušaj ponovno") { Task { await coordinator.start() } }
+            }
         case .onboarding: OnboardingPlaceholderView(coordinator: coordinator.onboarding)
         case .main: MainPlaceholderView(coordinator: coordinator.main)
         }
@@ -38,28 +44,29 @@ private struct MainPlaceholderView: View {
     var body: some View {
         TabView(selection: $coordinator.tab) {
             Tab("Početna", systemImage: "house", value: MainTab.home) {
-                NavigationStack(path: $coordinator.path) {
+                NavigationStack(path: $coordinator.homePath) {
                     VStack(spacing: 16) {
                         Text("Početna")
                         Button("SOS") { coordinator.show(.sos) }
                     }
-                    .navigationDestination(for: MainRoute.self) { route in
-                        Text(String(describing: route))
-                    }
+                    .navigationDestination(for: MainRoute.self) { destination($0) }
                 }
             }
-            Tab("Prijava", systemImage: "checkmark.circle", value: MainTab.checkIn) { Text("Prijava") }
+            Tab("Prijava", systemImage: "checkmark.circle", value: MainTab.checkIn) {
+                NavigationStack(path: $coordinator.checkInPath) {
+                    Text("Prijava")
+                        .navigationDestination(for: MainRoute.self) { destination($0) }
+                }
+            }
             Tab("Postavke", systemImage: "gearshape", value: MainTab.settings) {
-                NavigationStack(path: $coordinator.path) {
+                NavigationStack(path: $coordinator.settingsPath) {
                     VStack(spacing: 16) {
                         Text("Postavke")
                         #if DEBUG
                         Button("Model Lab") { coordinator.show(.modelLab) }
                         #endif
                     }
-                    .navigationDestination(for: MainRoute.self) { route in
-                        destination(route)
-                    }
+                    .navigationDestination(for: MainRoute.self) { destination($0) }
                 }
             }
         }
