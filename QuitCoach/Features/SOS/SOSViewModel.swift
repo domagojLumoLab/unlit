@@ -47,7 +47,7 @@ final class SOSViewModel {
     @ObservationIgnored private let onClose: () -> Void
     @ObservationIgnored private let debounceInput: (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
     @ObservationIgnored private var exchanges = 0
-    /// Posts a VoiceOver announcement; each call is queued after the one before it.
+    /// Posts a VoiceOver announcement. Called once per update, since a second call would interrupt the first.
     @ObservationIgnored private let announcer: @MainActor (String) -> Void
     @ObservationIgnored private var stateSubscription: AnyCancellable?
     @ObservationIgnored private var inputSubscription: AnyCancellable?
@@ -151,6 +151,7 @@ final class SOSViewModel {
             isStreaming = false
             if let crisis = coach.crisisReplyIfNeeded(for: task) {
                 finish(with: crisis)
+                announcer(crisis.text)
             } else {
                 let suggestion = Self.limitSuggestion
                 streamingText = suggestion
@@ -180,7 +181,10 @@ final class SOSViewModel {
         if reply.source != .crisis, limitReached {
             let suggestion = Self.limitSuggestion
             turns.append(ChatTurn(role: .coach, text: suggestion))
-            announcer(suggestion)
+            // One announcement for both turns: a second one would cut the first off.
+            announcer("\(reply.text) \(suggestion)")
+        } else {
+            announcer(reply.text)
         }
     }
 
@@ -192,7 +196,6 @@ final class SOSViewModel {
     private func finish(with reply: CoachReply) {
         streamingText = reply.text
         turns.append(ChatTurn(role: .coach, text: reply.text))
-        announcer(reply.text)
         if reply.source == .crisis {
             crisisLine = catalog.crisisLine(regionCode: regionCode)
             isAILocked = true

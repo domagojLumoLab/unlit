@@ -134,8 +134,9 @@ struct SOSViewModelTests {
         #expect(h.vm.turns.count == 13)
         let suggestion = h.vm.turns.last?.text ?? ""
         #expect(suggestion.contains("breathe") && suggestion.contains("walk"))
-        // Both the 6th reply and the suggestion are announced, in order.
-        #expect(h.announced.texts.suffix(2) == ["Breathe.", suggestion])
+        // One combined announcement holds the 6th reply and the suggestion, in order.
+        #expect(h.announced.texts.count == 6)
+        #expect(h.announced.texts.last == "Breathe. \(suggestion)")
     }
 
     @Test func afterLimit_normalMessage_getsTemplate_withoutModel() async {

@@ -50,11 +50,10 @@ struct SOSView: View {
         .frame(minHeight: 44)
     }
 
-    /// Queued after any announcement still being spoken, so two in a row are both heard.
+    /// Default priority: an ordinary turn must not cut off other speech. Several turns from one
+    /// update arrive here as one string, so they never interrupt each other.
     static func announce(_ text: String) {
-        var spoken = AttributedString(text)
-        spoken.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(spoken).post()
+        AccessibilityNotification.Announcement(text).post()
     }
 
     private var header: some View {
