@@ -10,8 +10,8 @@ struct RootView: View {
         case .loading: ProgressView()
         case .storageError:
             VStack(spacing: 16) {
-                Text("Podaci trenutno nisu dostupni.")
-                Button("Pokušaj ponovno") { Task { await coordinator.start() } }
+                Text("Your data is not available right now.")
+                Button("Try again") { Task { await coordinator.start() } }
             }
         case .onboarding:
             OnboardingFlowView(coordinator: coordinator.onboarding, viewModel: coordinator.onboardingViewModel)

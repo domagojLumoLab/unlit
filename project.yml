@@ -4,6 +4,9 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: en
+  # knownRegions = en, de, fr, es, it (+ Base): XcodeGen cannot express it, so the script patches it in.
+  postGenCommand: tools/set-known-regions.sh
 
 settings:
   base:
@@ -35,6 +38,7 @@ targets:
     info:
       path: QuitCoach/Info.plist
       properties:
+        CFBundleDevelopmentRegion: en
         BGTaskSchedulerPermittedIdentifiers:
           - com.lumolab.quitcoach.refresh
         UIBackgroundModes:
@@ -52,6 +56,9 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Unlit
     dependencies:
       - package: MLXSwiftLM
         product: MLXLLM
@@ -67,6 +74,16 @@ targets:
     platform: iOS
     sources:
       - QuitCoachTests
+      # The raw catalogs, so LocalizationTests can read their JSON (the app bundle only has the
+      # compiled .strings files).
+      - path: QuitCoach/Resources/Localizable.xcstrings
+        buildPhase:
+          copyFiles:
+            destination: resources
+      - path: QuitCoach/Resources/InfoPlist.xcstrings
+        buildPhase:
+          copyFiles:
+            destination: resources
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

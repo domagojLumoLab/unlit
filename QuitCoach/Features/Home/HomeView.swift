@@ -56,10 +56,13 @@ struct HomeView: View {
         let money = snapshot.moneySaved.formatted(.currency(code: viewModel.profile.currencyCode))
         return VStack(spacing: 20) {
             VStack(spacing: 4) {
-                Text(snapshot.daysSmokeFree, format: .number)
+                let days = CountSentence.split(
+                    String(localized: "\(snapshot.daysSmokeFree) days smoke-free", comment: "Shown as a large number with this text under it."),
+                    count: snapshot.daysSmokeFree)
+                Text(verbatim: days.number)
                     .font(.system(size: 72, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
-                Text("days smoke-free")
+                Text(verbatim: days.caption)
                     .font(.headline)
                     .foregroundStyle(.secondary)
                 Text(duration(hours: snapshot.hoursSmokeFree))
@@ -68,7 +71,10 @@ struct HomeView: View {
             }
             HStack(spacing: 12) {
                 stat(value: money, label: String(localized: "saved"))
-                stat(value: snapshot.cigarettesNotSmoked.formatted(), label: String(localized: "cigarettes not smoked"))
+                let notSmoked = CountSentence.split(
+                    String(localized: "\(snapshot.cigarettesNotSmoked) cigarettes not smoked", comment: "Shown as a number with this text under it."),
+                    count: snapshot.cigarettesNotSmoked)
+                stat(value: notSmoked.number, label: notSmoked.caption)
             }
             if let fact = viewModel.nextFact {
                 Button(action: viewModel.openRecoveryTimeline) {

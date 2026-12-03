@@ -8,10 +8,13 @@ struct PreparationView: View {
     var body: some View {
         VStack(spacing: 20) {
             VStack(spacing: 4) {
-                Text(viewModel.daysUntilQuit ?? 0, format: .number)
+                let days = CountSentence.split(
+                    String(localized: "\(viewModel.daysUntilQuit ?? 0) days until your quit date", comment: "Shown as a large number with this text under it."),
+                    count: viewModel.daysUntilQuit ?? 0)
+                Text(verbatim: days.number)
                     .font(.system(size: 72, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
-                Text("days until your quit date")
+                Text(verbatim: days.caption)
                     .font(.headline)
                     .foregroundStyle(.secondary)
             }

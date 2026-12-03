@@ -66,6 +66,7 @@ struct MorningMessageSchedulerTests {
         #expect(items.allSatisfy { $0.at.hour == 8 && $0.at.minute == 0 })
         #expect(items.map(\.at.day) == [3, 4, 5, 6, 7, 8, 9])
         #expect(items.allSatisfy { $0.body == "Good morning. Keep going today." })
+        #expect(items.allSatisfy { $0.title == "Unlit" })
         let stored = try await h.store.messages(from: .distantPast, to: .distantFuture)
         #expect(stored.count == 7)
         #expect(stored.allSatisfy { $0.isAIGenerated })

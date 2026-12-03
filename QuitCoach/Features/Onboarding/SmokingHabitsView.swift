@@ -25,7 +25,7 @@ struct SmokingHabitsView: View {
                     Text(String(localized: "Price per pack"))
                     Spacer()
                     TextField(
-                        String(localized: "0.00"),
+                        String(localized: "0.00", comment: "Placeholder for a price; use the local decimal separator."),
                         text: Binding(get: { viewModel.packPriceText }, set: { viewModel.setPackPriceText($0) })
                     )
                     .keyboardType(.decimalPad)

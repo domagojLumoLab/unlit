@@ -57,7 +57,7 @@ struct EveningReminderTests {
         #expect(!item.id.hasPrefix("morning-"))
         #expect(item.repeats)
         #expect(item.at == DateComponents(hour: 21, minute: 0))
-        #expect(item.title == "Quit Coach")
+        #expect(item.title == "Unlit")
         #expect(!item.body.isEmpty)
     }
 

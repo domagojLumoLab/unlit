@@ -20,7 +20,7 @@ struct EveningReminder: Sendable {
         do {
             try await notifications.addDaily(
                 id: Self.requestID,
-                title: "Quit Coach",
+                title: MorningMessageScheduler.notificationTitle,
                 body: String(localized: "How was your day? Take a minute for your evening check-in."),
                 at: reminders.eveningTime
             )

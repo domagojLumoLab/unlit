@@ -8,7 +8,7 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Quit Coach")
+                    Text(verbatim: "Unlit")
                         .font(.title2.weight(.semibold))
                     Text("Version \(content.versionText)")
                         .foregroundStyle(.secondary)

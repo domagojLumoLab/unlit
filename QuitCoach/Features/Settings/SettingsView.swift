@@ -147,7 +147,7 @@ struct SettingsView: View {
             .foregroundStyle(.primary)
             #if DEBUG
             Button { viewModel.openModelLab() } label: {
-                Text("Model Lab")
+                Text(verbatim: "Model Lab")
                     .frame(minHeight: 44, alignment: .leading)
             }
             #endif
