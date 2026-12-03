@@ -46,8 +46,10 @@ struct SafetyTerms: Decodable, Sendable {
         let crisisObjects: [String]
         /// Suicide method words ("pills", "rope", "exhaust", …), same role as `crisisObjects`.
         let crisisMethods: [String]
-        /// Words that may remain in a sentence after an exception is stripped ("I", "la",
-        /// "really") without making it a crisis. Anything else left over is a crisis.
+        /// The only words that may stand anywhere in a message next to one of THIS language's
+        /// exceptions ("I", "la", "really") without making it a crisis. Never merged across
+        /// languages, and never a word with crisis meaning in any supported language (death,
+        /// wanting, approval, timing: "die", "will", "veux", "okay", …).
         let crisisExceptionFiller: [String]
         /// Words that `{smoke}` stands for.
         let smoking: [String]

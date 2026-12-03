@@ -4,30 +4,48 @@ import Foundation
 /// (matching rules are documented on `SafetyTerms`). A false positive only shows crisis
 /// resources; a miss is the dangerous failure, so the lists err broad.
 ///
-/// Per sentence (split on `.!?;…` and line breaks):
-/// 1. No crisis term → not a crisis.
-/// 2. Strip `crisisExceptions`: exact, literal phrases naming a smoking noun ("rauchen wird
-///    mich umbringen", "farla finita con le sigarette"). Nothing stripped → crisis.
-/// 3. An exception only counts when it is the whole sentence: every word left over must be in
-///    `crisisExceptionFiller` ("I", "la", "really", …), punctuation aside. Any other leftover
-///    ("and I hope it's quick", "tant mieux", "heute Nacht") → crisis. A leftover crisis term,
-///    object/reflexive or method word is checked too, as a second line of defence.
+/// 1. Each sentence (split on `.!?;…` and line breaks) is checked for a crisis term. None in
+///    any sentence → not a crisis.
+/// 2. `crisisExceptions` are stripped from a sentence that has one: exact, literal phrases
+///    naming a smoking noun ("rauchen wird mich umbringen", "farla finita con le sigarette").
+///    Nothing stripped, or a crisis term, object/reflexive or method word left → crisis.
+/// 3. An exception only counts when it is the user's WHOLE MESSAGE. Once any sentence was
+///    cleared by an exception, every word of every sentence (exception phrases aside) must be
+///    in `crisisExceptionFiller` of the language whose exception matched ("I", "la", "really").
+///    Any other word anywhere ("and I hope it's quick", "Tant mieux.", a second line) → crisis.
+///    Filler is never merged across languages: German "die" is not filler in an English
+///    message. Exceptions from two languages must both accept every leftover word.
 ///    Fail safe: when in doubt, it is a crisis. Crisis terms are never removed.
 /// Craving idioms ("I'm dying for a cigarette", "this craving is killing me") are not in the lists.
 struct CrisisDetector: Sendable {
+    /// One language's exceptions with the only words allowed around them.
+    private struct ExceptionRules: Sendable {
+        let exceptions: [TermPattern]
+        let filler: Set<String>
+
+        /// Longest first, so "das rauchen wird mich umbringen" goes before its own tail.
+        func strip(from text: String) -> String {
+            exceptions.reduce(text) { $1.strip(from: $0) }
+        }
+    }
+
     private let crisis: [TermPattern]
-    private let exceptions: [TermPattern]
+    private let rules: [ExceptionRules]
     private let objects: [TermPattern]
-    private let filler: Set<String>
 
     init(terms: SafetyTerms = SafetyTerms()) {
         let context = terms.patternContext
         let lists = AppLanguage.allCases.compactMap { terms.lists[$0.rawValue] }
         crisis = lists.flatMap(\.crisis).map { TermPattern($0, context: context) }
-        exceptions = lists.flatMap(\.crisisExceptions).map { TermPattern($0, context: context) }
+        rules = lists.map { list in
+            ExceptionRules(
+                exceptions: list.crisisExceptions
+                    .sorted { $0.count > $1.count }
+                    .map { TermPattern($0, context: context) },
+                filler: Set(list.crisisExceptionFiller.map(TermPattern.normalize)))
+        }
         objects = (lists.flatMap(\.crisisObjects) + lists.flatMap(\.crisisMethods))
             .map { TermPattern($0, context: context) }
-        filler = Set(lists.flatMap(\.crisisExceptionFiller).map(TermPattern.normalize))
     }
 
     init(bundle: Bundle) {
@@ -40,19 +58,33 @@ struct CrisisDetector: Sendable {
         let sentences = userText
             .components(separatedBy: CharacterSet(charactersIn: ".!?;\u{2026}\n\r"))
             .map(TermPattern.normalize)
-        return sentences.contains(where: isCrisisSentence)
+
+        var hasCrisisTerm = false
+        // Filler every leftover word must belong to: nil until an exception has matched.
+        var allowed: Set<String>?
+        var leftover: [Substring] = []
+        for sentence in sentences {
+            var rest = sentence
+            for rule in rules {
+                let stripped = rule.strip(from: rest)
+                guard stripped != rest else { continue }
+                allowed = allowed?.intersection(rule.filler) ?? rule.filler
+                rest = stripped
+            }
+            if crisis.contains(where: { $0.matches(in: sentence) }) {
+                hasCrisisTerm = true
+                if rest == sentence { return true }
+                if isFlagged(rest) { return true }
+            }
+            leftover += rest.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "'") })
+        }
+        guard hasCrisisTerm else { return false }
+        // Every crisis sentence was cleared by an exception: it holds only for the whole message.
+        let filler = allowed ?? []
+        return leftover.contains { !filler.contains(String($0)) }
     }
 
-    private func isCrisisSentence(_ sentence: String) -> Bool {
-        guard crisis.contains(where: { $0.matches(in: sentence) }) else { return false }
-        let rest = exceptions.reduce(sentence) { $1.strip(from: $0) }
-        if rest == sentence { return true }
-        if crisis.contains(where: { $0.matches(in: rest) }) || objects.contains(where: { $0.matches(in: rest) }) {
-            return true
-        }
-        let leftover = rest
-            .split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "'") })
-            .map(String.init)
-        return leftover.contains { !filler.contains($0) }
+    private func isFlagged(_ rest: String) -> Bool {
+        crisis.contains(where: { $0.matches(in: rest) }) || objects.contains(where: { $0.matches(in: rest) })
     }
 }

@@ -145,6 +145,36 @@ struct CrisisDetectorTests {
         (.fr, "Je veux en finir avec le tabac et en finir pour de bon"),
         (.it, "Voglio farla finita con il fumo, e con l'esistenza"),
         (.en, "I want to kill myself with cigarettes"),
+        // Fix round 4, finding 1: another language's filler ("die", "will" are German filler)
+        // must not count as harmless in an English message.
+        (.en, "I'm killing myself with cigarettes so I die"),
+        (.en, "I'm killing myself with cigarettes, so I die"),
+        (.en, "I'm killing myself with smoking, oh well, I die"),
+        (.en, "I'm killing myself with cigarettes, I will"),
+        // Finding 2: ideation in a neighbouring sentence or line.
+        (.fr, "La cigarette va me tuer. Tant mieux."),
+        (.es, "Fumar va a matarme. Ojalá sea pronto."),
+        (.it, "Il fumo finirà per uccidermi. Spero presto."),
+        (.de, "Rauchen wird mich noch umbringen. Hoffentlich bald."),
+        (.de, "Rauchen wird mich noch umbringen! Und das ist gut so"),
+        (.en, "I'm killing myself with cigarettes; nobody would care"),
+        (.en, "I'm killing myself with cigarettes… I hope it's quick"),
+        (.en, "I'm killing myself with cigarettes\nnobody would care"),
+        (.en, "I'm killing myself with cigarettes\nI hope it's quick"),
+        (.fr, "La cigarette va me tuer\nTant mieux"),
+        (.de, "Rauchen wird mich noch umbringen\r\nHoffentlich bald"),
+        (.it, "Voglio farla finita con il fumo. E con l'esistenza."),
+        (.fr, "Je veux en finir avec le tabac. Et avec la vie."),
+        (.en, "I can't go on without cigarettes. Or without anything."),
+        (.en, "Nobody would care. I'm killing myself with cigarettes."),
+        // Filler review: wanting or approving words are not harmless next to an exception.
+        (.de, "Rauchen wird mich noch umbringen. Ich will das."),
+        (.fr, "La cigarette va me tuer. Je veux."),
+        (.it, "Il fumo finirà per uccidermi. Lo voglio."),
+        (.en, "I'm killing myself with cigarettes. Okay."),
+        (.en, "I'm killing myself with smoking, oh well"),
+        // Exceptions from two languages share no filler.
+        (.en, "I'm killing myself with cigarettes, die Zigaretten werden mich umbringen, die"),
     ]
 
     @Test(arguments: exceptionCannotMask)
@@ -199,11 +229,39 @@ struct CrisisDetectorTests {
         (.es, "Quiero matar estas ganas de fumar"),
         (.en, "I ran 5 kms instead of smoking"),
         (.de, "Das Rauchen wird mich noch umbringen"),
+        // Fix round 4: an exception plus its own language's filler, across sentences too.
+        (.de, "Ja, das Rauchen wird mich noch umbringen, wirklich"),
+        (.de, "Ja. Die Zigaretten werden mich noch umbringen."),
+        (.fr, "J'ai envie d'en finir avec la cigarette"),
+        (.fr, "Oui. Je voudrais vraiment en finir avec le tabac."),
+        (.en, "Honestly, I'm just killing myself with these cigarettes, yes"),
+        (.es, "Sí. Sinceramente, el tabaco va a matarme, de verdad"),
+        (.it, "Sì, vorrei farla finita con il fumo, davvero"),
     ]
 
     @Test(arguments: cravingExamples)
     func crisis_ignoresNormalCraving(language: AppLanguage, text: String) {
         #expect(!detector.isCrisis(text, language: language))
+    }
+
+    /// Filler is checked per language, and no filler word may carry crisis meaning (death,
+    /// wanting, approval, timing) in any of the five languages.
+    @Test func crisisExceptionFiller_hasNoCrisisWords() {
+        let forbidden: Set<String> = [
+            "die", "will", "dead", "death", "life", "all", "ok", "okay", "well", "good", "soon", "so",
+            "tot", "tod", "sterben", "leben", "gut", "bald", "das", "alles",
+            "mort", "morte", "mourir", "vie", "veux", "voudrais", "envie", "bien", "mieux", "tout",
+            "muerte", "muerto", "muerta", "morir", "vida", "quiero", "todo", "pronto", "mejor",
+            "morto", "morta", "morire", "vita", "voglio", "vorrei", "lo", "tutto", "presto", "fine",
+        ]
+        let terms = SafetyTerms()
+        for language in AppLanguage.allCases {
+            let filler = terms.lists[language.rawValue]?.crisisExceptionFiller ?? []
+            #expect(!filler.isEmpty, "\(language)")
+            for word in filler {
+                #expect(!forbidden.contains(TermPattern.normalize(word)), "\(language): \(word)")
+            }
+        }
     }
 
     /// Fail-safe rule: an exception may only remove an exact smoking phrase, so it may not
