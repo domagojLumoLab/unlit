@@ -1,15 +1,28 @@
 import Foundation
+import Synchronization
 @testable import QuitCoach
 
 /// Test double for `CoachModel`: emits the given tokens with a fixed delay
 /// before each one and can fail after a given number of tokens.
+/// Counts calls and records the overlap of streams for concurrency tests.
 final class ScriptedCoachModel: CoachModel {
     struct ScriptedError: Error, Equatable {}
+
+    struct Calls: Sendable {
+        var load = 0
+        var stream = 0
+        var activeStreams = 0
+        var maxConcurrentStreams = 0
+        var lastSystem: String?
+        var lastUser: String?
+        var lastMaxTokens: Int?
+    }
 
     let tokens: [String]
     let tokenDelay: Duration
     let loadDelay: Duration
     let failAfter: Int?
+    private let calls = Mutex(Calls())
 
     init(
         tokens: [String],
@@ -23,16 +36,32 @@ final class ScriptedCoachModel: CoachModel {
         self.failAfter = failAfter
     }
 
+    var loadCalls: Int { calls.withLock { $0.load } }
+    var streamCalls: Int { calls.withLock { $0.stream } }
+    var maxConcurrentStreams: Int { calls.withLock { $0.maxConcurrentStreams } }
+    var lastUser: String? { calls.withLock { $0.lastUser } }
+    var lastSystem: String? { calls.withLock { $0.lastSystem } }
+
     func load() async throws {
+        calls.withLock { $0.load += 1 }
         try await Task.sleep(for: loadDelay)
     }
 
     func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
+        calls.withLock {
+            $0.stream += 1
+            $0.activeStreams += 1
+            $0.maxConcurrentStreams = max($0.maxConcurrentStreams, $0.activeStreams)
+            $0.lastSystem = system
+            $0.lastUser = user
+            $0.lastMaxTokens = maxTokens
+        }
         let tokens = Array(tokens.prefix(maxTokens))
         let tokenDelay = tokenDelay
         let failAfter = failAfter
         return AsyncThrowingStream { continuation in
             let task = Task {
+                defer { self.calls.withLock { $0.activeStreams -= 1 } }
                 do {
                     for (index, token) in tokens.enumerated() {
                         if let failAfter, index == failAfter { throw ScriptedError() }

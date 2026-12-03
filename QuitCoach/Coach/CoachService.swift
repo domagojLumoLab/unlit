@@ -1,0 +1,310 @@
+import Foundation
+import os
+import Synchronization
+
+enum CoachEvent: Equatable, Sendable {
+    case token(String)
+    case finished(CoachReply)
+}
+
+struct CoachReply: Equatable, Sendable {
+    enum Source: Equatable, Sendable { case ai, fallback, crisis }
+    var text: String
+    var source: Source
+}
+
+/// Turns a `CoachTask` into a stream of tokens followed by exactly one `.finished` reply.
+///
+/// - Crisis in the person's text: the model is never called; the crisis template plus the
+///   regional crisis line is returned (`.crisis`).
+/// - Tokens are forwarded as they arrive, but the whole reply is checked by `SafetyFilter`
+///   at the end. A blocked, empty or failed reply, a missing model, or no `.finished` within
+///   `timeout` yields a template (`.fallback`); the UI replaces the streamed text with it.
+final class CoachService: Sendable {
+    static let maxTokens = 200
+    static let warmupMaxTokens = 4
+
+    private let model: (any CoachModel)?
+    private let catalog: ContentCatalog
+    private let filter: SafetyFilter
+    private let crisis: CrisisDetector
+    private let language: AppLanguage
+    private let regionCode: String?
+    private let timeout: Duration
+    private let builder = PromptBuilder()
+    private let warmup = Mutex(WarmupState.idle)
+    private let fallbackCounter = Mutex(0)
+    private static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "coach")
+
+    private enum WarmupState {
+        case idle
+        case running(Task<Void, Never>)
+        case done
+    }
+
+    /// `regionCode` picks the crisis line; pass `Locale.current.region?.identifier` at the call site.
+    init(
+        model: (any CoachModel)?,
+        catalog: ContentCatalog,
+        filter: SafetyFilter,
+        crisis: CrisisDetector,
+        language: AppLanguage,
+        regionCode: String?,
+        timeout: Duration = .seconds(20)
+    ) {
+        self.model = model
+        self.catalog = catalog
+        self.filter = filter
+        self.crisis = crisis
+        self.language = language
+        self.regionCode = regionCode
+        self.timeout = timeout
+    }
+
+    // MARK: - Warm-up
+
+    /// Loads the model and runs one short throw-away generation, so the first real reply
+    /// is fast (cold first token 8.9 s vs warm 0.6–0.8 s on iPhone 14). Errors are logged,
+    /// never thrown. Concurrent callers share one warm-up; after a successful load it never
+    /// runs again. A failed load leaves it retryable.
+    func prepare() async {
+        guard let model else { return }
+        let task: Task<Void, Never>? = warmup.withLock { state in
+            switch state {
+            case .done:
+                return nil
+            case .running(let task):
+                return task
+            case .idle:
+                // Created under the lock, so the task cannot finish before `.running` is stored.
+                let task = Task { await self.warmUp(model) }
+                state = .running(task)
+                return task
+            }
+        }
+        await task?.value
+    }
+
+    private func warmUp(_ model: any CoachModel) async {
+        do {
+            try await model.load()
+        } catch {
+            Self.log.error("Warm-up load failed: \(String(describing: error))")
+            warmup.withLock { $0 = .idle }
+            return
+        }
+        do {
+            let stream = model.stream(system: builder.system(language: language), user: "Hi", maxTokens: Self.warmupMaxTokens)
+            for try await _ in stream {}
+        } catch {
+            Self.log.error("Warm-up generation failed: \(String(describing: error))")
+        }
+        warmup.withLock { $0 = .done }
+    }
+
+    /// Waits for a warm-up already in flight; never starts one.
+    private func awaitWarmupInFlight() async {
+        let task: Task<Void, Never>? = warmup.withLock { state in
+            if case .running(let task) = state { return task }
+            return nil
+        }
+        await task?.value
+    }
+
+    // MARK: - Run
+
+    func run(_ task: CoachTask) -> AsyncStream<CoachEvent> {
+        AsyncStream { continuation in
+            let work = Task {
+                let reply = await self.reply(to: task, continuation: continuation)
+                continuation.yield(.finished(reply))
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in work.cancel() }
+        }
+    }
+
+    private func reply(to task: CoachTask, continuation: AsyncStream<CoachEvent>.Continuation) async -> CoachReply {
+        if let text = task.userText, crisis.isCrisis(text, language: language) {
+            return crisisReply()
+        }
+        guard let model else { return fallbackReply(for: task) }
+
+        let prompt = builder.user(for: task, language: language)
+        let system = builder.system(language: language)
+        let race = Race()
+        let work = Task {
+            await self.awaitWarmupInFlight()
+            do {
+                try await model.load()
+                var text = ""
+                for try await token in model.stream(system: system, user: prompt.text, maxTokens: Self.maxTokens) {
+                    guard race.emit(token, to: continuation) else { return }
+                    text += token
+                }
+                race.resolve(.completed(text))
+            } catch {
+                race.resolve(.failed(String(describing: error)))
+            }
+        }
+        let timer = Task { [timeout] in
+            do {
+                try await Task.sleep(for: timeout)
+                race.resolve(.timedOut)
+            } catch {}
+        }
+        let outcome = await withTaskCancellationHandler {
+            await race.value()
+        } onCancel: {
+            race.resolve(.failed("cancelled"))
+        }
+        work.cancel()
+        timer.cancel()
+
+        switch outcome {
+        case .completed(let raw):
+            let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
+                Self.log.notice("Empty model reply, using fallback")
+                return fallbackReply(for: task)
+            }
+            if case .blocked(let reason) = filter.check(reply: text, language: language, allowedNumbers: prompt.allowedNumbers) {
+                Self.log.notice("Reply blocked: \(reason)")
+                return fallbackReply(for: task)
+            }
+            return CoachReply(text: text, source: .ai)
+        case .failed(let error):
+            Self.log.error("Generation failed: \(error)")
+            return fallbackReply(for: task)
+        case .timedOut:
+            Self.log.error("Generation timed out")
+            return fallbackReply(for: task)
+        }
+    }
+
+    // MARK: - Templates
+
+    private func nextIndex() -> Int {
+        fallbackCounter.withLock { value in
+            defer { value &+= 1 }
+            return value
+        }
+    }
+
+    private func crisisReply() -> CoachReply {
+        let line = catalog.crisisLine(regionCode: regionCode)
+        let template = catalog.fallback(.crisis, language: language, index: nextIndex())
+        let text = template.contains("{phone}")
+            ? template.replacingOccurrences(of: "{phone}", with: line.phone)
+            : "\(template) \(line.name): \(line.phone)"
+        return CoachReply(text: text, source: .crisis)
+    }
+
+    private func fallbackReply(for task: CoachTask) -> CoachReply {
+        let text: String
+        switch task {
+        case let .morning(snapshot, profile, fact):
+            let template = catalog.fallback(.morning, language: language, index: snapshot.daysSmokeFree)
+            let reason = profile.reasons.first?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .trimmingCharacters(in: CharacterSet(charactersIn: ".!?;,:"))
+            text = Self.render(template, values: [
+                "day": "\(snapshot.daysSmokeFree)",
+                "money": CoachFormat.money(snapshot.moneySaved, currencyCode: profile.currencyCode, language: language),
+                "reason": reason,
+                "fact": fact?.text(in: language),
+            ])
+        case .craving:
+            text = catalog.fallback(.craving, language: language, index: nextIndex())
+        case .evening:
+            text = catalog.fallback(.eveningGood, language: language, index: nextIndex())
+        }
+        return CoachReply(text: text, source: .fallback)
+    }
+
+    /// Substitutes `{key}` placeholders. A sentence whose placeholder has no value (nil or
+    /// empty) is dropped whole, so no dangling "Your reason: ." or double spaces remain.
+    static func render(_ template: String, values: [String: String?]) -> String {
+        var sentences: [String] = []
+        var current = ""
+        let characters = Array(template)
+        for (index, character) in characters.enumerated() {
+            current.append(character)
+            let next = index + 1 < characters.count ? characters[index + 1] : nil
+            if ".!?".contains(character), next?.isWhitespace ?? true {
+                sentences.append(current)
+                current = ""
+            }
+        }
+        sentences.append(current)
+
+        return sentences.compactMap { sentence -> String? in
+            var result = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !result.isEmpty else { return nil }
+            for (key, value) in values where result.contains("{\(key)}") {
+                guard let value, !value.isEmpty else { return nil }
+                result = result.replacingOccurrences(of: "{\(key)}", with: value)
+            }
+            return result
+        }
+        .joined(separator: " ")
+    }
+}
+
+private extension CoachTask {
+    /// What the person typed, checked for a crisis before any generation.
+    var userText: String? {
+        switch self {
+        case .morning: nil
+        case .craving(let text, _), .evening(let text, _): text
+        }
+    }
+}
+
+/// First outcome wins: generation result, error, timeout or cancellation. Tokens are only
+/// forwarded while no outcome exists, so none can follow the final reply. The waiter does not
+/// depend on the generation task finishing, so a model that ignores cancellation (or a slow
+/// warm-up/load) cannot hold the reply past the timeout.
+private final class Race: Sendable {
+    enum Outcome: Equatable, Sendable {
+        case completed(String)
+        case failed(String)
+        case timedOut
+    }
+
+    private struct State: ~Copyable {
+        var outcome: Outcome?
+        var waiter: CheckedContinuation<Outcome, Never>?
+    }
+
+    private let state = Mutex(State())
+
+    func emit(_ token: String, to continuation: AsyncStream<CoachEvent>.Continuation) -> Bool {
+        state.withLock { state in
+            guard state.outcome == nil else { return false }
+            continuation.yield(.token(token))
+            return true
+        }
+    }
+
+    func resolve(_ outcome: Outcome) {
+        let waiter: CheckedContinuation<Outcome, Never>? = state.withLock { state in
+            guard state.outcome == nil else { return nil }
+            state.outcome = outcome
+            defer { state.waiter = nil }
+            return state.waiter
+        }
+        waiter?.resume(returning: outcome)
+    }
+
+    func value() async -> Outcome {
+        await withCheckedContinuation { continuation in
+            let ready: Outcome? = state.withLock { state in
+                if let outcome = state.outcome { return outcome }
+                state.waiter = continuation
+                return nil
+            }
+            if let ready { continuation.resume(returning: ready) }
+        }
+    }
+}

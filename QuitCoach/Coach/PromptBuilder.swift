@@ -1,0 +1,139 @@
+import Foundation
+
+struct ChatTurn: Equatable, Sendable {
+    enum Role: Equatable, Sendable { case user, coach }
+    var role: Role
+    var text: String
+}
+
+enum CoachTask: Sendable {
+    case morning(snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?)
+    case craving(userText: String, history: [ChatTurn])
+    case evening(userText: String, snapshot: ProgressSnapshot)
+}
+
+extension AppLanguage {
+    /// Locale used to format numbers and money for this language.
+    var locale: Locale { Locale(identifier: rawValue) }
+
+    /// English name used in the system prompt ("Reply only in German").
+    var englishName: String {
+        switch self {
+        case .en: "English"
+        case .de: "German"
+        case .fr: "French"
+        case .es: "Spanish"
+        case .it: "Italian"
+        }
+    }
+}
+
+/// Money and number formatting shared by prompts and fallback templates.
+enum CoachFormat {
+    /// Locale-formatted amount with currency symbol, e.g. "€18.00" (en) or "18,00 €" (de).
+    static func money(_ amount: Decimal, currencyCode: String, language: AppLanguage) -> String {
+        amount.formatted(.currency(code: currencyCode).locale(language.locale))
+    }
+
+    /// Every spelling of `amount` the model may legitimately echo.
+    static func moneyForms(_ amount: Decimal, currencyCode: String, language: AppLanguage) -> Set<String> {
+        let posix = Locale(identifier: "en_US_POSIX")
+        let plain = amount.formatted(.number.locale(posix).grouping(.never))
+        let twoDecimals = amount.formatted(.number.precision(.fractionLength(2)).locale(posix).grouping(.never))
+        let forms: Set<String> = [
+            plain,
+            plain.replacingOccurrences(of: ".", with: ","),
+            twoDecimals,
+            twoDecimals.replacingOccurrences(of: ".", with: ","),
+            money(amount, currencyCode: currencyCode, language: language),
+            amount.formatted(.number.locale(language.locale)),
+        ]
+        return forms
+    }
+
+    /// The digit runs in `text` (e.g. "72" from "After 72 hours ...").
+    static func numbers(in text: String) -> Set<String> {
+        Set(SafetyFilter.numbers(in: text).map(\.text))
+    }
+}
+
+/// Builds the system and user prompts for the coach model. The system prompt is always
+/// English (small models follow English instructions best) and names the reply language.
+struct PromptBuilder: Sendable {
+    func system(language: AppLanguage) -> String {
+        """
+        You are a warm, calm coach helping one person who has decided to quit smoking. \
+        Reply only in \(language.englishName).
+
+        Rules:
+        - Reply in 2 to 4 sentences, short and plain. Speak directly to the person, kindly.
+        - Never moralize, lecture, shame or warn. A slip is part of quitting; respond without judgment.
+        - Never suggest smoking "just one", "one last" cigarette, and never suggest they cut down instead of quitting.
+        - Never mention substitutes or aids: no nicotine, patches, gum, lozenges, sprays, vapes, \
+        e-cigarettes, snus, pouches or heated tobacco.
+        - Never invent medical or health facts. Only use the recovery fact given in the message, without changing it.
+        - Never invent numbers. Only use numbers that appear in the message.
+        - If the person asks about medication, a medical treatment or a serious symptom, answer with one \
+        sentence telling them to ask a doctor or pharmacist, and nothing else.
+        - Do not use lists, headings or emojis.
+        """
+    }
+
+    func user(for task: CoachTask, language: AppLanguage) -> (text: String, allowedNumbers: Set<String>) {
+        switch task {
+        case let .morning(snapshot, profile, fact):
+            return morning(snapshot: snapshot, profile: profile, fact: fact, language: language)
+        case let .craving(userText, history):
+            return craving(userText: userText, history: history)
+        case let .evening(userText, snapshot):
+            return evening(userText: userText, snapshot: snapshot)
+        }
+    }
+
+    private func morning(
+        snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?, language: AppLanguage
+    ) -> (text: String, allowedNumbers: Set<String>) {
+        let hours = Int(snapshot.hoursSmokeFree.rounded(.down))
+        let money = CoachFormat.money(snapshot.moneySaved, currencyCode: profile.currencyCode, language: language)
+        var lines = [
+            "Write a short good-morning message for today.",
+            "Days smoke-free: \(snapshot.daysSmokeFree) (\(hours) hours).",
+            "Cigarettes not smoked: \(snapshot.cigarettesNotSmoked).",
+            "Money saved: \(money).",
+        ]
+        var allowed: Set<String> = ["\(snapshot.daysSmokeFree)", "\(hours)", "\(snapshot.cigarettesNotSmoked)"]
+        allowed.formUnion(CoachFormat.moneyForms(snapshot.moneySaved, currencyCode: profile.currencyCode, language: language))
+        if !profile.reasons.isEmpty {
+            let reasons = profile.reasons.joined(separator: "; ")
+            lines.append("Their reasons for quitting: \(reasons).")
+            allowed.formUnion(CoachFormat.numbers(in: reasons))
+        }
+        if let fact {
+            let text = fact.text(in: language)
+            lines.append("Today's recovery fact (you may mention it, do not add other facts): \(text)")
+            allowed.formUnion(CoachFormat.numbers(in: text))
+        }
+        return (lines.joined(separator: "\n"), allowed)
+    }
+
+    /// Numbers the person typed are not allowed: echoing them could confirm an invented health claim.
+    private func craving(userText: String, history: [ChatTurn]) -> (text: String, allowedNumbers: Set<String>) {
+        var lines = ["The person is having a craving right now. Help them through the next few minutes."]
+        let recent = history.suffix(6)
+        if !recent.isEmpty {
+            lines.append("Conversation so far:")
+            lines += recent.map { "\($0.role == .user ? "Person" : "Coach"): \($0.text)" }
+        }
+        lines.append("Person: \(userText)")
+        return (lines.joined(separator: "\n"), [])
+    }
+
+    private func evening(userText: String, snapshot: ProgressSnapshot) -> (text: String, allowedNumbers: Set<String>) {
+        let lines = [
+            "This is the person's evening check-in. Reply warmly to what they wrote about their day.",
+            "Days smoke-free: \(snapshot.daysSmokeFree).",
+            "They wrote: \(userText)",
+        ]
+        return (lines.joined(separator: "\n"), ["\(snapshot.daysSmokeFree)"])
+    }
+}
