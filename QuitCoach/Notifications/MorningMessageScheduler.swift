@@ -251,16 +251,27 @@ final class MorningMessageScheduler {
 
     /// Call once during launch, before the app finishes launching.
     func registerBackgroundRefresh() {
-        // `using: nil` runs the launch handler on a background queue, so nothing here may assume the
-        // main actor: the work hops there inside `startBackgroundRefresh`.
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, using: nil) { [weak self] task in
+        let handler = makeLaunchHandler(scheduleNext: { [weak self] in self?.scheduleBackgroundRefresh() })
+        // `using: nil` runs the launch handler on a background queue. The closure is explicitly
+        // `@Sendable`: the SDK parameter is not, so a closure written in this @MainActor method would
+        // otherwise be inferred main-actor-isolated and trap on its entry executor check.
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundTaskIdentifier, using: nil) { @Sendable task in
+            handler(task)
+        }
+    }
+
+    /// The BGTask launch handler, built so tests can run it off the main actor.
+    nonisolated func makeLaunchHandler(
+        scheduleNext: @escaping @Sendable () -> Void
+    ) -> @Sendable (any BackgroundTaskProtocol) -> Void {
+        { @Sendable [weak self] task in
             let completion = BackgroundTaskCompletion(task)
             guard let self else {
                 completion.finish(success: false)
                 return
             }
             // Queue the next run first, as Apple recommends, so it survives an expiration.
-            self.scheduleBackgroundRefresh()
+            scheduleNext()
             // The expiration handler is set synchronously, before any suspension.
             task.expirationHandler = self.startBackgroundRefresh { completion.finish(success: $0) }
         }
@@ -311,10 +322,18 @@ final class OneShot: Sendable {
     }
 }
 
+/// The part of `BGTask` the launch handler uses, so it can be driven by a fake in tests.
+protocol BackgroundTaskProtocol: AnyObject {
+    var expirationHandler: (() -> Void)? { get set }
+    func setTaskCompleted(success: Bool)
+}
+
+extension BGTask: BackgroundTaskProtocol {}
+
 /// `BGTask` is not `Sendable`; `setTaskCompleted` is documented as callable from any thread.
 private struct BackgroundTaskCompletion: @unchecked Sendable {
-    let task: BGTask
-    init(_ task: BGTask) { self.task = task }
+    let task: any BackgroundTaskProtocol
+    init(_ task: any BackgroundTaskProtocol) { self.task = task }
     func finish(success: Bool) { task.setTaskCompleted(success: success) }
 }
 

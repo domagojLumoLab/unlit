@@ -262,6 +262,27 @@ struct MorningMessageSchedulerTests {
         #expect(model.streamCalls == 0)
     }
 
+    @Test func launchHandler_runsOffMainActor_withoutTrapping() async throws {
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: nil)
+        let task = FakeBackgroundTask()
+        let scheduledNext = Results()
+        let handler = h.scheduler.makeLaunchHandler { scheduledNext.add(true) }
+        // Like BGTaskScheduler with `using: nil`: a background queue, no main actor. A main-actor
+        // isolated closure would trap on entry here.
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async {
+                handler(task)
+                done.resume()
+            }
+        }
+        #expect(task.hasExpirationHandler, "set synchronously by the handler")
+        while task.completions.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(task.completions == [true])
+        #expect(scheduledNext.values == [true])
+        #expect(h.center.items.count == 7)
+    }
+
     @Test func noProfile_refreshSchedulesNothing_todayMessageNotEmpty() async {
         let h = harness(profile: nil, model: nil)
         await h.scheduler.refresh(now: Self.now)
@@ -275,4 +296,18 @@ final class Results: Sendable {
     private let lock = Mutex<[Bool]>([])
     var values: [Bool] { lock.withLock { $0 } }
     func add(_ value: Bool) { lock.withLock { $0.append(value) } }
+}
+
+final class FakeBackgroundTask: BackgroundTaskProtocol, @unchecked Sendable {
+    // Test double; every access goes through `lock`.
+    private let lock = NSLock()
+    private var handler: (() -> Void)?
+    private var recorded: [Bool] = []
+    var expirationHandler: (() -> Void)? {
+        get { lock.withLock { handler } }
+        set { lock.withLock { handler = newValue } }
+    }
+    var hasExpirationHandler: Bool { lock.withLock { handler != nil } }
+    var completions: [Bool] { lock.withLock { recorded } }
+    func setTaskCompleted(success: Bool) { lock.withLock { recorded.append(success) } }
 }
