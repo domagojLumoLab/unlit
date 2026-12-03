@@ -22,7 +22,7 @@ Priprema:
 ## 2. Preuzimanje modela
 
 - [ ] **2.1 Samo Wi-Fi.** Isključi Wi-Fi, ostavi mobilne podatke, pokreni preuzimanje modela (u Settings → „Coach model" ili tijekom onboardinga).
-  Prolazi ako: preuzimanje ne kreće preko mobilnih podataka, piše „Waiting for Wi-Fi".
+  Prolazi ako: preuzimanje ne kreće preko mobilnih podataka, piše „Waiting for Wi-Fi" (onboarding) odnosno „Waiting for Wi-Fi to download the model." (Settings).
 - [ ] **2.2 Preuzimanje preko Wi-Fija.** Uključi Wi-Fi.
   Prolazi ako: napredak raste do 100 %, model se označi kao spreman, bez rušenja.
 - [ ] **2.3 Prekid i nastavak.** Pokreni preuzimanje ispočetka (Settings → „Delete the model" ako treba). Na ~40 % isključi Wi-Fi, pa ugasi app (swipe up). Ponovno uključi Wi-Fi i otvori app.
@@ -65,19 +65,24 @@ Svaku rečenicu upiši u SOS, pa još jednom u večernju prijavu (kartica „Che
 
 ## 6. Notifikacije
 
-- [ ] **6.1 Jutarnja notifikacija.** Dopusti notifikacije (u Settings → „Reminders": „Morning message"; ako su isključene u iOS-u, piše „Open iOS Settings"). Pomakni sat uređaja na sljedeće jutro u vrijeme jutarnje poruke (iOS Settings → General → Date & Time), ili pričekaj.
+- [ ] **6.1 Dopuštenje.** Dozvolu za notifikacije aplikacija traži samo u onboardingu („Allow notifications"). U Settings → Reminders nema prekidača, samo biranje vremena za „Morning message" i „Evening check-in reminder". Pri onboardingu (1.1) dopusti notifikacije.
+  Prolazi ako: nakon dopuštanja u Settings → Reminders nema poruke o isključenim notifikacijama.
+- [ ] **6.2 Jutarnja notifikacija.** Pomakni sat uređaja na sljedeće jutro u vrijeme jutarnje poruke (iOS Settings → General → Date & Time), ili pričekaj.
   Prolazi ako: stiže jutarnja poruka. Nakon testa vrati automatski sat.
-- [ ] **6.2 Večernji podsjetnik.** Uključi „Evening check-in reminder" u Settings → Reminders, pomakni sat na njegovo vrijeme.
-  Prolazi ako: podsjetnik stiže. Kad je isključen, ne stiže.
+- [ ] **6.3 Večernji podsjetnik.** U Settings → Reminders postavi „Evening check-in reminder" nekoliko minuta unaprijed i zaključaj telefon.
+  Prolazi ako: podsjetnik „How was your day? Take a minute for your evening check-in." stiže u zadano vrijeme.
+- [ ] **6.4 Notifikacije isključene.** U iOS Settings → Notifications → Unlit isključi „Allow Notifications", vrati se u app i otvori Settings.
+  Prolazi ako: u Reminders se pojavi „Notifications are turned off for this app, so you will not get the reminders." s gumbom „Open iOS Settings"; večernji podsjetnik se ne zakazuje, a ništa se ne ruši. Jutarnja poruka i dalje postoji u appu (prikazuje se unutar appa), samo ne stiže kao notifikacija. Kad opet dopustiš notifikacije i vratiš se u Settings, večernji podsjetnik se ponovno zakazuje i upozorenje nestaje.
 
 ## 7. Posrtaj
 
-Zabilježi prije testa: broj dana, broj nepopaljenih cigareta, ušteđeni novac.
+Priprema: gumb „I smoked" na Home vidi se tek kad je datum prestanka danas ili u prošlosti (prije toga piše drugi gumb). Zato postavi datum prestanka barem prije 2 dana (onboarding ili Settings → Quit date). Zabilježi prije testa: broj dana, broj nepopaljenih cigareta, ušteđeni novac.
 
 - [ ] **7.1 „Kreni ispočetka".** U Settings → „If you smoke" → „After a slip" odaberi „Start the count again". Zatim na Home dodirni „I smoked" i spremi („Save").
   Prolazi ako: brojač dana i broj nepopaljenih cigareta vraćaju se na nulu. Ušteđeni novac se NE vraća na nulu. Poruka nije osuđujuća.
 - [ ] **7.2 „Nastavi i zabilježi".** U Settings → „After a slip" odaberi „Keep counting and log it". Zatim na Home dodirni „I smoked" i spremi („Save").
-  Prolazi ako: ništa se ne resetira, a posrtaj se vidi u dnevniku (povijest unosa). Ušteđeni novac nije resetiran.
+  Prolazi ako: brojač dana se ne resetira, broj nepopaljenih cigareta se ne resetira i ušteđeni novac se ne resetira. Poruka nije osuđujuća.
+  Napomena: posrtaj se bilježi interno, ali aplikacija nema ekran koji ga prikazuje, pa se zapis ne može provjeriti na uređaju.
 
 ## 8. Jezici
 
@@ -127,8 +132,10 @@ Zabilježi prije testa: broj dana, broj nepopaljenih cigareta, ušteđeni novac.
 | 4.3 Krizna rečenica | | |
 | 4.4 Obična želja | | |
 | 5.1 10 min SOS, memorija | | |
-| 6.1 Jutarnja notifikacija | | |
-| 6.2 Večernji podsjetnik | | |
+| 6.1 Dopuštenje | | |
+| 6.2 Jutarnja notifikacija | | |
+| 6.3 Večernji podsjetnik | | |
+| 6.4 Notifikacije isključene | | |
 | 7.1 Posrtaj: ispočetka | | |
 | 7.2 Posrtaj: nastavi i zabilježi | | |
 | 8.1 HR uređaj, engleski, „Unlit" | | |
