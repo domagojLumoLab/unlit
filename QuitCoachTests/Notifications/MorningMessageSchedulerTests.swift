@@ -100,6 +100,16 @@ struct MorningMessageSchedulerTests {
         #expect(message.date == Self.calendar.startOfDay(for: Self.now))
     }
 
+    @Test func todayMessage_withoutAI_neverCallsModel_andIsNotStored() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        let message = await h.scheduler.todayMessage(now: Self.now, allowAI: false)
+        #expect(!message.text.isEmpty)
+        #expect(model.streamCalls == 0)
+        let today = Self.calendar.startOfDay(for: Self.now)
+        #expect(try await h.store.messages(from: today, to: today).isEmpty)
+    }
+
     @Test func profileChange_regeneratesFuture() async throws {
         let model = ScriptedCoachModel(tokens: aiTokens)
         let start = Self.now.addingTimeInterval(-3 * 86400)

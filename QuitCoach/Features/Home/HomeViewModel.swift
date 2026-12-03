@@ -43,7 +43,8 @@ final class HomeViewModel {
     @ObservationIgnored private let journal: any JournalStore
     let catalog: ContentCatalog
     let language: AppLanguage
-    @ObservationIgnored private let loadTodayMessage: (Date) async -> MorningMessage?
+    /// Must never start an AI generation. `useStored` is false when the stored message may be outdated.
+    @ObservationIgnored private let loadTodayMessage: (_ now: Date, _ useStored: Bool) async -> MorningMessage?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let onRoute: (MainRoute) -> Void
@@ -51,6 +52,10 @@ final class HomeViewModel {
     @ObservationIgnored private var slips: [Slip] = []
     @ObservationIgnored private var clockSubscription: AnyCancellable?
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    @ObservationIgnored private var messageTask: Task<Void, Never>?
+    @ObservationIgnored private var currentDay: Date
+    /// A slip already in the journal whose profile save failed; a retry completes it instead of adding another.
+    @ObservationIgnored private var pendingSlip: Slip?
     private nonisolated static let log = Logger(subsystem: "com.lumolab.quitcoach", category: "home")
 
     init(
@@ -59,7 +64,7 @@ final class HomeViewModel {
         journal: any JournalStore,
         catalog: ContentCatalog,
         language: AppLanguage,
-        todayMessage: @escaping (Date) async -> MorningMessage?,
+        todayMessage: @escaping (_ now: Date, _ useStored: Bool) async -> MorningMessage?,
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
         onRoute: @escaping (MainRoute) -> Void,
@@ -75,6 +80,7 @@ final class HomeViewModel {
         self.calendar = calendar
         self.onRoute = onRoute
         self.onProfileChange = onProfileChange
+        currentDay = calendar.startOfDay(for: now())
         snapshot = ProgressCalculator.snapshot(profile: profile, slips: [], now: now(), calendar: calendar)
         recompute(at: now())
     }
@@ -90,9 +96,24 @@ final class HomeViewModel {
             Self.log.error("Loading the journal failed: \(String(describing: error))")
             saveFailed = true
         }
-        todayMessage = await loadTodayMessage(now())
         recompute(at: now())
+        // The counter and SOS never wait for the message; the card fills in when it arrives.
+        reloadMessage(useStored: true)
     }
+
+    private func reloadMessage(useStored: Bool) {
+        messageTask?.cancel()
+        let moment = now()
+        messageTask = Task { [weak self] in
+            guard let self else { return }
+            let message = await self.loadTodayMessage(moment, useStored)
+            guard !Task.isCancelled else { return }
+            self.todayMessage = message
+        }
+    }
+
+    /// Waits for a message load. For tests.
+    func waitForMessage() async { await messageTask?.value }
 
     /// Recomputes on every tick of `clock`; `now` is the tick's own date, never a cached one.
     func bind(clock: AnyPublisher<Date, Never>) {
@@ -108,11 +129,20 @@ final class HomeViewModel {
 
     func tick(_ date: Date) {
         let reached = ProgressCalculator.reachQuitDateIfNeeded(profile: profile, now: date)
-        if reached != profile {
+        let phaseFlipped = reached != profile
+        if phaseFlipped {
             profile = reached
             persistAndAnnounce(reached)
         }
         recompute(at: date)
+        let day = calendar.startOfDay(for: date)
+        if phaseFlipped {
+            currentDay = day
+            reloadMessage(useStored: false)
+        } else if day != currentDay {
+            currentDay = day
+            reloadMessage(useStored: true)
+        }
     }
 
     /// Waits for a save started by a tick (the quit date reached). For tests and shutdown.
@@ -170,22 +200,31 @@ final class HomeViewModel {
         let moment = now()
         let slipDate = date ?? moment
         guard Self.cigarettesRange.contains(cigarettes), slipDate <= moment else { return false }
-        let slip = Slip(id: UUID(), date: slipDate, cigarettes: cigarettes, trigger: trigger)
-        do {
-            try await journal.add(slip)
-        } catch {
-            Self.log.error("Saving the slip failed: \(String(describing: error))")
-            saveFailed = true
-            return false
+        let slip: Slip
+        if let pendingSlip {
+            // A retry after a failed profile save: the slip is already stored, so it is not added again.
+            slip = pendingSlip
+        } else {
+            slip = Slip(id: UUID(), date: slipDate, cigarettes: cigarettes, trigger: trigger)
+            do {
+                try await journal.add(slip)
+            } catch {
+                Self.log.error("Saving the slip failed: \(String(describing: error))")
+                saveFailed = true
+                return false
+            }
+            pendingSlip = slip
         }
-        slips.append(slip)
+        if !slips.contains(where: { $0.id == slip.id }) { slips.append(slip) }
         let updated = ProgressCalculator.applySlip(slip, to: profile)
         if updated != profile {
             guard await save(updated) else { recompute(at: now()); return false }
             profile = updated
         }
+        pendingSlip = nil
         slipMessage = catalog.fallback(.eveningSlip, language: language, index: slips.count)
         recompute(at: now())
+        reloadMessage(useStored: false)
         // Always announced: even in continue mode the slip log changes what the messages say.
         onProfileChange(profile)
         return true
@@ -208,13 +247,19 @@ final class HomeViewModel {
     func setNewQuitDate(_ date: Date) async -> Bool {
         let moment = now()
         guard QuitDateRules.isValid(date, now: moment, calendar: calendar) else { return false }
-        let updated = ProgressCalculator.setNewQuitDate(
-            calendar.startOfDay(for: date), profile: profile, now: moment, slips: slips, calendar: calendar
+        // A future day starts at its start. Today starts now (not at midnight, which would count
+        // hours already smoked through as smoke-free), so it enters the quit phase at once.
+        let isToday = QuitDateRules.dayOffset(of: date, now: moment, calendar: calendar) == 0
+        var updated = ProgressCalculator.setNewQuitDate(
+            isToday ? moment : calendar.startOfDay(for: date),
+            profile: profile, now: moment, slips: slips, calendar: calendar
         )
+        updated = ProgressCalculator.reachQuitDateIfNeeded(profile: updated, now: moment)
         guard await save(updated) else { return false }
         profile = updated
         slipMessage = nil
         recompute(at: moment)
+        reloadMessage(useStored: false)
         onProfileChange(updated)
         return true
     }

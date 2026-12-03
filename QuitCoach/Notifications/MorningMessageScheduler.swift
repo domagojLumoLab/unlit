@@ -177,13 +177,18 @@ final class MorningMessageScheduler {
     // MARK: - Today
 
     /// Today's stored message, or one generated now. Never empty, with or without notification permission.
-    func todayMessage(now: Date) async -> MorningMessage {
+    ///
+    /// - `allowAI: false` never touches the model (the Home screen uses it, so it cannot wait behind the
+    ///   model gate): the stored message, else the template for the current state, which is not stored.
+    /// - `useStored: false` skips the stored message, for after a slip or a new quit date, when a stored
+    ///   message may predate the change.
+    func todayMessage(now: Date, allowAI: Bool = true, useStored: Bool = true) async -> MorningMessage {
         let today = calendar.startOfDay(for: now)
-        if let stored = try? await messages.messages(from: today, to: today).first { return stored }
+        if useStored, let stored = try? await messages.messages(from: today, to: today).first { return stored }
         guard let profile = try? await profiles.load() else { return placeholderMessage(day: today) }
         let slips = (try? await journal.slips()) ?? []
-        let message = await generate(for: now, day: today, profile: profile, slips: slips)
-        try? await messages.replaceMessages([message])
+        let message = await generate(for: now, day: today, profile: profile, slips: slips, allowAI: allowAI)
+        if allowAI { try? await messages.replaceMessages([message]) }
         return message
     }
 

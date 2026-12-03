@@ -12,14 +12,18 @@ struct HomeView: View {
                 } else {
                     progress
                 }
-                if let message = viewModel.todayMessage {
-                    Text(message.text)
-                        .font(.body)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(16)
-                        .background(.thinMaterial, in: .rect(cornerRadius: 20))
+                Group {
+                    if let message = viewModel.todayMessage {
+                        Text(message.text)
+                            .font(.body)
+                            .multilineTextAlignment(.leading)
+                    } else {
+                        ProgressView().controlSize(.small)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(.thinMaterial, in: .rect(cornerRadius: 20))
                 if viewModel.saveFailed {
                     Text("Something could not be saved. Please try again.")
                         .font(.footnote)

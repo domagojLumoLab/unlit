@@ -24,7 +24,8 @@ struct RootView: View {
 private struct MainPlaceholderView: View {
     @Bindable var coordinator: MainCoordinator
     let environment: AppEnvironment
-    @State private var home: HomeViewModel?
+    @State private var loader: HomeLoader?
+    private var home: HomeViewModel? { loader?.viewModel }
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -32,7 +33,16 @@ private struct MainPlaceholderView: View {
             Tab("Početna", systemImage: "house", value: MainTab.home) {
                 NavigationStack(path: $coordinator.homePath) {
                     Group {
-                        if let home { HomeView(viewModel: home) } else { ProgressView() }
+                        if let home {
+                            HomeView(viewModel: home)
+                        } else if case .failed = loader?.state {
+                            VStack(spacing: 16) {
+                                Text("Your data is not available right now.")
+                                Button("Try again") { Task { await loader?.load() } }
+                            }
+                        } else {
+                            ProgressView()
+                        }
                     }
                     .navigationDestination(for: MainRoute.self) { destination($0) }
                 }
@@ -64,21 +74,26 @@ private struct MainPlaceholderView: View {
         }
     }
 
-    /// Loads the profile and builds the Home view model; the clock is the 1 Hz timer.
+    /// Builds the loader and starts it; the clock is the 1 Hz timer.
     private func makeHome() async {
-        guard home == nil, let profile = try? await environment.profiles.load() else { return }
-        let scheduler = environment.scheduler
-        let viewModel = HomeViewModel(
-            profile: profile, profiles: environment.profiles, journal: environment.journal,
-            catalog: environment.catalog, language: environment.language,
-            todayMessage: { await scheduler.todayMessage(now: $0) },
-            onRoute: { [coordinator] in coordinator.show($0) },
-            onProfileChange: environment.onProfileChange
-        )
-        await viewModel.load()
-        // Combine ↔ async: the real clock is a 1 Hz timer; tests drive the view model with a subject.
-        viewModel.bind(clock: clock.eraseToAnyPublisher())
-        home = viewModel
+        if loader == nil {
+            let scheduler = environment.scheduler
+            let clock = clock
+            loader = HomeLoader(profiles: environment.profiles) { [coordinator, environment] profile in
+                let viewModel = HomeViewModel(
+                    profile: profile, profiles: environment.profiles, journal: environment.journal,
+                    catalog: environment.catalog, language: environment.language,
+                    // Home never starts an AI generation: stored message or template only.
+                    todayMessage: { await scheduler.todayMessage(now: $0, allowAI: false, useStored: $1) },
+                    onRoute: { coordinator.show($0) },
+                    onProfileChange: environment.onProfileChange
+                )
+                // Combine ↔ async: the real clock is a 1 Hz timer; tests drive the view model with a subject.
+                viewModel.bind(clock: clock.eraseToAnyPublisher())
+                return viewModel
+            }
+        }
+        await loader?.load()
     }
 
     @ViewBuilder
