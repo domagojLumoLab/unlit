@@ -163,6 +163,7 @@ final class CoachService: Sendable {
         let prompt = builder.user(for: task, language: language)
         let system = builder.system(language: language)
         let race = Race()
+        let timeout = timeout
         let work = Task {
             await self.awaitWarmupInFlight()
             do {
@@ -172,6 +173,14 @@ final class CoachService: Sendable {
             } catch {
                 race.resolve(.failed(String(describing: error)))
                 return
+            }
+            // The timeout measures this run, not the time spent queued behind another generation:
+            // it starts once the gate is held (load included).
+            let timer = Task {
+                do {
+                    try await Task.sleep(for: timeout)
+                    race.resolve(.timedOut)
+                } catch {}
             }
             do {
                 try await model.load()
@@ -186,14 +195,9 @@ final class CoachService: Sendable {
             } catch {
                 race.resolve(.failed(String(describing: error)))
             }
+            timer.cancel()
             // Held until the model's producer has really stopped, even after a timeout or cancel.
             await self.releaseWhenIdle(model)
-        }
-        let timer = Task { [timeout] in
-            do {
-                try await Task.sleep(for: timeout)
-                race.resolve(.timedOut)
-            } catch {}
         }
         let outcome = await withTaskCancellationHandler {
             await race.value()
@@ -201,7 +205,6 @@ final class CoachService: Sendable {
             race.resolve(.failed("cancelled"))
         }
         work.cancel()
-        timer.cancel()
 
         switch outcome {
         case .completed(let raw):

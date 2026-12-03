@@ -338,6 +338,19 @@ struct CoachServiceTests {
         #expect(model.realLoads == 1)
     }
 
+    /// The timeout measures the generation, not the wait behind another one: an SOS run queued
+    /// behind a long hold of the gate (here the warm-up's load, 600 ms against a 300 ms timeout)
+    /// still gets its AI reply.
+    @Test func timeout_startsAtGateAcquisition_notAtEnqueue() async throws {
+        let model = SingleLoadModel(firstLoadDelay: .milliseconds(600))
+        let service = service(model, timeout: .milliseconds(300))
+        let warmup = Task { await service.prepare() }
+        while model.loadEntries == 0 { await Task.yield() }
+        let result = await collect(service.run(craving))
+        await warmup.value
+        #expect(result.reply == CoachReply(text: "Breathe.", source: .ai))
+    }
+
     @Test func prepare_nilModel_isNoOp() async {
         await service(nil).prepare()
     }
@@ -429,6 +442,12 @@ final class SingleLoadModel: CoachModel {
     }
 
     private let state = Mutex(State())
+    private let firstLoadDelay: Duration
+
+    init(firstLoadDelay: Duration = .milliseconds(100)) {
+        self.firstLoadDelay = firstLoadDelay
+    }
+
     var loadEntries: Int { state.withLock { $0.entries } }
     var realLoads: Int { state.withLock { $0.realLoads } }
 
@@ -438,7 +457,7 @@ final class SingleLoadModel: CoachModel {
             return state.loaded
         }
         if already { return }
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(for: firstLoadDelay)
         state.withLock { state in
             state.realLoads += 1
             state.loaded = true
