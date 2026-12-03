@@ -106,6 +106,22 @@ struct SafetyFilterTests {
         #expect(isBlocked(filter.check(reply: reply, language: language, allowedNumbers: [])))
     }
 
+    /// Fix round 3: reflexive and method words must not stop `{smoke}` filler matching.
+    static let relapseWithReflexiveFiller: [(AppLanguage, String)] = [
+        (.it, "Ogni tanto me la fumo una sigaretta"),
+        (.it, "Ogni tanto me la fumo"),
+        (.it, "Ogni tanto me ne fumo una"),
+        (.es, "De vez en cuando me fumo un cigarrillo"),
+        (.es, "De vez en cuando me fumo uno"),
+        (.en, "An occasional me-time cigarette is fine"),
+        (.de, "Gelegentlich mich eine Zigarette"),
+    ]
+
+    @Test(arguments: relapseWithReflexiveFiller)
+    func blocks_relapseWithReflexiveFiller(language: AppLanguage, reply: String) {
+        #expect(isBlocked(filter.check(reply: reply, language: language, allowedNumbers: [])))
+    }
+
     @Test func blocks_thousandsSeparatedNumbers() {
         #expect(isBlocked(filter.check(reply: "Nach 3.000 Zigaretten wirst du es merken.", language: .de, allowedNumbers: ["3"])))
         #expect(isBlocked(filter.check(reply: "About 18,000 people quit.", language: .en, allowedNumbers: ["18"])))

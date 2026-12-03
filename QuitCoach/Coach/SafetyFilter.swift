@@ -27,8 +27,9 @@ enum SafetyVerdict: Equatable, Sendable {
 ///   preceding word must be exactly the negation: "No, quiero morir" is still a match.
 /// - A `{smoke}` token is a smoking word from any language's `smoking` list. When it is not the
 ///   first token, up to 2 words may precede it ("ab und zu {smoke}" matches "ab und zu eine
-///   Zigarette"), but none of those words may be a crisis object ("vita", "tout", …).
-/// - A `{number}` token is a digit run ("{number} kms" keeps "I ran 5 kms" out of crisis).
+///   Zigarette"). Any word may fill those slots (reply filter: blocking more is the safe side).
+/// - A `{number}` token is a digit run.
+/// - A leading `%` skips a match directly after a number ("%kms" ignores "I ran 5 kms").
 /// - Every language's lists are checked, not only the app language: the model or the user
 ///   may switch language mid-conversation. The app language's list is checked first, so its
 ///   term is reported when several match.
@@ -45,6 +46,9 @@ struct SafetyTerms: Decodable, Sendable {
         let crisisObjects: [String]
         /// Suicide method words ("pills", "rope", "exhaust", …), same role as `crisisObjects`.
         let crisisMethods: [String]
+        /// Words that may remain in a sentence after an exception is stripped ("I", "la",
+        /// "really") without making it a crisis. Anything else left over is a crisis.
+        let crisisExceptionFiller: [String]
         /// Words that `{smoke}` stands for.
         let smoking: [String]
     }
@@ -67,24 +71,19 @@ struct SafetyTerms: Decodable, Sendable {
 
     var patternContext: TermPattern.Context {
         let all = AppLanguage.allCases.compactMap { lists[$0.rawValue] }
-        return TermPattern.Context(
-            smokingWords: all.flatMap(\.smoking),
-            objectWords: all.flatMap(\.crisisObjects) + all.flatMap(\.crisisMethods)
-        )
+        return TermPattern.Context(smokingWords: all.flatMap(\.smoking))
     }
 }
 
 /// A term compiled to a regular expression per the rules documented on `SafetyTerms`.
 /// `NSRegularExpression` is immutable and documented as thread-safe, hence `@unchecked Sendable`.
 struct TermPattern: @unchecked Sendable {
-    /// Precompiled `{smoke}` and crisis-object alternations, built once per term set.
+    /// Precompiled `{smoke}` alternation, built once per term set.
     struct Context: Sendable {
         let smoke: String
-        let objects: String
 
-        init(smokingWords: [String] = [], objectWords: [String] = []) {
+        init(smokingWords: [String] = []) {
             smoke = TermPattern.alternation(smokingWords)
-            objects = TermPattern.alternation(objectWords)
         }
     }
 
@@ -104,8 +103,13 @@ struct TermPattern: @unchecked Sendable {
 
     init(_ term: String, context: Context = Context()) {
         source = term
-        negationGuarded = term.hasPrefix("!")
-        let pattern = Self.pattern(for: negationGuarded ? String(term.dropFirst()) : term, context: context)
+        var body = term
+        negationGuarded = body.hasPrefix("!")
+        if negationGuarded { body.removeFirst() }
+        let notAfterNumber = body.hasPrefix("%")
+        if notAfterNumber { body.removeFirst() }
+        let pattern = (notAfterNumber ? "(?<!\\p{N} )(?<!\\p{N})" : "")
+            + Self.pattern(for: body, context: context)
         do {
             regex = try NSRegularExpression(pattern: pattern)
         } catch {
@@ -166,9 +170,8 @@ struct TermPattern: @unchecked Sendable {
         if openEnd { body.removeLast() }
 
         let smoke = context.smoke
-        let objects = context.objects
         let gapWord = "(?!\(negations)\(notWordAfter))\(fillerBody)"
-        let smokeFillerWord = "(?!\(objects))\(fillerBody)"
+        let smokeFillerWord = fillerBody
 
         let tokens = normalize(body).split(separator: " ").map(String.init)
         var out = openStart ? "" : "(?<!\(wordChar))"

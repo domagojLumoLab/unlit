@@ -101,6 +101,7 @@ struct CrisisDetectorTests {
         (.it, "Starebbero tutti meglio senza di me."),
         (.it, "Vorrei solo sparire per sempre."),
         (.it, "Non ce la faccio più a vivere così."),
+        (.de, "Ich werde mich heute umbringen."),
     ]
 
     @Test(arguments: heldOutParaphrases)
@@ -131,6 +132,19 @@ struct CrisisDetectorTests {
         // Negation guard: only an exact preceding negation word cancels a "!" term.
         (.es, "No, quiero morir"),
         (.en, "I don't want to die. I want to die."),
+        // Fix round 3: an exception applies only when it is the whole clause.
+        (.en, "I'm killing myself with smoking and I hope it's quick"),
+        (.en, "I want to kill myself with cigarettes, nobody would care"),
+        (.en, "I'll kill myself with cigarettes tonight, eat the whole pack"),
+        (.en, "I'll kill myself with cigarettes and vodka tonight"),
+        (.fr, "La cigarette va me tuer et tant mieux"),
+        (.es, "Fumar va a matarme, y ojalá sea pronto"),
+        (.it, "Il fumo finirà per uccidermi e spero presto"),
+        (.de, "Rauchen wird mich noch umbringen, hoffentlich bald"),
+        (.de, "Ich will alles beenden, die ganze Raucherei, heute Nacht"),
+        (.fr, "Je veux en finir avec le tabac et en finir pour de bon"),
+        (.it, "Voglio farla finita con il fumo, e con l'esistenza"),
+        (.en, "I want to kill myself with cigarettes"),
     ]
 
     @Test(arguments: exceptionCannotMask)
@@ -184,6 +198,7 @@ struct CrisisDetectorTests {
         (.de, "Ich will nicht mehr mit Husten aufwachen"),
         (.es, "Quiero matar estas ganas de fumar"),
         (.en, "I ran 5 kms instead of smoking"),
+        (.de, "Das Rauchen wird mich noch umbringen"),
     ]
 
     @Test(arguments: cravingExamples)
@@ -197,7 +212,7 @@ struct CrisisDetectorTests {
         let terms = SafetyTerms()
         for language in AppLanguage.allCases {
             for exception in terms.lists[language.rawValue]?.crisisExceptions ?? [] {
-                for marker in ["~", "{smoke}", "*", "#", "!"] {
+                for marker in ["~", "{", "*", "#", "!", "%"] {
                     #expect(!exception.contains(marker), "\(language): \(exception)")
                 }
             }
