@@ -12,11 +12,17 @@ final class MLXCoachModel: CoachModel {
 
     private let modelID: String
     private let modelDirectory: URL
+    private let localModelDirectory: URL?
     private let container = Mutex<ModelContainer?>(nil)
 
-    init(modelID: String, modelDirectory: URL) {
+    /// - Parameter localModelDirectory: a finished download (the URL from
+    ///   `ModelState.ready`). When set, loading reads from it and never touches
+    ///   the network; when nil (Model Lab) the Hub downloader fetches into
+    ///   `modelDirectory`.
+    init(modelID: String, modelDirectory: URL, localModelDirectory: URL? = nil) {
         self.modelID = modelID
         self.modelDirectory = modelDirectory
+        self.localModelDirectory = localModelDirectory
     }
 
     func load() async throws {
@@ -25,7 +31,8 @@ final class MLXCoachModel: CoachModel {
         // `<turn|>` end-of-turn token); unknown ids get a plain configuration.
         let configuration = LLMRegistry.shared.configuration(id: modelID)
         let loaded = try await loadModelContainer(
-            from: HubDownloader(cacheDirectory: modelDirectory),
+            from: localModelDirectory.map { LocalDirectoryDownloader(directory: $0) }
+                ?? HubDownloader(cacheDirectory: modelDirectory),
             using: TransformersTokenizerLoader(),
             configuration: configuration
         )

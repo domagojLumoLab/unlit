@@ -36,6 +36,22 @@ struct HubDownloader: MLXLMCommon.Downloader {
     }
 }
 
+/// "Downloads" by returning an already-downloaded local directory, so the
+/// registry configuration (e.g. Gemma 4's end-of-turn token) still applies.
+struct LocalDirectoryDownloader: MLXLMCommon.Downloader {
+    let directory: URL
+
+    func download(
+        id: String,
+        revision: String?,
+        matching patterns: [String],
+        useLatest: Bool,
+        progressHandler: @Sendable @escaping (Progress) -> Void
+    ) async throws -> URL {
+        directory
+    }
+}
+
 /// Loads a swift-transformers tokenizer and adapts it to MLXLMCommon.
 struct TransformersTokenizerLoader: MLXLMCommon.TokenizerLoader {
     func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
