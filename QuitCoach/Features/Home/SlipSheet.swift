@@ -61,6 +61,10 @@ struct SlipSheet: View {
         }
         .navigationTitle(Text("I smoked"))
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { viewModel.dismissSlipMessage() }
+        .onDisappear {
+            viewModel.dismissSlipMessage()
+            // Closed without a successful retry: drop a slip that was stored but never completed.
+            Task { await viewModel.discardPendingSlip() }
+        }
     }
 }

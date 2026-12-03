@@ -201,10 +201,13 @@ final class HomeViewModel {
         let slipDate = date ?? moment
         guard Self.cigarettesRange.contains(cigarettes), slipDate <= moment else { return false }
         let slip: Slip
-        if let pendingSlip {
-            // A retry after a failed profile save: the slip is already stored, so it is not added again.
-            slip = pendingSlip
+        if let pending = pendingSlip, pending.cigarettes == cigarettes, pending.trigger == trigger,
+           date == nil || date == pending.date {
+            // An identical retry after a failed profile save: the slip is already stored, so it is not added again.
+            slip = pending
         } else {
+            // Different input: the earlier, never completed slip is removed so exactly one slip is stored.
+            guard await discardPendingSlip() else { return false }
             slip = Slip(id: UUID(), date: slipDate, cigarettes: cigarettes, trigger: trigger)
             do {
                 try await journal.add(slip)
@@ -261,6 +264,24 @@ final class HomeViewModel {
         recompute(at: moment)
         reloadMessage(useStored: false)
         onProfileChange(updated)
+        return true
+    }
+
+    /// Removes a slip that was stored but never completed (the sheet was closed without a retry).
+    /// Returns `false` and keeps it when removing failed.
+    @discardableResult
+    func discardPendingSlip() async -> Bool {
+        guard let pending = pendingSlip else { return true }
+        do {
+            try await journal.remove(slipID: pending.id)
+        } catch {
+            Self.log.error("Removing the pending slip failed: \(String(describing: error))")
+            saveFailed = true
+            return false
+        }
+        slips.removeAll { $0.id == pending.id }
+        pendingSlip = nil
+        recompute(at: now())
         return true
     }
 

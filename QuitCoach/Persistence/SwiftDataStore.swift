@@ -45,6 +45,12 @@ actor SwiftDataStore: ProfileStore, JournalStore, MessageStore {
         try context.save()
     }
 
+    func remove(slipID: UUID) throws {
+        let records = try context.fetch(FetchDescriptor<SlipRecord>(predicate: #Predicate { $0.id == slipID }))
+        for record in records { context.delete(record) }
+        try context.save()
+    }
+
     func checkIns() throws -> [CheckIn] {
         try context.fetch(FetchDescriptor<CheckInRecord>(sortBy: [SortDescriptor(\.date)])).map(\.domain)
     }

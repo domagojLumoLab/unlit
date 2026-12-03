@@ -244,6 +244,28 @@ struct HomeViewModelTests {
         #expect(try await store.slips().count == 2)
     }
 
+    @Test func logSlip_editedRetry_storesOneSlipWithNewValues() async throws {
+        let store = FlakyProfileStore(profile: Self.quitProfile(), saveFailures: 1)
+        let h = await harness(Self.quitProfile(), store: store)
+        #expect(await h.vm.logSlip(cigarettes: 2, trigger: nil) == false)
+        #expect(await h.vm.logSlip(cigarettes: 5, trigger: .coffee) == true)
+        let slips = try await store.slips()
+        #expect(slips.count == 1)
+        #expect(slips.first?.cigarettes == 5)
+        #expect(slips.first?.trigger == .coffee)
+    }
+
+    @Test func logSlip_abandonedPending_thenDifferentSlip_onlyNewStored() async throws {
+        let store = FlakyProfileStore(profile: Self.quitProfile(), saveFailures: 1)
+        let h = await harness(Self.quitProfile(), store: store)
+        #expect(await h.vm.logSlip(cigarettes: 2, trigger: nil) == false)
+        #expect(await h.vm.discardPendingSlip())
+        #expect(try await store.slips().isEmpty)
+        #expect(await h.vm.logSlip(cigarettes: 3, trigger: .stress) == true)
+        let slips = try await store.slips()
+        #expect(slips.map(\.cigarettes) == [3])
+    }
+
     @Test func message_reloadsAfterSlipAndNewQuitDate_withoutStored() async {
         let h = await harness(Self.quitProfile())
         #expect(h.messages.calls.count == 1)
@@ -313,6 +335,7 @@ actor FlakyProfileStore: ProfileStore, JournalStore {
     }
     func slips() async throws -> [Slip] { try await journal.slips() }
     func add(_ slip: Slip) async throws { await journal.add(slip) }
+    func remove(slipID: UUID) async throws { await journal.remove(slipID: slipID) }
     func checkIns() async throws -> [CheckIn] { await journal.checkIns() }
     func add(_ checkIn: CheckIn) async throws { await journal.add(checkIn) }
     func smokeLog() async throws -> [SmokeLogEntry] { await journal.smokeLog() }

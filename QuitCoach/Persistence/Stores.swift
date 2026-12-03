@@ -8,6 +8,8 @@ protocol ProfileStore: Sendable {
 protocol JournalStore: Sendable {
     func slips() async throws -> [Slip]
     func add(_ slip: Slip) async throws
+    /// Removes a slip that was saved but could not be completed (its profile save failed).
+    func remove(slipID: UUID) async throws
     func checkIns() async throws -> [CheckIn]
     func add(_ checkIn: CheckIn) async throws
     func smokeLog() async throws -> [SmokeLogEntry]
