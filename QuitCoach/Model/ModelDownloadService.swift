@@ -34,7 +34,9 @@ protocol ModelFetcher: Sendable {
 /// The app keeps working without AI while the state is anything but `.ready`.
 @MainActor
 final class ModelDownloadService: ModelDownloading {
-    static let requiredFreeSpace: Int64 = 3_000_000_000
+    nonisolated static let requiredFreeSpace: Int64 = 3_000_000_000
+    /// `requiredFreeSpace` in GB, for the "not enough space" message.
+    nonisolated static var requiredFreeSpaceGB: Int { Int(requiredFreeSpace / 1_000_000_000) }
     static let defaultRepo = "mlx-community/gemma-4-e2b-it-4bit"
     static let completionMarker = ".download-complete"
 
@@ -106,13 +108,13 @@ final class ModelDownloadService: ModelDownloading {
         // Partial files already on disk need no space again.
         let needed = max(0, Self.requiredFreeSpace - bytesOnDisk())
         guard freeSpace() >= needed else {
-            subject.send(.failed("Nema dovoljno slobodnog prostora. Potrebno je 3 GB."))
+            subject.send(.failed(.notEnoughSpace))
             return
         }
         do {
             try prepareDirectory()
         } catch {
-            subject.send(.failed("Mapu za model nije moguće stvoriti."))
+            subject.send(.failed(.other))
             return
         }
         subject.send(.downloading(fraction: 0))
@@ -226,7 +228,7 @@ final class ModelDownloadService: ModelDownloading {
         task = nil
         let marker = modelDirectory.appending(path: Self.completionMarker)
         guard fileManager.createFile(atPath: marker.path, contents: Data()) else {
-            subject.send(.failed("Spremanje modela nije uspjelo."))
+            subject.send(.failed(.other))
             return
         }
         subject.send(.ready(modelDirectory))
@@ -240,7 +242,7 @@ final class ModelDownloadService: ModelDownloading {
         } else if Self.isNetworkUnavailable(error) {
             subject.send(.waitingForWiFi)
         } else {
-            subject.send(.failed("Preuzimanje nije uspjelo. Pokušaj ponovno."))
+            subject.send(.failed(error is URLError ? .network : .other))
         }
     }
 

@@ -86,7 +86,7 @@ struct ModelDownloadServiceTests {
         service.start()
         var latest: ModelState = .notDownloaded
         _ = service.state.sink { latest = $0 }
-        guard case .failed = latest else { Issue.record("expected failed: \(latest)"); return }
+        #expect(latest == .failed(.notEnoughSpace))
         #expect(fetcher.fetched.isEmpty)
     }
 
@@ -97,6 +97,24 @@ struct ModelDownloadServiceTests {
         service.start()
         let final = await waitFor(service) { $0 == .waitingForWiFi }
         #expect(final == .waitingForWiFi)
+    }
+
+    private struct OtherError: Error {}
+
+    @Test func serverError_failsAsNetwork_otherErrorAsOther() async {
+        let network = FakeFetcher()
+        network.listError = URLError(.badServerResponse)
+        let a = makeService(network)
+        a.start()
+        let first = await waitFor(a) { if case .failed = $0 { true } else { false } }
+        #expect(first == .failed(.network))
+
+        let other = FakeFetcher()
+        other.listError = OtherError()
+        let b = makeService(other)
+        b.start()
+        let second = await waitFor(b) { if case .failed = $0 { true } else { false } }
+        #expect(second == .failed(.other))
     }
 
     @Test func restartAfterFailure_resumes_withoutRefetchingCompleteFiles() async {

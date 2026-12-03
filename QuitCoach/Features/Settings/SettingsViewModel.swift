@@ -37,8 +37,8 @@ final class SettingsViewModel {
             String(localized: "Waiting for Wi-Fi to download the model.")
         case .downloading(let fraction):
             String(localized: "Downloading the model: \(Int((fraction * 100).rounded())) %")
-        case .failed(let message):
-            message
+        case .failed(let reason):
+            reason.message
         }
     }
 

@@ -71,6 +71,17 @@ struct SettingsViewModelTests {
         #expect(!h.vm.deleteFailed)
     }
 
+    @Test func failedModel_showsASpecificMessagePerReason() async {
+        let space = await Self.harness(modelState: .failed(.notEnoughSpace))
+        #expect(space.vm.modelStatusText.contains("3 GB"), "\(space.vm.modelStatusText)")
+        let network = await Self.harness(modelState: .failed(.network))
+        let other = await Self.harness(modelState: .failed(.other))
+        let texts = [space.vm.modelStatusText, network.vm.modelStatusText, other.vm.modelStatusText]
+        #expect(Set(texts).count == 3, "\(texts)")
+        #expect(texts.allSatisfy { !$0.isEmpty })
+        #expect(space.vm.canDownloadModel && network.vm.canDownloadModel && other.vm.canDownloadModel)
+    }
+
     // MARK: - Relapse mode
 
     @Test func relapseModeChange_savesTheCurrentProfile_notAStaleCopy() async throws {

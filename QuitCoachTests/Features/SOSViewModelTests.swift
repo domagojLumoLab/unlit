@@ -194,7 +194,7 @@ struct SOSViewModelTests {
         #expect(!h.vm.aiAvailable)
         h.state.send(.ready(URL(filePath: "/tmp/model")))
         #expect(h.vm.aiAvailable)
-        h.state.send(.failed("x"))
+        h.state.send(.failed(.other))
         #expect(!h.vm.aiAvailable)
     }
 

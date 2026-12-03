@@ -181,7 +181,7 @@ struct OnboardingViewModelTests {
     }
 
     @Test func canContinueWhileDownloading() async throws {
-        for state in [ModelState.notDownloaded, .waitingForWiFi, .downloading(fraction: 0.3), .failed("x")] {
+        for state in [ModelState.notDownloaded, .waitingForWiFi, .downloading(fraction: 0.3), .failed(.other)] {
             let h = harness(downloader: FakeModelDownloader(state))
             #expect(h.viewModel.downloadState == state)
             #expect(h.viewModel.canContinue(from: .modelDownload))

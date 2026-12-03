@@ -60,9 +60,9 @@ struct ModelDownloadView: View {
                 ProgressView(value: fraction)
                 HintText(fraction.formatted(.percent.precision(.fractionLength(0))))
             }
-        case .failed:
+        case .failed(let reason):
             VStack(alignment: .leading, spacing: 8) {
-                Label(String(localized: "The download didn't finish."), systemImage: "arrow.clockwise")
+                Label(reason.message, systemImage: "arrow.clockwise")
                 Button(String(localized: "Retry download")) { viewModel.retryDownload() }
                     .buttonStyle(.bordered)
             }
