@@ -67,10 +67,7 @@ private struct MainPlaceholderView: View {
         }
         .task { await makeHome() }
         .fullScreenCover(item: $coordinator.sheet) { _ in
-            VStack(spacing: 16) {
-                Text("SOS")
-                Button("Zatvori") { coordinator.dismiss() }
-            }
+            SOSSession(environment: environment, onClose: { coordinator.dismiss() })
         }
     }
 
@@ -132,3 +129,22 @@ private struct ModelLabDestination: View {
     }
 }
 #endif
+
+/// One SOS session: a fresh view model every time the cover opens, so the crisis lock resets.
+private struct SOSSession: View {
+    @State private var viewModel: SOSViewModel
+    @State private var breathing = BreathingViewModel()
+
+    init(environment: AppEnvironment, onClose: @escaping () -> Void) {
+        _viewModel = State(initialValue: SOSViewModel(
+            coach: environment.coachService, catalog: environment.catalog,
+            regionCode: Locale.current.region?.identifier,
+            modelState: environment.modelDownload.state.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
+            onClose: onClose
+        ))
+    }
+
+    var body: some View {
+        SOSView(viewModel: viewModel, breathing: breathing)
+    }
+}

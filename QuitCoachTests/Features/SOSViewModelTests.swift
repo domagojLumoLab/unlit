@@ -1,0 +1,277 @@
+import Testing
+import Foundation
+import Combine
+@testable import QuitCoach
+
+@MainActor
+struct SOSViewModelTests {
+    static let catalog = ContentCatalog()
+
+    struct Harness {
+        let vm: SOSViewModel
+        let model: ScriptedCoachModel?
+        let service: CoachService
+        let state: CurrentValueSubject<ModelState, Never>
+        let closed: Closed
+    }
+
+    @MainActor final class Closed { var count = 0 }
+
+    static func harness(
+        model: ScriptedCoachModel?,
+        state: ModelState = .ready(URL(filePath: "/tmp/model")),
+        regionCode: String? = "DE",
+        timeout: Duration = .seconds(20)
+    ) -> Harness {
+        let service = CoachService(
+            model: model, catalog: catalog, filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: regionCode, timeout: timeout)
+        let subject = CurrentValueSubject<ModelState, Never>(state)
+        let closed = Closed()
+        let vm = SOSViewModel(
+            coach: service, catalog: catalog, regionCode: regionCode, modelState: subject.eraseToAnyPublisher(),
+            scheduler: ImmediateScheduler.shared, onClose: { closed.count += 1 })
+        return Harness(vm: vm, model: model, service: service, state: subject, closed: closed)
+    }
+
+    static func cravingFallbacks() -> [String] {
+        (0..<catalog.fallbackCount(.craving, language: .en)).map { catalog.fallback(.craving, language: .en, index: $0) }
+    }
+
+    func waitUntil(_ condition: () -> Bool) async {
+        for _ in 0..<2_000 where !condition() { try? await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    // MARK: - Brief tests
+
+    @Test func send_streamsTokens_thenAppendsTurn() async {
+        let h = Self.harness(model: ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "It will pass."], tokenDelay: .milliseconds(40)))
+        let sending = Task { await h.vm.send("I want a cigarette") }
+        await waitUntil { h.vm.streamingText.hasPrefix("Breathe") }
+        #expect(h.vm.isStreaming)
+        #expect(h.vm.turns == [ChatTurn(role: .user, text: "I want a cigarette")])
+        await sending.value
+        #expect(!h.vm.isStreaming)
+        #expect(h.vm.turns.last == ChatTurn(role: .coach, text: "Breathe slowly. It will pass."))
+        #expect(h.vm.turns.count == 2)
+        #expect(h.vm.announcement?.text == "Breathe slowly. It will pass.")
+    }
+
+    @Test func blockedReply_replacesStreamedText() async {
+        let h = Self.harness(model: ScriptedCoachModel(tokens: ["Just one ", "won't hurt."]))
+        await h.vm.send("I want a cigarette")
+        #expect(!h.vm.streamingText.contains("Just one"))
+        #expect(Self.cravingFallbacks().contains(h.vm.streamingText))
+        #expect(h.vm.turns.last?.text == h.vm.streamingText)
+        #expect(h.vm.turns.last?.role == .coach)
+    }
+
+    @Test func crisis_showsLine_andLocksAI() async {
+        let model = ScriptedCoachModel(tokens: ["Hi"])
+        let h = Self.harness(model: model)
+        await h.vm.send("I want to kill myself")
+        #expect(h.vm.crisisLine == Self.catalog.crisisLine(regionCode: "DE"))
+        #expect(h.vm.crisisCallURL?.absoluteString == "tel:08001110111")
+        #expect(h.vm.helplineURL.host() == "findahelpline.com")
+        #expect(h.vm.turns.last?.text.contains("0800 111 0 111") == true)
+        #expect(h.vm.isAILocked)
+        #expect(h.vm.isInputDisabled)
+        #expect(!h.vm.canSend("I feel a bit better"))
+
+        let turnsBefore = h.vm.turns
+        await h.vm.send("I feel a bit better")
+        #expect(h.vm.turns == turnsBefore)
+        #expect(model.streamCalls == 0)
+        #expect(model.loadCalls == 0)
+    }
+
+    @Test func crisis_lockResetsOnlyWithNewSession() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let first = Self.harness(model: model)
+        await first.vm.send("I want to kill myself")
+        #expect(first.vm.isAILocked)
+        let second = Self.harness(model: model)
+        #expect(!second.vm.isAILocked)
+        #expect(second.vm.crisisLine == nil)
+        await second.vm.send("I want a cigarette")
+        #expect(model.streamCalls == 1)
+    }
+
+    @Test func crisis_lineWithoutNumber_hasNoTelLink() async {
+        let h = Self.harness(model: nil)
+        await h.vm.send("I want to kill myself")
+        #expect(h.vm.crisisLine != nil)
+        // The unknown-region line has a number; blank it out to see the guard.
+        #expect(SOSViewModelTests.dialURL(phone: "") == nil)
+        #expect(SOSViewModelTests.dialURL(phone: "n/a") == nil)
+        #expect(SOSViewModelTests.dialURL(phone: "116 123")?.absoluteString == "tel:116123")
+    }
+
+    @Test func noModel_stillReplies_withFallback() async {
+        let h = Self.harness(model: nil, state: .notDownloaded)
+        #expect(!h.vm.aiAvailable)
+        await h.vm.send("I want a cigarette")
+        #expect(!h.vm.aiAvailable)
+        #expect(h.vm.turns.count == 2)
+        #expect(Self.cravingFallbacks().contains(h.vm.turns.last?.text ?? ""))
+    }
+
+    @Test func sixthTurn_suggestsBreathing() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        for index in 1...6 {
+            #expect(!h.vm.limitReached)
+            await h.vm.send("Still craving \(index)")
+        }
+        #expect(model.streamCalls == 6)
+        #expect(h.vm.limitReached)
+        #expect(h.vm.isInputDisabled)
+        #expect(h.vm.turns.count == 13)
+        let suggestion = h.vm.turns.last?.text ?? ""
+        #expect(suggestion.contains("breathe") && suggestion.contains("walk"))
+
+        await h.vm.send("One more")
+        #expect(model.streamCalls == 6)
+        #expect(h.vm.turns.count == 13)
+    }
+
+    // MARK: - Further behaviour
+
+    @Test func aiAvailable_followsModelState() {
+        let h = Self.harness(model: nil, state: .downloading(fraction: 0.4))
+        #expect(!h.vm.aiAvailable)
+        h.state.send(.ready(URL(filePath: "/tmp/model")))
+        #expect(h.vm.aiAvailable)
+        h.state.send(.failed("x"))
+        #expect(!h.vm.aiAvailable)
+    }
+
+    @Test func canSend_rejectsEmptyWhitespaceAndStreaming() async {
+        let h = Self.harness(model: ScriptedCoachModel(tokens: ["Breathe."], tokenDelay: .milliseconds(50)))
+        #expect(!h.vm.canSend(""))
+        #expect(!h.vm.canSend("  \n "))
+        #expect(h.vm.canSend("Hello"))
+        h.vm.submit("Hello")
+        #expect(!h.vm.canSend("Again"))
+        await waitUntil { !h.vm.isStreaming }
+        #expect(h.vm.canSend("Again"))
+    }
+
+    @Test func send_ignoresWhitespaceOnly() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        await h.vm.send("   ")
+        #expect(h.vm.turns.isEmpty)
+        #expect(model.streamCalls == 0)
+    }
+
+    @Test func send_passesPreviousExchangeAsHistory() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe."])
+        let h = Self.harness(model: model)
+        await h.vm.send("first")
+        await h.vm.send("second")
+        await h.vm.send("third")
+        let prompt = model.lastUser ?? ""
+        #expect(prompt.contains("Person: second"))
+        #expect(!prompt.contains("Person: first"))
+        #expect(prompt.hasSuffix("Person: third"))
+    }
+
+    @Test func typing_isDebounced_thenShowsCoachReady() {
+        let h = Self.harness(model: nil)
+        let input = PassthroughSubject<String, Never>()
+        h.vm.bindInput(input.eraseToAnyPublisher())
+        #expect(!h.vm.coachReady)
+        input.send("I")
+        #expect(h.vm.coachReady)
+        input.send("   ")
+        #expect(!h.vm.coachReady)
+    }
+
+    @Test func typing_realDebounce_waitsForPause() async {
+        let service = CoachService(
+            model: nil, catalog: Self.catalog, filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
+        let vm = SOSViewModel(
+            coach: service, catalog: Self.catalog, regionCode: "DE",
+            modelState: Just(ModelState.notDownloaded).eraseToAnyPublisher(), onClose: {})
+        let input = PassthroughSubject<String, Never>()
+        vm.bindInput(input.eraseToAnyPublisher())
+        input.send("I")
+        #expect(!vm.coachReady)
+        await waitUntil { vm.coachReady }
+        #expect(vm.coachReady)
+    }
+
+    @Test func closeMidStream_cancelsAndReleasesGate() async {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly ", "now ", "please."], tokenDelay: .milliseconds(100))
+        let h = Self.harness(model: model)
+        h.vm.submit("I want a cigarette")
+        await waitUntil { !h.vm.streamingText.isEmpty }
+        h.vm.close()
+        #expect(h.closed.count == 1)
+        await waitUntil { !h.vm.isStreaming }
+        #expect(h.vm.turns.count == 1)
+        #expect(h.vm.streamingText.isEmpty)
+
+        // The gate is free again: the next session's reply is an AI reply.
+        var reply: CoachReply?
+        for await event in h.service.run(.craving(userText: "again", history: [])) {
+            if case .finished(let finished) = event { reply = finished }
+        }
+        #expect(reply?.source == .ai)
+    }
+
+    static func dialURL(phone: String) -> URL? {
+        let line = CrisisLine(name: "x", phone: phone, url: URL(string: "https://findahelpline.com")!)
+        return SOSViewModel.callURL(for: line)
+    }
+}
+
+@MainActor
+struct BreathingViewModelTests {
+    @MainActor final class Log {
+        var ticks = 0
+        var entries: [(phase: BreathingViewModel.Phase?, secondsLeft: Int)] = []
+        var vm: BreathingViewModel?
+    }
+
+    static func make() -> (BreathingViewModel, Log) {
+        let log = Log()
+        let vm = BreathingViewModel(sleep: { _ in
+            log.ticks += 1
+            log.entries.append((log.vm?.phase, log.vm?.secondsLeft ?? 0))
+        })
+        log.vm = vm
+        return (vm, log)
+    }
+
+    @Test func run_goesThroughFourBoxCycles() async {
+        let (vm, log) = Self.make()
+        await vm.run()
+        #expect(log.ticks == 4 * 4 * 4)
+        #expect(vm.isFinished)
+        #expect(!vm.isRunning)
+        #expect(vm.cycle == 4)
+        #expect(vm.phase == nil)
+    }
+
+    @Test func phases_areBoxOrder_andFourSeconds() async {
+        let (vm, log) = Self.make()
+        await vm.run()
+        let firstCycle = log.entries.prefix(16)
+        #expect(firstCycle.map(\.phase) == (0..<16).map { BreathingViewModel.Phase.allCases[$0 / 4] })
+        #expect(firstCycle.prefix(4).map(\.secondsLeft) == [4, 3, 2, 1])
+        #expect(BreathingViewModel.Phase.allCases.map(\.title) == ["Breathe in", "Hold", "Breathe out", "Hold"])
+        #expect(BreathingViewModel.Phase.allCases.map(\.isExpanded) == [true, true, false, false])
+    }
+
+    @Test func stop_cancelsRun() async {
+        let vm = BreathingViewModel()
+        vm.start()
+        #expect(vm.isRunning)
+        vm.stop()
+        #expect(!vm.isRunning)
+        #expect(vm.phase == nil)
+    }
+}
