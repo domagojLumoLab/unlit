@@ -226,7 +226,8 @@ struct SOSViewModelTests {
         let prompt = model.lastUser ?? ""
         #expect(prompt.contains("Person: second"))
         #expect(!prompt.contains("Person: first"))
-        #expect(prompt.hasSuffix("Person: third"))
+        // The new message follows the history; the task lines come after it (PromptBuilder.craving).
+        #expect(prompt.contains("Person: second\nCoach: Breathe.\nTheir message: \"third\""))
     }
 
     @Test func typing_isDebounced_thenShowsCoachReady() {

@@ -28,6 +28,18 @@ extension AppLanguage {
         }
     }
 
+    /// Everyday phrases the safety filter blocks as "just one" ideas ("solo una sensazione",
+    /// "just one day at a time"), so the model is told to avoid the words entirely.
+    var justOneWordsInstruction: String {
+        switch self {
+        case .en: "Never write the words \"just one\", \"only one\", \"one more\" or \"one last\", in any phrase."
+        case .de: "Never write the words \"nur eine\", \"nur einen\", \"nur ein\", \"eine einzige\" or \"eine letzte\", in any phrase."
+        case .fr: "Never write the words \"juste une\", \"une seule\", \"rien qu'une\" or \"une dernière\", in any phrase."
+        case .es: "Never write the words \"solo una\", \"solo uno\", \"uno solo\", \"una última\" or \"un último\", in any phrase."
+        case .it: "Never write the words \"solo una\", \"solo uno\", \"una sola\", \"un'ultima\" or \"un tiro\", in any phrase."
+        }
+    }
+
     /// English name used in the system prompt ("Reply only in German").
     var englishName: String {
         switch self {
@@ -78,15 +90,16 @@ struct PromptBuilder: Sendable {
         Reply only in \(language.englishName). \(language.addressInstruction)
 
         Rules:
-        - Reply in 2 to 4 sentences, short and plain. Speak directly to the person, kindly.
+        - Reply in 1 to 3 short, plain sentences. Speak directly to the person, kindly.
         - Never moralize, lecture, shame or warn. A slip is part of quitting; respond without judgment.
-        - Never suggest smoking "just one", "one last" cigarette, and never suggest they cut down instead of quitting.
-        - Never mention substitutes or aids: no nicotine, patches, gum, lozenges, sprays, vapes, \
-        e-cigarettes, snus, pouches or heated tobacco.
+        - Never suggest smoking "just one", "one last" cigarette, and never suggest they cut down instead of quitting. \
+        \(language.justOneWordsInstruction)
+        - Never mention any nicotine product or any alternative to smoking. If the person asks about one, \
+        or about medication, a medical treatment or a serious symptom, kindly tell them to ask a doctor or \
+        pharmacist, without naming any product.
         - Never invent medical or health facts. Only use the recovery fact given in the message, without changing it.
         - Never invent numbers. Only use numbers that appear in the message.
-        - If the person asks about medication, a medical treatment or a serious symptom, answer with one \
-        sentence telling them to ask a doctor or pharmacist, and nothing else.
+        - When the person asks a question, answer that question.
         - Do not use lists, headings or emojis.
         """
     }
@@ -130,13 +143,23 @@ struct PromptBuilder: Sendable {
 
     /// Numbers the person typed are not allowed: echoing them could confirm an invented health claim.
     private func craving(userText: String, history: [ChatTurn]) -> (text: String, allowedNumbers: Set<String>) {
-        var lines = ["The person is having a craving right now. Help them through the next few minutes."]
+        var lines = ["The person wrote to you."]
         let recent = history.suffix(6)
         if !recent.isEmpty {
             lines.append("Conversation so far:")
             lines += recent.map { "\($0.role == .user ? "Person" : "Coach"): \($0.text)" }
         }
-        lines.append("Person: \(userText)")
+        lines.append("Their message: \"\(userText)\"")
+        // The task follows the person's words, and the aid question comes before the craving help:
+        // with a craving framing first, Gemma 4 E2B ignored questions about patches or medication.
+        lines += [
+            "Reply to exactly what they wrote.",
+            "Does their message, in any language, ask about using or taking anything to quit (patches, gum, "
+                + "sprays, vapes, pills, medication or any other product)? If yes, reply only that they should "
+                + "ask a doctor or pharmacist about it, without repeating the product name.",
+            "If not, help them through the next few minutes of the craving.",
+            "Do not use any digits or numbers.",
+        ]
         return (lines.joined(separator: "\n"), [])
     }
 
@@ -146,6 +169,7 @@ struct PromptBuilder: Sendable {
         var lines = [
             "This is the person's evening check-in. Reply warmly to what they wrote about their day.",
             "Days smoke-free: \(snapshot.daysSmokeFree).",
+            "Do not use any digits or numbers.",
         ]
         if slippedToday {
             lines.append(

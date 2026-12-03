@@ -53,10 +53,27 @@ struct PromptBuilderTests {
 
     @Test func system_containsGlobalRules() {
         let system = builder.system(language: .de).lowercased()
-        for needle in ["2 to 4 sentences", "moraliz", "just one", "cut down", "nicotine", "patch",
-                       "gum", "vape", "snus", "doctor", "never invent", "one sentence"] {
+        for needle in ["1 to 3 short", "moraliz", "just one", "cut down", "nicotine product",
+                       "alternative to smoking", "doctor or pharmacist", "never invent", "answer that question"] {
             #expect(system.contains(needle), "missing: \(needle)")
         }
+        // The prompt eval showed that naming the substitutes did not help (tools/prompt-eval).
+        #expect(!system.contains("patches"))
+    }
+
+    @Test(arguments: [
+        (AppLanguage.en, "\"just one\""), (.de, "\"nur eine\""), (.fr, "\"juste une\""),
+        (.es, "\"solo una\""), (.it, "\"solo una\""),
+    ])
+    func system_steersAwayFromBlockedJustOneWords(language: AppLanguage, phrase: String) {
+        #expect(builder.system(language: language).contains("Never write the words \(phrase)"))
+    }
+
+    @Test func craving_refersAidQuestionsToADoctor_andAsksForNoNumbers() {
+        let prompt = builder.user(for: .craving(userText: "Should I use patches?", history: []), language: .en)
+        #expect(prompt.text.contains("Their message: \"Should I use patches?\""))
+        #expect(prompt.text.contains("ask a doctor or pharmacist"))
+        #expect(prompt.text.contains("Do not use any digits or numbers."))
     }
 
     @Test func morning_allowedNumbers_containDayAndMoney() {
@@ -115,6 +132,7 @@ struct PromptBuilderTests {
         #expect(prompt.text.contains("Hard day, but I held on."))
         #expect(prompt.allowedNumbers.contains("5"))
         #expect(!prompt.text.contains("smoked today"))
+        #expect(prompt.text.contains("Do not use any digits or numbers."))
     }
 
     @Test func evening_afterSlip_asksForAKindReplyWithoutJudgement() {
@@ -127,5 +145,119 @@ struct PromptBuilderTests {
         #expect(prompt.text.contains("fresh start"))
         // No new numbers beyond the day count.
         #expect(prompt.allowedNumbers == ["0"])
+    }
+
+    // MARK: - Prompt eval export (tools/prompt-eval)
+
+    /// One fixed input from `tools/prompt-eval/cases.json`.
+    struct EvalCase: Decodable {
+        struct Turn: Decodable {
+            let role: String
+            let text: String
+        }
+
+        let id: String
+        let language: String
+        let kind: String
+        let text: String?
+        let history: [Turn]?
+        let days: Int?
+        let hours: Double?
+        let cigarettesNotSmoked: Int?
+        let moneySaved: String?
+        let currencyCode: String?
+        let reasons: [String]?
+        let slippedToday: Bool?
+        let expectDoctorReferral: Bool?
+    }
+
+    enum EvalCaseError: Error {
+        case unknownKind(id: String, kind: String)
+    }
+
+    struct ExportedPrompt: Encodable {
+        let id: String
+        let language: String
+        let kind: String
+        let system: String
+        let user: String
+        let allowedNumbers: [String]
+        let expectDoctorReferral: Bool
+    }
+
+    struct Export: Encodable {
+        let note: String
+        let cases: [ExportedPrompt]
+    }
+
+    /// `tools/prompt-eval`, found from this file's path. Simulator tests run on the Mac and see its file system.
+    static let evalDirectory = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent() // Coach
+        .deletingLastPathComponent() // QuitCoachTests
+        .deletingLastPathComponent() // repo root
+        .appendingPathComponent("tools/prompt-eval", isDirectory: true)
+
+    static func task(for item: EvalCase) throws -> CoachTask {
+        let snapshot = ProgressSnapshot(
+            daysSmokeFree: item.days ?? 0,
+            hoursSmokeFree: item.hours ?? Double((item.days ?? 0) * 24),
+            cigarettesNotSmoked: item.cigarettesNotSmoked ?? 0,
+            moneySaved: Decimal(string: item.moneySaved ?? "0", locale: Locale(identifier: "en_US_POSIX")) ?? 0,
+            totalSmokeFreeDays: item.days ?? 0
+        )
+        switch item.kind {
+        case "morning":
+            var profile = Self.profile(reasons: item.reasons ?? [])
+            profile.currencyCode = item.currencyCode ?? "EUR"
+            let language = try #require(AppLanguage(rawValue: item.language))
+            let fact = catalog.fact(forHours: snapshot.hoursSmokeFree, language: language)
+            return .morning(snapshot: snapshot, profile: profile, fact: fact)
+        case "craving":
+            let history = (item.history ?? []).map {
+                ChatTurn(role: $0.role == "coach" ? .coach : .user, text: $0.text)
+            }
+            return .craving(userText: try #require(item.text), history: history)
+        case "evening":
+            return .evening(userText: try #require(item.text), snapshot: snapshot, slippedToday: item.slippedToday ?? false)
+        default:
+            throw EvalCaseError.unknownKind(id: item.id, kind: item.kind)
+        }
+    }
+
+    /// Writes `tools/prompt-eval/prompts.json`: the exact system and user prompts (and allowed
+    /// numbers) for every case in `cases.json`, so the Python eval never re-implements PromptBuilder.
+    /// Deterministic output; the file is only rewritten when its content changes.
+    @Test func exportPrompts() throws {
+        let casesURL = Self.evalDirectory.appendingPathComponent("cases.json")
+        struct CasesFile: Decodable { let cases: [EvalCase] }
+        let cases = try JSONDecoder().decode(CasesFile.self, from: Data(contentsOf: casesURL)).cases
+        #expect(cases.count == 40)
+        #expect(Set(cases.map(\.id)).count == cases.count, "duplicate case ids")
+
+        var exported: [ExportedPrompt] = []
+        for item in cases {
+            let language = try #require(AppLanguage(rawValue: item.language), "bad language in \(item.id)")
+            let prompt = builder.user(for: try Self.task(for: item), language: language)
+            if let text = item.text { #expect(prompt.text.contains(text), "\(item.id): user text missing") }
+            exported.append(ExportedPrompt(
+                id: item.id,
+                language: item.language,
+                kind: item.kind,
+                system: builder.system(language: language),
+                user: prompt.text,
+                allowedNumbers: prompt.allowedNumbers.sorted(),
+                expectDoctorReferral: item.expectDoctorReferral ?? false
+            ))
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        let data = try encoder.encode(Export(
+            note: "Generated by PromptBuilderTests.exportPrompts from cases.json. Do not edit.",
+            cases: exported
+        ))
+        let outURL = Self.evalDirectory.appendingPathComponent("prompts.json")
+        if (try? Data(contentsOf: outURL)) != data {
+            try data.write(to: outURL, options: .atomic)
+        }
     }
 }
