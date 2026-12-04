@@ -67,7 +67,8 @@ struct SafetyTerms: Decodable, Sendable {
         let aidAbsence: [String]
         let crisis: [String]
         /// Exact quit-motivation phrases naming a smoking noun, or quitting before dying ("voglio
-        /// smettere prima di morire", "quiero dejarlo antes de morir de cáncer"), stripped before a
+        /// smettere prima di morire", "quiero dejarlo antes de morir de cáncer"), or a wake-up wish
+        /// tied to a cough or craving ("never want to wake up with this cough"), stripped before a
         /// crisis re-check. Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).
         let crisisExceptions: [String]
         /// Objects and reflexives ("vita", "tout", "myself", "mich") that keep a sentence flagged

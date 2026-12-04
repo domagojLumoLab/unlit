@@ -557,6 +557,12 @@ struct MedicalDetectorTests {
         #expect(Self.detector.classify("Ich kann nicht atmen ohne Schmerzen", language: .de) == .urgent)
         #expect(Self.detector.classify("Ich kann nicht atmen ohne Zigarette. Ich kann nicht atmen!", language: .de) == .urgent)
         #expect(Self.detector.classify("Ich kann nicht atmen ohne Zigarette und meine Brust tut weh", language: .de) == .urgent)
+        // Fix round 1: only the smoking object itself is cleared, never a symptom before it.
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Rauchen", language: .de) != .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne eine Kippe", language: .de) != .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Schmerzen beim Rauchen", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich bekomme keine Luft ohne Hustenanfall nach Rauchen", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Husten beim Zigarette rauchen", language: .de) == .urgent)
     }
 
     /// N-5: left as is (fails safe). Faintness is a symptom; the cause the person names is not checked,

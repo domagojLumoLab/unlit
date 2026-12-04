@@ -5143,54 +5143,6 @@
       "text" : "No quiero morirme de cáncer"
     },
     {
-      "matches" : false,
-      "matchesAtStart" : false,
-      "term" : "never want to wake up#",
-      "text" : "I never want to wake up with this cough again."
-    },
-    {
-      "matches" : true,
-      "matchesAtStart" : false,
-      "term" : "never want to wake up#",
-      "text" : "I never want to wake up."
-    },
-    {
-      "matches" : true,
-      "matchesAtStart" : false,
-      "term" : "never want to wake up again",
-      "text" : "I never want to wake up again"
-    },
-    {
-      "matches" : false,
-      "matchesAtStart" : false,
-      "term" : "no quiero despertarme mañana#",
-      "text" : "No quiero despertarme mañana con ganas de fumar"
-    },
-    {
-      "matches" : true,
-      "matchesAtStart" : true,
-      "term" : "no quiero despertarme mañana#",
-      "text" : "No quiero despertarme mañana."
-    },
-    {
-      "matches" : true,
-      "matchesAtStart" : false,
-      "term" : "kann nicht atmen ohne {smoke}",
-      "text" : "Ich kann nicht atmen ohne Zigarette"
-    },
-    {
-      "matches" : false,
-      "matchesAtStart" : false,
-      "term" : "kann nicht atmen ohne {smoke}",
-      "text" : "Ich kann nicht atmen ohne Schmerzen"
-    },
-    {
-      "matches" : true,
-      "matchesAtStart" : false,
-      "term" : "keine luft ohne {smoke}",
-      "text" : "Ich bekomme keine Luft ohne meine Kippe"
-    },
-    {
       "matches" : true,
       "matchesAtStart" : true,
       "term" : "!quiero ~ morir*",
@@ -5219,6 +5171,66 @@
       "matchesAtStart" : false,
       "term" : "patch*",
       "text" : "Je peux tenir sans patch"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "never want to wake up",
+      "text" : "I never want to wake up and face another day"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "never want to wake up with this cough",
+      "text" : "I never want to wake up with this cough again"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "no quiero despertarme mañana",
+      "text" : "No quiero despertarme mañana y ver otro día"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "no quiero despertarme",
+      "text" : "No quiero despertarme y ver otro día"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "non voglio svegliarmi",
+      "text" : "Non voglio svegliarmi e vedere un altro giorno"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "non voglio svegliarmi con la tosse",
+      "text" : "Non voglio svegliarmi con la tosse"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "kann nicht atmen ohne zigarette*",
+      "text" : "Ich kann nicht atmen ohne Zigarette"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "kann nicht atmen ohne zigarette*",
+      "text" : "Ich kann nicht atmen ohne Schmerzen beim Rauchen"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "kann nicht atmen ohne rauchen",
+      "text" : "Ich kann nicht atmen ohne Schmerzen beim Rauchen"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "keine luft ohne kippe*",
+      "text" : "Ich bekomme keine Luft ohne Kippe"
     }
   ]
 }

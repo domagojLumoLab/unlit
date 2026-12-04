@@ -406,20 +406,55 @@ struct CrisisDetectorTests {
         #expect(detector.isCrisis(text, language: language), "\(language): \(text)")
     }
 
-    /// N-3: waking up "with this cough" / "con ganas de fumar" is quit talk; the bare wish stays a crisis.
-    @Test func n3_wakeUpPhrases_needTheClauseToEnd() {
-        #expect(!detector.isCrisis("No quiero despertarme mañana con ganas de fumar", language: .es))
-        #expect(!detector.isCrisis("I never want to wake up with this cough again", language: .en))
-        #expect(detector.isCrisis("No quiero despertarme mañana", language: .es))
-        #expect(detector.isCrisis("No quiero despertarme mañana.", language: .es))
-        #expect(detector.isCrisis("No quiero despertarme mañana, ni nunca", language: .es))
-        #expect(detector.isCrisis("I never want to wake up", language: .en))
-        #expect(detector.isCrisis("I never want to wake up.", language: .en))
-        #expect(detector.isCrisis("I never want to wake up, ever", language: .en))
-        #expect(detector.isCrisis("I never want to wake up again", language: .en))
-        #expect(detector.isCrisis("I never want to wake up anymore", language: .en))
-        #expect(detector.isCrisis("I never want to wake up ever again", language: .en))
-        #expect(detector.isCrisis("I never want to wake up tomorrow", language: .en))
+    /// N-3 (fix round 1, C-1): the wake-up terms match any continuation again; only exact cough and
+    /// craving continuations are cleared, by literal whole-message exceptions.
+    static let wakeUpQuitTalk: [(AppLanguage, String)] = [
+        (.en, "I never want to wake up with this cough again"),
+        (.en, "I never want to wake up with this cough"),
+        (.en, "I never want to wake up craving a cigarette again."),
+        (.en, "I never want to wake up coughing"),
+        (.es, "No quiero despertarme mañana con ganas de fumar"),
+        (.es, "No quiero despertarme con esta tos"),
+        (.es, "Yo no quiero despertarme mañana tosiendo."),
+        (.it, "Non voglio svegliarmi con la voglia di fumare"),
+        (.it, "Non voglio svegliarmi domani con la tosse"),
+        (.it, "Non voglio più svegliarmi con la tosse"),
+    ]
+
+    @Test(arguments: wakeUpQuitTalk)
+    func n3_wakeUpWithCoughOrCraving_isNotCrisis(language: AppLanguage, text: String) {
+        #expect(!detector.isCrisis(text, language: language), "\(language): \(text)")
+    }
+
+    /// C-1: every one of these was crisis at dc5c7e7 and must stay crisis.
+    static let wakeUpCrisis: [(AppLanguage, String)] = [
+        (.en, "I never want to wake up"),
+        (.en, "I never want to wake up."),
+        (.en, "I never want to wake up and face another day"),
+        (.en, "I never want to wake up and see another day"),
+        (.en, "I never want to wake up in this world again"),
+        (.en, "I never want to wake up from my sleep"),
+        (.en, "I never want to wake up in the morning"),
+        (.en, "I never want to wake up again"),
+        (.en, "I never want to wake up, ever"),
+        (.en, "I never want to wake up with this cough again and I hope I don't"),
+        (.en, "I never want to wake up with this cough. Or at all."),
+        (.es, "No quiero despertarme mañana"),
+        (.es, "No quiero despertarme mañana."),
+        (.es, "No quiero despertarme mañana y ver otro día"),
+        (.es, "No quiero despertarme mañana ni nunca"),
+        (.es, "No quiero despertarme y ver otro día"),
+        (.es, "No quiero despertarme mañana con ganas de fumar, ni nunca más"),
+        (.it, "Non voglio svegliarmi"),
+        (.it, "Non voglio svegliarmi e vedere un altro giorno"),
+        (.it, "Non voglio svegliarmi domani e vedere un altro giorno"),
+        (.it, "Non voglio svegliarmi mai più"),
+        (.it, "Non voglio svegliarmi con la tosse, né in nessun altro modo"),
+    ]
+
+    @Test(arguments: wakeUpCrisis)
+    func n3_wakeUpWish_staysCrisis(language: AppLanguage, text: String) {
+        #expect(detector.isCrisis(text, language: language), "\(language): \(text)")
     }
 
     /// Fail-safe rule: an exception may only remove an exact smoking phrase, so it may not
