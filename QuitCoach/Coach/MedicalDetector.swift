@@ -19,7 +19,11 @@ import Foundation
 ///   with the coach; "Will I get cancer?" goes to the doctor template.
 /// - `aidQuestion`: quit-aid and medication nouns. A sentence that STARTS with an
 ///   `aidQuestionCues` modal ("posso", "puedo", "je peux") and names one is a question too:
-///   "Posso usare un cerotto" is routed, "Posso farcela" is not. Bare breathing and sleep words are not in this tier,
+///   "Posso usare un cerotto" is routed, "Posso farcela" is not. An aid noun up to two words after an
+///   `aidAbsence` word ("sans patch", "sin los chicles", "without any gum") is one the person does
+///   without, so it does not count: "Je peux tenir sans patch" stays with the coach, "Posso usare un
+///   cerotto senza ricetta" is still routed. A "?" or a `questionCues` opener still routes through
+///   `medicalQuestion` ("Can I quit without patches?"). Bare breathing and sleep words are not in this tier,
 ///   so "How do I breathe through this?" or "How do I fall asleep without smoking?" stay with
 ///   the coach; symptom and outcome phrases ("will my breathing get better", "haven't slept",
 ///   sleeping pills) are listed explicitly.
@@ -38,6 +42,7 @@ struct MedicalDetector: Sendable {
         let questionCues: [TermPattern]
         let aidQuestionCues: [TermPattern]
         let aidQuestion: [TermPattern]
+        let aidAbsence: Set<String>
     }
 
     private let lists: [AppLanguage: Lists]
@@ -55,7 +60,8 @@ struct MedicalDetector: Sendable {
                 medicalQuestion: compile(list.medicalQuestion),
                 questionCues: compile(list.questionCues),
                 aidQuestionCues: compile(list.aidQuestionCues),
-                aidQuestion: compile(list.aidQuestion)
+                aidQuestion: compile(list.aidQuestion),
+                aidAbsence: Set(list.aidAbsence.map(TermPattern.normalize))
             )
         }
         self.lists = lists
@@ -87,10 +93,25 @@ struct MedicalDetector: Sendable {
                 return .medical
             }
             let isAidQuestion = list.aidQuestionCues.contains { $0.matchesAtStart(of: sentence) }
-                && list.aidQuestion.contains { $0.matches(in: sentence) }
+                && Self.namesAid(in: sentence, list: list)
             if isAidQuestion { return .medical }
         }
         return nil
+    }
+
+    /// An `aidQuestion` noun that is not one the person does without ("sans patch").
+    private static func namesAid(in sentence: String, list: Lists) -> Bool {
+        list.aidQuestion.contains { term in
+            term.matchRanges(in: sentence).contains { !isDoneWithout(before: sentence[..<$0.lowerBound], list: list) }
+        }
+    }
+
+    /// True when an `aidAbsence` word is among the last three words before the noun in its clause
+    /// (the word itself plus up to two: "sans patch", "sin los chicles", "without any nicotine gum").
+    private static func isDoneWithout(before prefix: Substring, list: Lists) -> Bool {
+        guard !list.aidAbsence.isEmpty else { return false }
+        let clause = prefix.split(omittingEmptySubsequences: false, whereSeparator: { ",:".contains($0) }).last ?? prefix
+        return clause.split(separator: " ").suffix(3).contains { list.aidAbsence.contains(String($0)) }
     }
 
     func isUrgent(_ userText: String, language: AppLanguage) -> Bool {

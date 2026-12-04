@@ -61,9 +61,14 @@ struct SafetyTerms: Decodable, Sendable {
         let aidQuestionCues: [String]
         /// Quit-aid and medication nouns ("patch", "pillole", "chicle", "Tabletten") for `aidQuestionCues`.
         let aidQuestion: [String]
+        /// "Without" words ("without", "ohne", "sans", "sin", "senza"). An `aidQuestion` noun up to two
+        /// words after one is an aid the person does without, not one they ask about: "Je peux tenir
+        /// sans patch" stays with the coach. Plain words, matched whole.
+        let aidAbsence: [String]
         let crisis: [String]
-        /// Exact quit-motivation phrases naming a smoking noun, stripped before a crisis re-check.
-        /// Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).
+        /// Exact quit-motivation phrases naming a smoking noun, or quitting before dying ("voglio
+        /// smettere prima di morire", "quiero dejarlo antes de morir de cáncer"), stripped before a
+        /// crisis re-check. Literal only: no `~`, `{smoke}`, `*`, `#` or `!` (fail-safe rule).
         let crisisExceptions: [String]
         /// Objects and reflexives ("vita", "tout", "myself", "mich") that keep a sentence flagged
         /// after an exception was stripped from it.
@@ -165,6 +170,12 @@ struct TermPattern: @unchecked Sendable {
             let previous = text[..<start].split(separator: " ").last.map(String.init) ?? ""
             return !Self.precedingNegations.contains(previous)
         }
+    }
+
+    /// Where the term matches in `text` (already normalized). Ignores the `!` negation guard; for
+    /// terms that do not use it.
+    func matchRanges(in text: String) -> [Range<String.Index>] {
+        regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text) }
     }
 
     /// True when the term matches at the very start of `text` (already normalized and trimmed).

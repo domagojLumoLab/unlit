@@ -190,6 +190,18 @@ def find_numbers(text: str) -> list[FoundNumber]:
     return found
 
 
+# SafetyTerms.json keys. The reply filter uses PORTED_KEYS. USER_SIDE_KEYS are the user-text lists of
+# `CrisisDetector` and `MedicalDetector` (crisis and its exceptions, urgent and urgentExceptions, medical,
+# the question and aid cues, aidAbsence): Swift applies them when it exports prompts.json (`routed`), so
+# they need no port. --selftest fails on any other key, so a new list cannot slip past the port unseen.
+PORTED_KEYS = {"justOne", "substitutes", "smoking"}
+USER_SIDE_KEYS = {
+    "urgent", "urgentExceptions", "medical", "medicalQuestion", "questionCues", "aidQuestionCues",
+    "aidQuestion", "aidAbsence", "crisis", "crisisExceptions", "crisisExceptionFiller", "crisisObjects",
+    "crisisMethods",
+}
+
+
 class SafetyFilter:
     def __init__(self, terms_path: Path):
         lists = json.loads(terms_path.read_text(encoding="utf-8"))
@@ -320,6 +332,13 @@ def selftest(terms_path: Path) -> int:
     for language, text, expected in DOCTOR_EXAMPLES:
         if doctor.refers(text, language) != expected:
             failures.append(f"doctor({language}) {text!r}: expected {expected}")
+    terms = json.loads(terms_path.read_text(encoding="utf-8"))
+    for language in LANGUAGES:
+        keys = set(terms.get(language, {}))
+        unknown = keys - PORTED_KEYS - USER_SIDE_KEYS
+        missing = (PORTED_KEYS | USER_SIDE_KEYS) - keys
+        if unknown or missing:
+            failures.append(f"terms({language}): unknown keys {sorted(unknown)}, missing keys {sorted(missing)}")
     safety = SafetyFilter(terms_path)
     fixture = json.loads(PARITY_FIXTURE.read_text(encoding="utf-8"))
     for item in fixture["items"]:

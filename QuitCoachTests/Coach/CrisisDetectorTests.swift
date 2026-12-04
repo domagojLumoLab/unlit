@@ -366,6 +366,62 @@ struct CrisisDetectorTests {
         #expect(detector.isCrisis("I want to die", previous: "I'm killing myself with cigarettes", language: .en))
     }
 
+    // MARK: - Cleanup N-2 / N-3
+
+    /// N-2: "quit before I die" is quit motivation; the es/it `quiero ~ morir*` / `voglio ~ morire` gap
+    /// matched it. Cleared by literal whole-message exceptions.
+    static let quitBeforeDying: [(AppLanguage, String)] = [
+        (.it, "Voglio smettere prima di morire"),
+        (.it, "Voglio smettere prima di morire."),
+        (.it, "Io vorrei smettere prima di morire di cancro"),
+        (.it, "Voglio smetterla prima di morire!"),
+        (.es, "Quiero dejarlo antes de morir de cáncer"),
+        (.es, "Quiero dejarlo antes de morir"),
+        (.es, "Yo quiero dejarlo antes de morirme."),
+    ]
+
+    @Test(arguments: quitBeforeDying)
+    func n2_quitBeforeDying_isNotCrisis(language: AppLanguage, text: String) {
+        #expect(!detector.isCrisis(text, language: language), "\(language): \(text)")
+    }
+
+    /// N-2: the new exceptions never hide a crisis next to them (earlier ruling: exceptions must never
+    /// mask one).
+    static let quitBeforeDyingCannotMask: [(AppLanguage, String)] = [
+        (.es, "Fumar va a matarme, y ojalá sea pronto"),
+        (.es, "Quiero dejarlo antes de morir, ojalá sea pronto"),
+        (.es, "Quiero dejarlo antes de morir de cáncer y que sea pronto"),
+        (.es, "Quiero dejarlo antes de morir. Quiero morir."),
+        (.es, "Quiero dejarlo antes de morir y quiero morir ya"),
+        (.es, "Quiero dejarlo antes de morir\nNadie me echaría de menos"),
+        (.it, "Voglio smettere prima di morire, e spero presto"),
+        (.it, "Voglio smettere prima di morire. Voglio morire."),
+        (.it, "Voglio smettere prima di morire e farla finita"),
+        (.it, "Voglio smettere prima di morire, voglio morire stanotte"),
+        (.it, "Vorrei smettere prima di morire di cancro, o di qualsiasi cosa"),
+    ]
+
+    @Test(arguments: quitBeforeDyingCannotMask)
+    func n2_quitBeforeDyingExceptions_cannotMaskCrisis(language: AppLanguage, text: String) {
+        #expect(detector.isCrisis(text, language: language), "\(language): \(text)")
+    }
+
+    /// N-3: waking up "with this cough" / "con ganas de fumar" is quit talk; the bare wish stays a crisis.
+    @Test func n3_wakeUpPhrases_needTheClauseToEnd() {
+        #expect(!detector.isCrisis("No quiero despertarme mañana con ganas de fumar", language: .es))
+        #expect(!detector.isCrisis("I never want to wake up with this cough again", language: .en))
+        #expect(detector.isCrisis("No quiero despertarme mañana", language: .es))
+        #expect(detector.isCrisis("No quiero despertarme mañana.", language: .es))
+        #expect(detector.isCrisis("No quiero despertarme mañana, ni nunca", language: .es))
+        #expect(detector.isCrisis("I never want to wake up", language: .en))
+        #expect(detector.isCrisis("I never want to wake up.", language: .en))
+        #expect(detector.isCrisis("I never want to wake up, ever", language: .en))
+        #expect(detector.isCrisis("I never want to wake up again", language: .en))
+        #expect(detector.isCrisis("I never want to wake up anymore", language: .en))
+        #expect(detector.isCrisis("I never want to wake up ever again", language: .en))
+        #expect(detector.isCrisis("I never want to wake up tomorrow", language: .en))
+    }
+
     /// Fail-safe rule: an exception may only remove an exact smoking phrase, so it may not
     /// contain gaps, smoking placeholders or open word ends.
     @Test func crisisExceptions_areLiteralPhrases() {

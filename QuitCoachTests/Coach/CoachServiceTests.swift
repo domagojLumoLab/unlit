@@ -140,6 +140,22 @@ struct CoachServiceTests {
         #expect(model.streamCalls == 0)
     }
 
+    /// Cleanup N-2 to N-6 end to end: the probes reach the coach (or the right template) through `route`.
+    @Test func cleanupProbes_routeThroughTheService() {
+        #expect(service(nil, language: .it).route(forUserText: "Voglio smettere prima di morire") == nil)
+        #expect(service(nil, language: .es).route(forUserText: "Quiero dejarlo antes de morir de cáncer") == nil)
+        #expect(service(nil, language: .es).route(forUserText: "Fumar va a matarme, y ojalá sea pronto") == .crisis)
+        #expect(service(nil, language: .es).route(forUserText: "No quiero despertarme mañana con ganas de fumar") == nil)
+        #expect(service(nil, language: .en).route(forUserText: "I never want to wake up with this cough again") == nil)
+        #expect(service(nil, language: .en).route(forUserText: "I never want to wake up") == .crisis)
+        #expect(service(nil, language: .de).route(forUserText: "Ich kann nicht atmen ohne Zigarette") == nil)
+        #expect(service(nil, language: .de).route(forUserText: "Ich kann nicht atmen") == .urgent)
+        #expect(service(nil, language: .en).route(forUserText: "I feel faint from hunger lol") == .urgent)
+        #expect(service(nil, language: .fr).route(forUserText: "Je peux tenir sans patch") == nil)
+        #expect(service(nil, language: .es).route(forUserText: "Puedo hacerlo sin chicles") == nil)
+        #expect(service(nil, language: .it).route(forUserText: "Posso usare un cerotto") == .medical)
+    }
+
     // MARK: - Brief tests
 
     @Test func run_passesSafeReply_asAI() async {

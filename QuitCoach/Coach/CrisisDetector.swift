@@ -7,7 +7,8 @@ import Foundation
 /// 1. Each sentence (split on `.!?;…` and line breaks) is checked for a crisis term. None in
 ///    any sentence → not a crisis.
 /// 2. `crisisExceptions` are stripped from a sentence that has one: exact, literal phrases
-///    naming a smoking noun ("rauchen wird mich umbringen", "farla finita con le sigarette").
+///    naming a smoking noun ("rauchen wird mich umbringen", "farla finita con le sigarette") or
+///    quitting before dying ("voglio smettere prima di morire").
 ///    Nothing stripped, or a crisis term, object/reflexive or method word left → crisis.
 /// 3. An exception only counts when it is the user's WHOLE MESSAGE. Once any sentence was
 ///    cleared by an exception, every word of every sentence (exception phrases aside) must be

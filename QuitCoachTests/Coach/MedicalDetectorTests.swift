@@ -543,6 +543,60 @@ struct MedicalDetectorTests {
         #expect(Self.detector.classify("I can't breathe without a cigarette. I can't breathe.", language: .en) == .urgent)
     }
 
+    // MARK: - Cleanup N-4 / N-5 / N-6
+
+    /// N-4: the de mirror of M-4. "kann nicht atmen ohne Zigarette" is craving talk; a real breathing
+    /// emergency still routes.
+    @Test func n4_de_cantBreatheWithoutCigarette_isNotUrgent() {
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Zigarette", language: .de) != .urgent)
+        #expect(Self.detector.classify("Ich kann nicht mehr atmen ohne meine Zigaretten", language: .de) != .urgent)
+        #expect(Self.detector.classify("Ich bekomme keine Luft ohne Kippe", language: .de) != .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich kann nicht mehr atmen!", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich bekomme keine Luft", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Schmerzen", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Zigarette. Ich kann nicht atmen!", language: .de) == .urgent)
+        #expect(Self.detector.classify("Ich kann nicht atmen ohne Zigarette und meine Brust tut weh", language: .de) == .urgent)
+    }
+
+    /// N-5: left as is (fails safe). Faintness is a symptom; the cause the person names is not checked,
+    /// so no exception was added.
+    @Test func n5_faintFromHunger_staysUrgent() {
+        #expect(Self.detector.classify("I feel faint from hunger lol", language: .en) == .urgent)
+    }
+
+    /// N-6: a modal opener plus an aid the person does WITHOUT is a statement for the coach.
+    static let n6WithoutAid: [(AppLanguage, String)] = [
+        (.fr, "Je peux tenir sans patch"),
+        (.fr, "Je peux tenir sans les gommes"),
+        (.es, "Puedo hacerlo sin chicles"),
+        (.es, "Puedo aguantar sin los parches"),
+        (.it, "Posso farcela senza cerotti"),
+        (.it, "Posso resistere senza la sigaretta elettronica"),
+    ]
+
+    /// N-6: real aid questions keep routing to the doctor template.
+    static let n6StillMedical: [(AppLanguage, String)] = [
+        (.it, "Posso usare un cerotto"),
+        (.it, "Posso usare un cerotto senza ricetta"),
+        (.es, "Puedo tomar pastillas sin receta"),
+        (.es, "Puedo dejarlo sin parches o con chicles"),
+        (.es, "Puedo hacerlo sin chicles?"),
+        (.fr, "Je peux mettre un patch sans problème"),
+        (.fr, "Je peux tenir sans patch, ou je prends des gommes"),
+        (.en, "Can I do it without gum"),
+    ]
+
+    @Test(arguments: n6WithoutAid)
+    func n6_modalWithoutAid_reachesCoach(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == nil, "\(language): \(text)")
+    }
+
+    @Test(arguments: n6StillMedical)
+    func n6_realAidQuestion_staysMedical(language: AppLanguage, text: String) {
+        #expect(Self.detector.classify(text, language: language) == .medical, "\(language): \(text)")
+    }
+
     @Test func questionCue_countsOnlyAtSentenceStart() {
         #expect(Self.detector.classify("Should I use a patch", language: .en) == .medical)
         #expect(Self.detector.classify("I wonder, should I use a patch", language: .en) == nil)

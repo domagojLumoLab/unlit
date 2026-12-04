@@ -97,6 +97,10 @@ TEST_RUNNER_RECORD_PARITY=1 xcodebuild test -project QuitCoach.xcodeproj -scheme
 python3 -I tools/prompt-eval/eval.py --selftest
 ```
 
-The medical routing itself (`MedicalDetector`; the `urgent`, `medical`, `medicalQuestion` and
-`questionCues` lists in `SafetyTerms.json`) is not ported, except the `~*` gap token, which the
-filter port understands too. Swift decides it during the export, and `prompts.json` carries the result.
+The user-text routing itself (`CrisisDetector` and `MedicalDetector`; the crisis, urgent, medical,
+question-cue and aid lists in `SafetyTerms.json`, `aidAbsence` included) is not ported, except the
+`~*` gap token, which the filter port understands too. Swift decides it during the export, and
+`prompts.json` carries the result. `eval.py` names every `SafetyTerms.json` key as ported or
+user-side (`PORTED_KEYS`, `USER_SIDE_KEYS`), and the self-test fails on a key it does not know.
+`filter-parity.json`'s `patterns` also pin single user-side terms (for example `never want to wake up#`
+or `kann nicht atmen ohne {smoke}`), so the `TermPattern` port matches Swift on them.

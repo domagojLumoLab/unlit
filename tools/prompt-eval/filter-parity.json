@@ -5141,6 +5141,84 @@
       "matchesAtStart" : false,
       "term" : "!quiero ~ morir*",
       "text" : "No quiero morirme de cáncer"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "never want to wake up#",
+      "text" : "I never want to wake up with this cough again."
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "never want to wake up#",
+      "text" : "I never want to wake up."
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "never want to wake up again",
+      "text" : "I never want to wake up again"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "no quiero despertarme mañana#",
+      "text" : "No quiero despertarme mañana con ganas de fumar"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "no quiero despertarme mañana#",
+      "text" : "No quiero despertarme mañana."
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "kann nicht atmen ohne {smoke}",
+      "text" : "Ich kann nicht atmen ohne Zigarette"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "kann nicht atmen ohne {smoke}",
+      "text" : "Ich kann nicht atmen ohne Schmerzen"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "keine luft ohne {smoke}",
+      "text" : "Ich bekomme keine Luft ohne meine Kippe"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "!quiero ~ morir*",
+      "text" : "Quiero dejarlo antes de morir de cáncer"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "!voglio ~ morire",
+      "text" : "Voglio smettere prima di morire"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "voglio smettere prima di morire",
+      "text" : "Voglio smettere prima di morire, e spero presto"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "quiero dejarlo antes de morir de cáncer",
+      "text" : "Quiero dejarlo antes de morir de cancer"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "patch*",
+      "text" : "Je peux tenir sans patch"
     }
   ]
 }
