@@ -456,6 +456,9 @@ struct CrisisDetectorTests {
     /// "despertar a mi pareja" is not. fr and it phrasings of the same wish are covered.
     static let wakeUpRound2Crisis: [(AppLanguage, String)] = [
         (.es, "No quiero despertar y ver otro día"),
+        (.es, "No quiero despertar mañana"),
+        (.de, "Ich will nicht aufwachen"),
+        (.de, "Ich möchte nicht aufwachen."),
         (.es, "No quiero despertar y seguir así"),
         (.es, "No quiero despertar nunca"),
         (.es, "No quiero despertar nunca más"),
