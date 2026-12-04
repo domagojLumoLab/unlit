@@ -108,7 +108,9 @@ struct MainTabsView: View {
                 )
             }
         case .about:
-            AboutView(content: AboutContent.load())
+            AboutView(content: AboutContent.load(), onOpenLicenses: { coordinator.show(.licenses) })
+        case .licenses:
+            OpenSourceLicensesView(packages: OpenSourceLicenses.packages)
         default:
             fallbackDestination(route)
         }

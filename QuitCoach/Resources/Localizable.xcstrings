@@ -2497,6 +2497,34 @@
         }
       }
     },
+    "Open-source licenses" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open-Source-Lizenzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencias de código abierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licences open source"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenze open source"
+          }
+        }
+      }
+    },
     "Opens help for a craving" : {
       "localizations" : {
         "de" : {
@@ -2521,6 +2549,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre un aiuto per la voglia di fumare"
+          }
+        }
+      }
+    },
+    "Part of %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil von %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluido en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclus dans %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluso in %@"
           }
         }
       }
@@ -3389,6 +3445,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non è stato possibile eliminare il modello. Riprova."
+          }
+        }
+      }
+    },
+    "This app includes the following open-source software." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App enthält die folgende Open-Source-Software."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app incluye el siguiente software de código abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette appli contient les logiciels open source suivants."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa app include il seguente software open source."
           }
         }
       }

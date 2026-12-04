@@ -36,5 +36,46 @@ struct AboutContentTests {
         #expect(AboutContent.medicalNote.contains("not medical advice"))
     }
 
+    // MARK: - Open-source licenses (M-8)
+
+    @Test func openSourceList_coversEveryLinkedPackage() {
+        let names = OpenSourceLicenses.packages.map(\.name)
+        #expect(Set(names).count == names.count)
+        // Direct packages from project.yml plus the transitive ones that are linked (Package.resolved).
+        for package in ["mlx-swift", "mlx-swift-lm", "swift-transformers", "swift-huggingface", "swift-jinja",
+                        "swift-crypto", "swift-collections", "swift-numerics", "EventSource", "yyjson"] {
+            #expect(names.contains(package), "\(package) is missing")
+        }
+    }
+
+    @Test func everyPackage_hasItsFullLicenseTextBundled() throws {
+        for package in OpenSourceLicenses.packages {
+            let text = try #require(OpenSourceLicenses.text(for: package), "\(package.name) has no bundled text")
+            if package.license.hasPrefix("MIT") {
+                #expect(text.contains("Permission is hereby granted, free of charge"), "\(package.name)")
+                #expect(text.contains("THE SOFTWARE IS PROVIDED \"AS IS\""), "\(package.name)")
+            } else {
+                #expect(package.license.hasPrefix("Apache License 2.0"), "\(package.name)")
+                #expect(text.contains("Version 2.0, January 2004"), "\(package.name)")
+                #expect(text.contains("END OF TERMS AND CONDITIONS"), "\(package.name)")
+            }
+            if package.license.contains("Runtime Library Exception") {
+                #expect(text.contains("Runtime Library Exception to the Apache 2.0 License"), "\(package.name)")
+            }
+        }
+    }
+
+    @Test func swiftCrypto_includesItsNoticeFile() throws {
+        let crypto = try #require(OpenSourceLicenses.packages.first { $0.name == "swift-crypto" })
+        let text = try #require(OpenSourceLicenses.text(for: crypto))
+        #expect(text.contains("The SwiftCrypto Project"))
+        #expect(text.contains("END OF TERMS AND CONDITIONS"))
+    }
+
+    @Test func missingLicenseResource_givesNoText() {
+        let package = OpenSourcePackage("x", license: "MIT License", resources: ["does-not-exist"])
+        #expect(OpenSourceLicenses.text(for: package) == nil)
+    }
+
     private final class BundleToken {}
 }

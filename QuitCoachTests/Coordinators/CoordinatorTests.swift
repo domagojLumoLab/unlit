@@ -305,6 +305,15 @@ struct CoordinatorTests {
         #expect(coordinator.settingsPath == [.about])
     }
 
+    @Test func main_licensesFromAbout_pushOnTheSettingsStack() {
+        let coordinator = MainCoordinator()
+        coordinator.tab = .settings
+        coordinator.show(.about)
+        coordinator.show(.licenses)
+        #expect(coordinator.settingsPath == [.about, .licenses])
+        #expect(coordinator.sheet == nil)
+    }
+
     @Test func start_modelAlreadyReady_warmsUpInBackground() async throws {
         let model = ScriptedCoachModel(tokens: ["ok"])
         let coordinator = AppCoordinator(environment: .test(model: model, downloader: FakeModelDownloader(.ready(URL(filePath: "/tmp/m")))))
