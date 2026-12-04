@@ -4149,30 +4149,30 @@
         }
       }
     },
-    "Your coach runs on your device, so it needs a one-time download of about 2 GB. It only downloads over Wi-Fi, and the app works fine without it." : {
+    "Your coach runs entirely on your iPhone, so it needs a one-time download of about 2 GB over Wi-Fi. Until it's ready, everything else works: your progress, savings, breathing exercise and ready-made support messages." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Coach läuft auf deinem Gerät und braucht deshalb einen einmaligen Download von etwa 2 GB. Er wird nur über WLAN geladen, und die App funktioniert auch ohne ihn."
+            "value" : "Dein Coach läuft komplett auf deinem iPhone und braucht deshalb einen einmaligen Download von etwa 2 GB über WLAN. Bis er bereit ist, funktioniert alles andere: dein Fortschritt, deine Ersparnisse, die Atemübung und vorbereitete Nachrichten zur Unterstützung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu coach funciona en tu dispositivo, así que necesita una descarga única de unos 2 GB. Solo se descarga con Wi-Fi, y la app funciona bien sin él."
+            "value" : "Tu coach funciona por completo en tu iPhone, así que necesita una descarga única de unos 2 GB por Wi-Fi. Mientras tanto, todo lo demás funciona: tu progreso, tu ahorro, el ejercicio de respiración y mensajes de apoyo ya preparados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton coach fonctionne sur ton appareil, il faut donc un téléchargement unique d'environ 2 Go. Il ne se télécharge qu'en Wi-Fi, et l'appli fonctionne très bien sans lui."
+            "value" : "Ton coach fonctionne entièrement sur ton iPhone, il faut donc un téléchargement unique d'environ 2 Go en Wi-Fi. En attendant, tout le reste fonctionne : tes progrès, tes économies, l'exercice de respiration et des messages de soutien déjà prêts."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo coach funziona sul tuo dispositivo, quindi richiede un download una tantum di circa 2 GB. Si scarica solo con il Wi-Fi e l'app funziona bene anche senza."
+            "value" : "Il tuo coach funziona interamente sul tuo iPhone, quindi richiede un download una tantum di circa 2 GB tramite Wi-Fi. Nel frattempo tutto il resto funziona: i tuoi progressi, i tuoi risparmi, l'esercizio di respirazione e messaggi di supporto già pronti."
           }
         }
       }

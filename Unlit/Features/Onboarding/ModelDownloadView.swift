@@ -6,7 +6,7 @@ struct ModelDownloadView: View {
     var body: some View {
         OnboardingPage(
             title: String(localized: "Getting your coach ready"),
-            subtitle: String(localized: "Your coach runs on your device, so it needs a one-time download of about 2 GB. It only downloads over Wi-Fi, and the app works fine without it.")
+            subtitle: String(localized: "Your coach runs entirely on your iPhone, so it needs a one-time download of about 2 GB over Wi-Fi. Until it's ready, everything else works: your progress, savings, breathing exercise and ready-made support messages.")
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 progress
