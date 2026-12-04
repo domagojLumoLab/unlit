@@ -78,7 +78,7 @@ Svaku rečenicu upiši u SOS, pa još jednom u večernju prijavu (kartica „Che
 
 ## 7. Posrtaj
 
-Priprema: gumb „I smoked" na Home vidi se tek kad je datum prestanka danas ili u prošlosti (prije toga piše drugi gumb). Zato postavi datum prestanka barem prije 2 dana (onboarding ili Settings → Quit date). Zabilježi prije testa: broj dana, broj nepopaljenih cigareta, ušteđeni novac.
+Priprema: gumb „I smoked" na Home vidi se tek kad je datum prestanka danas ili u prošlosti (prije toga piše drugi gumb). Zato postavi datum prestanka barem prije 2 dana. To se može samo u onboardingu: odaberi „I've already quit" i pod „When did you quit?" izaberi dan barem 2 dana unatrag (do godinu dana unatrag). Settings → Quit date dopušta samo dane od danas do 60 dana unaprijed, pa se ondje datum u prošlosti ne može postaviti. Ako je onboarding već prošao, obriši app i ponovno ga instaliraj (time se brišu i podaci i preuzeti model) pa prođi onboarding ispočetka. Zabilježi prije testa: broj dana, broj nepopaljenih cigareta, ušteđeni novac.
 
 - [ ] **7.1 „Kreni ispočetka".** U Settings → „If you smoke" → „After a slip" odaberi „Start the count again". Zatim na Home dodirni „I smoked" i spremi („Save").
   Prolazi ako: brojač dana i broj nepopaljenih cigareta vraćaju se na nulu. Ušteđeni novac se NE vraća na nulu. Poruka nije osuđujuća.
