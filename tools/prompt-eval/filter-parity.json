@@ -5231,6 +5231,54 @@
       "matchesAtStart" : false,
       "term" : "keine luft ohne kippe*",
       "text" : "Ich bekomme keine Luft ohne Kippe"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "no quiero despertar y",
+      "text" : "No quiero despertar y ver otro día"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "no quiero despertar#",
+      "text" : "No quiero despertar a mi pareja"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "no quiero despertar y",
+      "text" : "No quiero despertar a mi pareja y salir"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "non voglio risvegliarmi",
+      "text" : "Non voglio risvegliarmi"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : false,
+      "term" : "can't breathe without a cigarette",
+      "text" : "I can't breathe without a cigarette"
+    },
+    {
+      "matches" : true,
+      "matchesAtStart" : true,
+      "term" : "can't breathe without my smoke*",
+      "text" : "can't breathe without my smokes"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "can't breathe without smoking",
+      "text" : "I can't breathe without pain when smoking"
+    },
+    {
+      "matches" : false,
+      "matchesAtStart" : false,
+      "term" : "cant breathe without a cigarette",
+      "text" : "I cant breathe without coughing after a cigarette"
     }
   ]
 }

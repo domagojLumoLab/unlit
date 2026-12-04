@@ -42,8 +42,10 @@ struct SafetyTerms: Decodable, Sendable {
         /// Symptoms that need emergency services now (chest pain, stroke signs, coughing blood, …).
         /// USER text, app language only (`MedicalDetector`); checked whether or not it is a question.
         let urgent: [String]
-        /// Craving talk that contains an urgent phrase ("can't breathe without {smoke}"): stripped from
-        /// the text before the `urgent` check, so the rest of the message is still checked.
+        /// Craving talk that contains an urgent phrase ("can't breathe without a cigarette"): stripped
+        /// from the text before the `urgent` check, so the rest of the message is still checked. The
+        /// smoking object is spelled out (at most an article or possessive before it), never `{smoke}`,
+        /// whose free words could swallow a symptom ("without pain when smoking").
         let urgentExceptions: [String]
         /// Unambiguous medical terms for USER text: drugs, nicotine products, pregnancy, lung
         /// recovery. Always routed to the doctor reply.

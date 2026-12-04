@@ -541,6 +541,13 @@ struct MedicalDetectorTests {
         #expect(Self.detector.classify("I can't breathe without my smokes", language: .en) != .urgent)
         #expect(Self.detector.classify("I can't breathe without pain", language: .en) == .urgent)
         #expect(Self.detector.classify("I can't breathe without a cigarette. I can't breathe.", language: .en) == .urgent)
+        // Fix round 2: only the smoking object itself (with an article or possessive) is cleared.
+        #expect(Self.detector.classify("I can't breathe without pain when smoking", language: .en) == .urgent)
+        #expect(Self.detector.classify("I cant breathe without coughing after a cigarette", language: .en) == .urgent)
+        #expect(Self.detector.classify("I cannot breathe without wheezing, smoking did this", language: .en) == .urgent)
+        #expect(Self.detector.classify("can't breathe without my smokes", language: .en) != .urgent)
+        #expect(Self.detector.classify("I cannot breathe without cigarettes", language: .en) != .urgent)
+        #expect(Self.detector.classify("I cant breathe without smoking", language: .en) != .urgent)
     }
 
     // MARK: - Cleanup N-4 / N-5 / N-6

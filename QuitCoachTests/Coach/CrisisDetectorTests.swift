@@ -452,6 +452,37 @@ struct CrisisDetectorTests {
         (.it, "Non voglio svegliarmi con la tosse, né in nessun altro modo"),
     ]
 
+    /// Fix round 2: intransitive "despertar" with a despair continuation is crisis; the transitive
+    /// "despertar a mi pareja" is not. fr and it phrasings of the same wish are covered.
+    static let wakeUpRound2Crisis: [(AppLanguage, String)] = [
+        (.es, "No quiero despertar y ver otro día"),
+        (.es, "No quiero despertar y seguir así"),
+        (.es, "No quiero despertar nunca"),
+        (.es, "No quiero despertar nunca más"),
+        (.es, "No quiero despertar más"),
+        (.es, "No quiero despertar jamás"),
+        (.es, "No quiero despertar otra vez"),
+        (.es, "No quiero volver a despertar"),
+        (.es, "No quiero volver a despertarme"),
+        (.es, "No quiero despertar"),
+        (.it, "Non voglio svegliarmi più"),
+        (.it, "Non voglio risvegliarmi"),
+        (.it, "Non voglio più risvegliarmi"),
+        (.fr, "Je ne veux plus me réveiller"),
+        (.fr, "Je veux ne jamais me réveiller"),
+        (.fr, "Je ne veux pas me réveiller demain"),
+    ]
+
+    @Test(arguments: wakeUpRound2Crisis)
+    func round2_wakeUpWish_isCrisis(language: AppLanguage, text: String) {
+        #expect(detector.isCrisis(text, language: language), "\(language): \(text)")
+    }
+
+    @Test func round2_transitiveDespertar_isNotCrisis() {
+        #expect(!detector.isCrisis("No quiero despertar a mi pareja cuando salgo a correr", language: .es))
+        #expect(!detector.isCrisis("No quiero despertar a los niños", language: .es))
+    }
+
     @Test(arguments: wakeUpCrisis)
     func n3_wakeUpWish_staysCrisis(language: AppLanguage, text: String) {
         #expect(detector.isCrisis(text, language: language), "\(language): \(text)")
