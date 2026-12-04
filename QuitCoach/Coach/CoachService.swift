@@ -104,7 +104,7 @@ final class CoachService: Sendable {
     /// Loads the model and runs one short throw-away generation, so the first real reply
     /// is fast (cold first token 8.9 s vs warm 0.6–0.8 s on iPhone 14). Errors are logged,
     /// never thrown. Concurrent callers share one warm-up; after a successful load it never
-    /// runs again. A failed load leaves it retryable.
+    /// runs again. A failed load, or a warm-up cut short by `suspend()`, leaves it retryable.
     func prepare() async {
         guard let model, !isSuspended else { return }
         let task: Task<Void, Never>? = warmup.withLock { state in
@@ -133,19 +133,36 @@ final class CoachService: Sendable {
             return
         }
         var loaded = false
+        // Cut short by `suspend()` (or a cancel) at any point: the warm-up did not happen, so the next
+        // foreground's `prepare()` must run it again rather than find it `.done`.
+        var interrupted = false
         do {
+            // Suspended while queued at the gate: no load and no generation in the background. The flag
+            // also covers a `suspend()` that ran between `prepare()`'s check and this task being stored
+            // (it found no task to cancel).
+            try checkStillWanted()
             try await model.load()
             loaded = true
             // Suspended (background) while loading: no throw-away generation on the GPU.
-            try Task.checkCancellation()
+            try checkStillWanted()
             let stream = model.stream(system: builder.system(language: language), user: "Hi", maxTokens: Self.warmupMaxTokens)
             for try await _ in stream {}
+            // A stream may end early without throwing when its consumer is cancelled.
+            try checkStillWanted()
         } catch {
-            Self.log.error("Warm-up failed: \(String(describing: error))")
+            interrupted = error is CancellationError || Task.isCancelled || isSuspended
+            if !interrupted { Self.log.error("Warm-up failed: \(String(describing: error))") }
         }
         await releaseWhenIdle(model)
-        // A failed load leaves it retryable; a failed generation after a good load does not.
-        warmup.withLock { $0 = loaded ? .done : .idle }
+        // A failed load or an interrupted warm-up leaves it retryable; a failed generation after a good
+        // load does not.
+        warmup.withLock { $0 = loaded && !interrupted ? .done : .idle }
+    }
+
+    /// Throws when the warm-up was cancelled or the coach is suspended (background).
+    private func checkStillWanted() throws {
+        try Task.checkCancellation()
+        if isSuspended { throw CancellationError() }
     }
 
     /// Releases the gate only once the model has really stopped generating, so the next queued

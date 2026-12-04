@@ -23,6 +23,9 @@ final class ScriptedCoachModel: CoachModel {
     let tokenDelay: Duration
     let loadDelay: Duration
     let failAfter: Int?
+    /// False: `load()` runs to the end even when its caller is cancelled (like a real weight load
+    /// that ignores cancellation), so a cancel lands after a successful load.
+    let cancellableLoad: Bool
     private let calls = Mutex(Calls())
     private let producers = Mutex<[Task<Void, Never>]>([])
 
@@ -30,12 +33,14 @@ final class ScriptedCoachModel: CoachModel {
         tokens: [String],
         tokenDelay: Duration = .zero,
         loadDelay: Duration = .zero,
-        failAfter: Int? = nil
+        failAfter: Int? = nil,
+        cancellableLoad: Bool = true
     ) {
         self.tokens = tokens
         self.tokenDelay = tokenDelay
         self.loadDelay = loadDelay
         self.failAfter = failAfter
+        self.cancellableLoad = cancellableLoad
     }
 
     var loadCalls: Int { calls.withLock { $0.load } }
@@ -47,7 +52,12 @@ final class ScriptedCoachModel: CoachModel {
 
     func load() async throws {
         calls.withLock { $0.load += 1 }
-        try await Task.sleep(for: loadDelay)
+        if cancellableLoad {
+            try await Task.sleep(for: loadDelay)
+        } else {
+            let loadDelay = loadDelay
+            await Task { try? await Task.sleep(for: loadDelay) }.value
+        }
     }
 
     func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {

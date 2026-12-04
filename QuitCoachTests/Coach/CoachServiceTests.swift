@@ -156,6 +156,52 @@ struct CoachServiceTests {
         #expect(service(nil, language: .it).route(forUserText: "Posso usare un cerotto") == .medical)
     }
 
+    /// N-7: a warm-up cancelled by `suspend()` after its load finished is not marked done: no
+    /// throw-away generation ran in the background, and the next foreground warms up again.
+    @Test func warmUpCancelledAfterLoad_runsAgainAfterResume() async {
+        let model = ScriptedCoachModel(tokens: ["Hi"], loadDelay: .milliseconds(300), cancellableLoad: false)
+        let coach = service(model)
+        let warm = Task { await coach.prepare() }
+        while model.loadCalls == 0 { await Task.yield() }
+        coach.suspend()
+        await warm.value
+        // The load ran to the end, but the GPU was not used while suspended.
+        #expect(model.loadCalls == 1)
+        #expect(model.streamCalls == 0)
+        // Still suspended: prepare() does nothing.
+        await coach.prepare()
+        #expect(model.streamCalls == 0)
+        // Next foreground: the warm-up runs again, and only once.
+        coach.resume()
+        await coach.prepare()
+        #expect(model.streamCalls == 1)
+        await coach.prepare()
+        #expect(model.streamCalls == 1)
+        // The gate was handed on: a run after the warm-up gets AI.
+        let result = await collect(coach.run(craving))
+        #expect(result.reply?.source == .ai)
+        #expect(model.maxConcurrentStreams == 1)
+    }
+
+    /// N-7: a warm-up queued at the gate behind a run when `suspend()` arrives never loads or generates,
+    /// leaves through the gate, and runs again after `resume()`.
+    @Test func warmUpQueuedAtGate_whenSuspended_neverTouchesTheModel_andRetries() async throws {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "It passes."], tokenDelay: .milliseconds(150))
+        let coach = service(model)
+        let run = Task { await collect(coach.run(craving)) }
+        while model.streamCalls == 0 { await Task.yield() }
+        let warm = Task { await coach.prepare() }
+        try await Task.sleep(for: .milliseconds(50))
+        coach.suspend()
+        await warm.value
+        _ = await run.value
+        #expect(model.streamCalls == 1)
+        coach.resume()
+        await coach.prepare()
+        #expect(model.streamCalls == 2)
+        #expect(model.maxConcurrentStreams == 1)
+    }
+
     // MARK: - Brief tests
 
     @Test func run_passesSafeReply_asAI() async {
