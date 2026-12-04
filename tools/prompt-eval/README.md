@@ -23,9 +23,9 @@ when its content changes, so every normal test run keeps it current. After you c
 `PromptBuilder`, run the tests and commit the updated `prompts.json` with it.
 
 ```sh
-xcodebuild test -project QuitCoach.xcodeproj -scheme QuitCoach \
+xcodebuild test -project Unlit.xcodeproj -scheme Unlit \
   -destination 'id=<simulator id>' -collect-test-diagnostics never -quiet \
-  -only-testing:QuitCoachTests/PromptBuilderTests
+  -only-testing:UnlitTests/PromptBuilderTests
 ```
 
 ## Setup (once)
@@ -77,7 +77,7 @@ command gives the same replies on the same machine.
 
 ## Keeping the filter port honest
 
-`eval.py` ports `TermPattern` and `SafetyFilter` from `QuitCoach/Coach/SafetyFilter.swift` and
+`eval.py` ports `TermPattern` and `SafetyFilter` from `Unlit/Coach/SafetyFilter.swift` and
 reads the same `SafetyTerms.json`. Three details matter for parity:
 
 - Foundation's case-insensitive folding is a full case fold ("ß" becomes "ss").
@@ -92,8 +92,8 @@ keywords against known false positives. When the Swift rules or `SafetyTerms.jso
 re-record the fixture and run the self-test, then fix the port until it passes:
 
 ```sh
-TEST_RUNNER_RECORD_PARITY=1 xcodebuild test -project QuitCoach.xcodeproj -scheme QuitCoach \
-  -destination 'id=<simulator id>' -only-testing:QuitCoachTests/SafetyFilterTests
+TEST_RUNNER_RECORD_PARITY=1 xcodebuild test -project Unlit.xcodeproj -scheme Unlit \
+  -destination 'id=<simulator id>' -only-testing:UnlitTests/SafetyFilterTests
 python3 -I tools/prompt-eval/eval.py --selftest
 ```
 

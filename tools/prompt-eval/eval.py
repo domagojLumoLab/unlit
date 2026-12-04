@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prompt eval for the QuitCoach coach (Mac only, fixed test cases, no user data).
+"""Prompt eval for the Unlit coach (Mac only, fixed test cases, no user data).
 
 Reads the prompts exported by `PromptBuilderTests.exportPrompts` (prompts.json), runs
 Gemma 4 E2B through mlx-lm with the app's generation settings, checks every reply with a
@@ -35,7 +35,7 @@ TOP_P = 0.9
 MAX_TOKENS = 200  # CoachService.maxTokens
 
 # ---------------------------------------------------------------------------------------------
-# SafetyFilter port. Mirrors QuitCoach/Coach/SafetyFilter.swift (TermPattern + SafetyFilter).
+# SafetyFilter port. Mirrors Unlit/Coach/SafetyFilter.swift (TermPattern + SafetyFilter).
 # Keep the two in step: any change to the Swift rules must be made here too.
 # ---------------------------------------------------------------------------------------------
 
@@ -461,7 +461,7 @@ def render(rows, label: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--prompts", type=Path, default=HERE / "prompts.json")
-    parser.add_argument("--terms", type=Path, default=REPO / "QuitCoach/Content/SafetyTerms.json")
+    parser.add_argument("--terms", type=Path, default=REPO / "Unlit/Content/SafetyTerms.json")
     parser.add_argument("--model", default=MODEL_ID)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--seed", type=int, default=0)

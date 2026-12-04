@@ -7,8 +7,8 @@ Kod v1 je gotov i pregledan. Ovo je ono što ostaje.
 - [ ] Potvrditi ton coacha u [prompt-eval-owner-review.md](prompt-eval-owner-review.md).
 
 ## Prije App Storea
-- [ ] **Pregled izvornih govornika** (DE/FR/ES/IT). To obuhvaća sve tekstove, rodno neutralne preformulacije i popise kriznih, hitnih i medicinskih izraza u `QuitCoach/Content/SafetyTerms.json`.
-- [ ] Provjeriti nazive kriznih linija FR 3114 i ES 024 (`QuitCoach/Content/CrisisLines.json`).
+- [ ] **Pregled izvornih govornika** (DE/FR/ES/IT). To obuhvaća sve tekstove, rodno neutralne preformulacije i popise kriznih, hitnih i medicinskih izraza u `Unlit/Content/SafetyTerms.json`.
+- [ ] Provjeriti nazive kriznih linija FR 3114 i ES 024 (`Unlit/Content/CrisisLines.json`).
 - [ ] **Pravna provjera licenci:**
   - Dvije MLX datoteke prilagođavaju tuđi kod, a nemaju napomenu o licenci: `mlx/io/load.cpp` (supervised-lda) i `backend/cpu/simd/math.h` (fastermath/Cephes).
   - Ponovno provjeriti popis biblioteka na Release buildu za uređaj. Isključeni su swift-syntax, swift-asn1, xgrammar i BoringSSL, jer nemaju simbola u Debug buildu.
