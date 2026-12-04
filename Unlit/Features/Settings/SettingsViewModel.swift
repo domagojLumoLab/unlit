@@ -17,6 +17,8 @@ final class SettingsViewModel {
     private(set) var morningTime: DateComponents
     private(set) var eveningTime: DateComponents
     private(set) var modelState: ModelState
+    /// DEBUG only: downloaded / total, speed and time left, shown under the progress.
+    private(set) var downloadDebugText: String?
     /// True when the person has turned notifications off for the app; Settings then links to iOS Settings.
     private(set) var notificationsDenied = false
     /// Set when saving failed; the screen shows a short notice.
@@ -71,6 +73,8 @@ final class SettingsViewModel {
     /// The memory release started by `deleteModel()`, kept so tests can await it.
     @ObservationIgnored private(set) var unloadTask: Task<Void, Never>?
     @ObservationIgnored private var stateSubscription: AnyCancellable?
+    @ObservationIgnored private var bytesSubscription: AnyCancellable?
+    @ObservationIgnored private var speedometer = DownloadSpeedometer()
     private nonisolated static let log = Logger(subsystem: "com.lumolab.unlit", category: "settings")
 
     /// `modelState` must publish on the main queue. `onMorningTimeChange` hands the new morning time to
@@ -111,6 +115,17 @@ final class SettingsViewModel {
         stateSubscription = modelState.sink { [weak self] state in
             MainActor.assumeIsolated { self?.modelState = state }
         }
+        #if DEBUG
+        // Combine ↔ async: byte counts arrive several times a second while the async download runs;
+        // each one feeds the speedometer for the DEBUG readout.
+        bytesSubscription = modelDownload.bytes.sink { [weak self] bytes in
+            MainActor.assumeIsolated {
+                guard let self, let bytes else { return }
+                self.speedometer.record(bytes, at: Date())
+                self.downloadDebugText = self.speedometer.debugText
+            }
+        }
+        #endif
     }
 
     // MARK: Loading

@@ -154,6 +154,19 @@ struct ModelDownloadServiceTests {
         #expect(fetcher.fetched == ["config.json", "sub/weights.bin"])
     }
 
+    @Test func progress_publishesDownloadedAndTotalBytes() async {
+        let fetcher = FakeFetcher()
+        let service = makeService(fetcher)
+        var seen: [DownloadBytes] = []
+        let cancellable = service.bytes.sink { if let bytes = $0 { seen.append(bytes) } }
+        service.start()
+        _ = await waitFor(service) { if case .ready = $0 { true } else { false } }
+        cancellable.cancel()
+
+        #expect(seen.allSatisfy { $0.total == 400 })
+        #expect(seen.contains(DownloadBytes(downloaded: 250, total: 400)))
+    }
+
     @Test func noSpace_failsBeforeDownloading() {
         let fetcher = FakeFetcher()
         let service = makeService(fetcher, freeSpace: 1_000_000_000)

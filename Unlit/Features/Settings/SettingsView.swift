@@ -112,6 +112,13 @@ struct SettingsView: View {
         Section {
             Text(viewModel.modelStatusText)
                 .font(.footnote)
+            #if DEBUG
+            if case .downloading = viewModel.modelState, let debug = viewModel.downloadDebugText {
+                Text(verbatim: debug)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            #endif
             if viewModel.canDeleteModel {
                 Button(role: .destructive) { confirmingDelete = true } label: {
                     Text("Delete the model")

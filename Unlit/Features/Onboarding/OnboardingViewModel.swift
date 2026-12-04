@@ -38,6 +38,8 @@ final class OnboardingViewModel {
     private(set) var packPriceText = ""
     private(set) var notificationsDenied = false
     private(set) var downloadState: ModelState
+    /// DEBUG only: downloaded / total, speed and time left, shown under the progress.
+    private(set) var downloadDebugText: String?
     private(set) var finishState: FinishState = .idle
 
     let availableCurrencies: [String]
@@ -53,6 +55,8 @@ final class OnboardingViewModel {
     @ObservationIgnored private var downloadStarted = false
     @ObservationIgnored private var finishTask: Task<Void, Never>?
     @ObservationIgnored private var downloadSubscription: AnyCancellable?
+    @ObservationIgnored private var bytesSubscription: AnyCancellable?
+    @ObservationIgnored private var speedometer = DownloadSpeedometer()
 
     init(
         coordinator: OnboardingCoordinator,
@@ -83,6 +87,17 @@ final class OnboardingViewModel {
             // `ModelDownloading` is main-actor isolated, so it publishes on the main thread.
             MainActor.assumeIsolated { self?.downloadState = state }
         }
+        #if DEBUG
+        // Combine ↔ async: byte counts arrive several times a second while the async download runs;
+        // each one feeds the speedometer for the DEBUG readout.
+        bytesSubscription = download.bytes.sink { [weak self] bytes in
+            MainActor.assumeIsolated {
+                guard let self, let bytes else { return }
+                self.speedometer.record(bytes, at: Date())
+                self.downloadDebugText = self.speedometer.debugText
+            }
+        }
+        #endif
         coordinator.onFinish = { [weak self] in self?.startFinish() }
     }
 

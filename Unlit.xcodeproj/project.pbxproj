@@ -66,6 +66,7 @@
 		5B1CE9986C65C83053C9A4A5 /* InformalAddressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9324B8F7517D3F5E903AF1D4 /* InformalAddressTests.swift */; };
 		60F99E36A8D12678C1C3BACB /* swift-jinja-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A74E6D363251DA9CF6005 /* swift-jinja-LICENSE.txt */; };
 		6285955CC8F5A51CEA0D2A2B /* Routes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C630250CA8C364C9A2B167D /* Routes.swift */; };
+		638D51204D9F3AC0C3C6A5FF /* DownloadSpeedometer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371FA6833C6B4592157A21A2 /* DownloadSpeedometer.swift */; };
 		65595C04419A09F826EAF3DD /* LazyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E27C2A2B321C66C8BF245EA2 /* LazyStore.swift */; };
 		68AB10E857EA89AFC3FF8E54 /* HomeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0398CBF0AEC6098CFCDCD593 /* HomeViewModelTests.swift */; };
 		6B7603130F48DA2BBE86C83E /* CoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FEA3872A2279C064A2D0F8 /* CoordinatorTests.swift */; };
@@ -107,6 +108,7 @@
 		B7B907B7FF14E4C6B72C3BB7 /* NotificationCenterClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF13BB10D3FB2E6854A033C /* NotificationCenterClient.swift */; };
 		B8934F897F25744248662908 /* CheckInViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0C7FA98C93E4A52533D6B1D /* CheckInViewModelTests.swift */; };
 		C13EEE454128DDAA9A00EFBF /* CrisisDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F9E4A6BAD213ABD45D2F81 /* CrisisDetector.swift */; };
+		C14D8F95455B721F3D16D12D /* DownloadSpeedometerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49B0F4E790DB62AB9DAE54EC /* DownloadSpeedometerTests.swift */; };
 		C1866B304E97A532A05759AA /* mlx-c-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = FE89C74454650A49B0B1855F /* mlx-c-LICENSE.txt */; };
 		C19331E487D29A6F8B0BDE81 /* Stores.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0AB413D7036E0F4FA80AB32 /* Stores.swift */; };
 		C8F1596CAE5801DB511041CE /* SafetyFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531D9E9E39B33A74BE4F6F9A /* SafetyFilterTests.swift */; };
@@ -184,6 +186,7 @@
 		31FA04AF023C0ABC5F45027C /* InMemoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryStore.swift; sourceTree = "<group>"; };
 		34379F427521A0CECB060B25 /* QuitProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitProfile.swift; sourceTree = "<group>"; };
 		34BC3517E020A30F34F34125 /* ModelLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLabView.swift; sourceTree = "<group>"; };
+		371FA6833C6B4592157A21A2 /* DownloadSpeedometer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadSpeedometer.swift; sourceTree = "<group>"; };
 		38550AF1ECF9AC37833A302D /* QuitDateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitDateView.swift; sourceTree = "<group>"; };
 		394FEC1B9AA1F72BBDD47534 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
 		39FB8AD85612B8E39C65BCDD /* swift-collections-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "swift-collections-LICENSE.txt"; sourceTree = "<group>"; };
@@ -194,6 +197,7 @@
 		44358BE9B326D11108DB9AE0 /* CrisisLines.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CrisisLines.json; sourceTree = "<group>"; };
 		44CDD24B9A854844FBEBBA73 /* MorningMessageScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorningMessageScheduler.swift; sourceTree = "<group>"; };
 		469B907B588CCC76F77EC2DB /* nlohmann-json-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "nlohmann-json-LICENSE.txt"; sourceTree = "<group>"; };
+		49B0F4E790DB62AB9DAE54EC /* DownloadSpeedometerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadSpeedometerTests.swift; sourceTree = "<group>"; };
 		4B1965EAAB46F570DD77705B /* ContentCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentCatalogTests.swift; sourceTree = "<group>"; };
 		4C21EA78EB783522D178C647 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4DFC6A07B3DD716CBABFE5D6 /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
@@ -308,6 +312,7 @@
 		0A28AA0B62A3FD4CC129E982 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				371FA6833C6B4592157A21A2 /* DownloadSpeedometer.swift */,
 				C5970293CCE8706D81F61B91 /* HubModelFetcher.swift */,
 				95E739AE50807C10D87223A2 /* ModelDownloadService.swift */,
 				71329E88CB61CF9E7A3DAE30 /* ModelState.swift */,
@@ -612,6 +617,7 @@
 		AB5502959ACAECD1E3D4AA66 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				49B0F4E790DB62AB9DAE54EC /* DownloadSpeedometerTests.swift */,
 				5C0EFEC0F29ABC3A0B103D6C /* ModelDownloadServiceTests.swift */,
 			);
 			path = Model;
@@ -828,6 +834,7 @@
 				4C7EDAC2A7E3959EDA0098D2 /* CountSentence.swift in Sources */,
 				0E87F549FDECBF96C3C540AF /* CrisisCardView.swift in Sources */,
 				C13EEE454128DDAA9A00EFBF /* CrisisDetector.swift in Sources */,
+				638D51204D9F3AC0C3C6A5FF /* DownloadSpeedometer.swift in Sources */,
 				19D9452FA2E67531BFDEF63D /* EveningReminder.swift in Sources */,
 				34F4BAF400427F4C3363C01E /* HomeLoader.swift in Sources */,
 				CC746A062A58635D7FD40E86 /* HomeView.swift in Sources */,
@@ -894,6 +901,7 @@
 				6B7603130F48DA2BBE86C83E /* CoordinatorTests.swift in Sources */,
 				8D6A254B136A606657163D15 /* CountSentenceTests.swift in Sources */,
 				0255484466E1AEA79E83C456 /* CrisisDetectorTests.swift in Sources */,
+				C14D8F95455B721F3D16D12D /* DownloadSpeedometerTests.swift in Sources */,
 				152726A6C6DC2C14F0E40A20 /* EveningReminderTests.swift in Sources */,
 				D83A107D97E01213DC20FA72 /* FakeNotificationCenter.swift in Sources */,
 				68AB10E857EA89AFC3FF8E54 /* HomeViewModelTests.swift in Sources */,

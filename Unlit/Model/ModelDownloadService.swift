@@ -11,6 +11,19 @@ protocol ModelDownloading: AnyObject {
     /// Restarts a download the person asked for and did not cancel or delete, when it is not running
     /// or done (launch, foreground). Does nothing otherwise.
     func resumeIfNeeded()
+    /// Bytes downloaded so far and the total, while a download runs (nil before the first file list).
+    /// Shown only in DEBUG builds.
+    var bytes: AnyPublisher<DownloadBytes?, Never> { get }
+}
+
+extension ModelDownloading {
+    var bytes: AnyPublisher<DownloadBytes?, Never> { Just(nil).eraseToAnyPublisher() }
+}
+
+/// How much of the model is on disk, in bytes.
+struct DownloadBytes: Equatable, Sendable {
+    let downloaded: Int64
+    let total: Int64
 }
 
 struct RemoteFile: Equatable, Sendable {
@@ -60,8 +73,9 @@ final class ModelDownloadService: ModelDownloading {
     private var wifiSubscription: AnyCancellable?
 
     private let subject: CurrentValueSubject<ModelState, Never>
-    /// (run, fraction); values from superseded runs are dropped.
-    private let progressSubject = PassthroughSubject<(run: Int, fraction: Double), Never>()
+    /// (run, bytes); values from superseded runs are dropped.
+    private let progressSubject = PassthroughSubject<(run: Int, bytes: DownloadBytes), Never>()
+    private let bytesSubject = CurrentValueSubject<DownloadBytes?, Never>(nil)
     private var currentRun = 0
     private var progressSubscription: AnyCancellable?
     private var task: Task<Void, Never>?
@@ -70,6 +84,10 @@ final class ModelDownloadService: ModelDownloading {
     /// and the coach service both observe, so a `CurrentValueSubject` (replays
     /// the latest value to new subscribers) is a better fit than one async result.
     var state: AnyPublisher<ModelState, Never> { subject.eraseToAnyPublisher() }
+
+    /// Combine ↔ async: bytes change many times a second while the async download runs; the
+    /// same throttled stream as the fraction, replaying the latest value to new screens.
+    var bytes: AnyPublisher<DownloadBytes?, Never> { bytesSubject.eraseToAnyPublisher() }
 
     init(
         fetcher: any ModelFetcher,
@@ -97,7 +115,9 @@ final class ModelDownloadService: ModelDownloading {
             .sink { [weak self] update in
                 guard let self, update.run == self.currentRun,
                       case .downloading = self.subject.value else { return }
-                self.subject.send(.downloading(fraction: update.fraction))
+                let fraction = Double(update.bytes.downloaded) / Double(max(update.bytes.total, 1))
+                self.bytesSubject.send(update.bytes)
+                self.subject.send(.downloading(fraction: fraction))
             }
 
         if isModelOnDisk { subject.send(.ready(modelDirectory)) }
@@ -190,6 +210,7 @@ final class ModelDownloadService: ModelDownloading {
             let destination = root.appending(path: file.path)
             if let size = file.size, existingSize(at: destination) == size {
                 completed += size
+                progressSubject.send((run, DownloadBytes(downloaded: completed, total: total)))
                 continue
             }
             let temporary = root.appending(path: file.path + ".part-\(run)")
@@ -202,8 +223,8 @@ final class ModelDownloadService: ModelDownloading {
             try await fetcher.fetch(
                 repo: repo, file: file, to: temporary, wifiOnly: true
             ) { bytes in
-                let fraction = Double(base + min(max(bytes, 0), file.size ?? 0)) / Double(total)
-                progressSubject.send((run, fraction))
+                let downloaded = base + min(max(bytes, 0), file.size ?? 0)
+                progressSubject.send((run, DownloadBytes(downloaded: downloaded, total: total)))
             }
             // Move into place only when the file is complete and the run is current.
             try Task.checkCancellation()

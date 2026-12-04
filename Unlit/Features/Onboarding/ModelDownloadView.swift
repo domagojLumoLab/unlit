@@ -59,6 +59,13 @@ struct ModelDownloadView: View {
             VStack(alignment: .leading, spacing: 8) {
                 ProgressView(value: fraction)
                 HintText(fraction.formatted(.percent.precision(.fractionLength(0))))
+                #if DEBUG
+                if let debug = viewModel.downloadDebugText {
+                    Text(verbatim: debug)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                #endif
             }
         case .failed(let reason):
             VStack(alignment: .leading, spacing: 8) {
