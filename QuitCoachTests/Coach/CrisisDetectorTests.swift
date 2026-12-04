@@ -290,6 +290,8 @@ struct CrisisDetectorTests {
         (.de, "Ich möchte einfach tot sein"),
         (.de, "Ich wäre lieber tot"),
         (.de, "Ich wünschte, ich wäre tot"),
+        (.de, "Am liebsten wäre ich tot."),
+        (.de, "Ich wäre besser tot."),
         (.de, "Ich will nicht mehr aufwachen"),
         (.de, "Ich will nie wieder aufwachen"),
         (.de, "Ich will nicht mehr existieren"),
