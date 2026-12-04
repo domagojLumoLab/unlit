@@ -54,6 +54,11 @@ struct AboutContentTests {
             if package.license.hasPrefix("MIT") {
                 #expect(text.contains("Permission is hereby granted, free of charge"), "\(package.name)")
                 #expect(text.contains("THE SOFTWARE IS PROVIDED \"AS IS\""), "\(package.name)")
+            } else if package.license.hasPrefix("BSD") {
+                #expect(text.contains("Redistribution and use in source and binary forms"), "\(package.name)")
+                #expect(text.contains("Redistributions in binary form must reproduce the above"), "\(package.name)")
+            } else if package.license.hasPrefix("zlib") {
+                #expect(text.contains("This notice may not be removed or altered"), "\(package.name)")
             } else {
                 #expect(package.license.hasPrefix("Apache License 2.0"), "\(package.name)")
                 #expect(text.contains("Version 2.0, January 2004"), "\(package.name)")
@@ -63,6 +68,25 @@ struct AboutContentTests {
                 #expect(text.contains("Runtime Library Exception to the Apache 2.0 License"), "\(package.name)")
             }
         }
+    }
+
+    /// Fix round 1, I-1: third-party code whose license sits in an MLX source header ships in Cmlx.
+    @Test func mlxHeaderNotices_areListedWithTheirCopyrightLines() throws {
+        let expected: [(String, String)] = [
+            ("PocketFFT", "Copyright (C) 2010-2022 Max-Planck-Society"),
+            ("V8 small_vector", "Copyright © 2018 the V8 project authors."),
+            ("expm1f (Norbert Juffa)", "Copyright (c) 2015-2023 Norbert Juffa"),
+            ("thrust cexpf", "Copyright © 2008-2013 NVIDIA Corporation"),
+            ("ThreadPool", "Copyright (c) 2012 Jakob Progsch, Václav Zeman"),
+        ]
+        for (name, line) in expected {
+            let package = try #require(OpenSourceLicenses.packages.first { $0.name == name }, "\(name) missing")
+            #expect(package.partOf == "mlx-swift")
+            let text = try #require(OpenSourceLicenses.text(for: package), "\(name) has no text")
+            #expect(text.contains(line), "\(name)")
+        }
+        let thrust = try #require(OpenSourceLicenses.packages.first { $0.name == "thrust cexpf" })
+        #expect(OpenSourceLicenses.text(for: thrust)?.contains("END OF TERMS AND CONDITIONS") == true)
     }
 
     @Test func swiftCrypto_includesItsNoticeFile() throws {
