@@ -179,6 +179,96 @@
         "es": "Si hoy alguien te ofrece un cigarrillo, ten tu respuesta preparada: «No, gracias, no fumo».",
         "it": "Se oggi qualcuno ti offre una sigaretta, tieni pronta la risposta: «No grazie, non fumo»."
       }
+    ],
+    "wakingUp": [
+      {
+        "en": "The first cigarette of the day is one of your triggers. Today, start the morning differently: a glass of water and a shower before anything else.",
+        "de": "Die erste Zigarette am Morgen ist einer deiner Auslöser. Fang den Tag heute anders an: zuerst ein Glas Wasser und eine Dusche.",
+        "fr": "La première cigarette du matin fait partie de tes déclencheurs. Aujourd'hui, commence autrement : un verre d'eau et une douche avant tout le reste.",
+        "es": "El primer cigarrillo de la mañana es uno de tus desencadenantes. Hoy empieza el día de otra forma: un vaso de agua y una ducha antes que nada.",
+        "it": "La prima sigaretta del mattino è uno dei tuoi fattori scatenanti. Oggi inizia la giornata in modo diverso: un bicchiere d'acqua e una doccia prima di tutto."
+      },
+      {
+        "en": "Mornings are a trigger for you. Today, change one step of your morning routine, like where you have breakfast.",
+        "de": "Der Morgen ist ein Auslöser für dich. Ändere heute einen Schritt deiner Morgenroutine, zum Beispiel wo du frühstückst.",
+        "fr": "Le matin est un déclencheur pour toi. Aujourd'hui, change une étape de ta routine du matin, comme l'endroit où tu prends ton petit-déjeuner.",
+        "es": "Las mañanas son un desencadenante para ti. Hoy cambia un paso de tu rutina de la mañana, como el sitio donde desayunas.",
+        "it": "Il mattino è un fattore scatenante per te. Oggi cambia un passaggio della tua routine mattutina, per esempio dove fai colazione."
+      },
+      {
+        "en": "When you wake up today, open a window and take a few slow breaths before you reach for anything.",
+        "de": "Wenn du heute aufwachst, öffne ein Fenster und atme ein paar Mal langsam durch, bevor du nach irgendetwas greifst.",
+        "fr": "Quand tu te réveilles aujourd'hui, ouvre une fenêtre et respire lentement quelques fois avant de prendre quoi que ce soit.",
+        "es": "Cuando te despiertes hoy, abre una ventana y respira despacio unas cuantas veces antes de coger nada.",
+        "it": "Quando ti svegli oggi, apri una finestra e fai qualche respiro lento prima di prendere qualsiasi cosa."
+      },
+      {
+        "en": "The morning cigarette is one of your habits. Today, keep your hands busy right after waking: make the bed or make breakfast.",
+        "de": "Die Zigarette am Morgen ist eine deiner Gewohnheiten. Beschäftige heute gleich nach dem Aufwachen deine Hände: Bett machen oder Frühstück zubereiten.",
+        "fr": "La cigarette du matin fait partie de tes habitudes. Aujourd'hui, occupe tes mains dès le réveil : fais ton lit ou prépare ton petit-déjeuner.",
+        "es": "El cigarrillo de la mañana es uno de tus hábitos. Hoy mantén las manos ocupadas nada más despertarte: haz la cama o prepara el desayuno.",
+        "it": "La sigaretta del mattino è una delle tue abitudini. Oggi tieni le mani occupate appena ti svegli: rifai il letto o prepara la colazione."
+      }
+    ],
+    "driving": [
+      {
+        "en": "Driving is one of your triggers. Today, make your car a smoke-free zone and keep a bottle of water within reach.",
+        "de": "Autofahren ist einer deiner Auslöser. Mach dein Auto heute zur rauchfreien Zone und leg dir eine Flasche Wasser griffbereit.",
+        "fr": "La voiture fait partie de tes déclencheurs. Aujourd'hui, fais de ta voiture une zone sans tabac et garde une bouteille d'eau à portée de main.",
+        "es": "Conducir es uno de tus desencadenantes. Hoy convierte tu coche en una zona sin humo y ten una botella de agua a mano.",
+        "it": "Guidare è uno dei tuoi fattori scatenanti. Oggi rendi la tua auto una zona senza fumo e tieni una bottiglia d'acqua a portata di mano."
+      },
+      {
+        "en": "In the car today, put on a podcast or a playlist you love, so your mind has something else to do.",
+        "de": "Mach heute im Auto einen Podcast oder deine Lieblingsplaylist an, damit dein Kopf etwas anderes zu tun hat.",
+        "fr": "Aujourd'hui, en voiture, mets un podcast ou une playlist que tu aimes, pour occuper ton esprit.",
+        "es": "Hoy, en el coche, pon un pódcast o una lista de música que te encante, para que tu mente tenga otra cosa que hacer.",
+        "it": "Oggi in macchina metti un podcast o una playlist che ami, così la tua mente ha altro da fare."
+      },
+      {
+        "en": "Driving is a trigger for you. Today, clean out the car and get rid of the lighter and anything that smells of smoke.",
+        "de": "Autofahren ist ein Auslöser für dich. Räum heute das Auto aus und entsorge das Feuerzeug und alles, was nach Rauch riecht.",
+        "fr": "La voiture est un déclencheur pour toi. Aujourd'hui, vide ta voiture et débarrasse-toi du briquet et de tout ce qui sent la fumée.",
+        "es": "Conducir es un desencadenante para ti. Hoy limpia el coche y tira el mechero y todo lo que huela a humo.",
+        "it": "Guidare è un fattore scatenante per te. Oggi svuota l'auto e butta l'accendino e tutto ciò che sa di fumo."
+      },
+      {
+        "en": "If a craving comes while you drive today, open the window a little and breathe out slowly. It passes.",
+        "de": "Wenn dich heute beim Fahren das Verlangen packt, öffne das Fenster einen Spalt und atme langsam aus. Es geht vorbei.",
+        "fr": "Si l'envie arrive pendant que tu conduis aujourd'hui, entrouvre la fenêtre et expire lentement. Ça passe.",
+        "es": "Si te llega el antojo mientras conduces hoy, abre un poco la ventanilla y suelta el aire despacio. Se pasa.",
+        "it": "Se oggi ti viene voglia mentre guidi, apri un po' il finestrino ed espira lentamente. Passa."
+      }
+    ],
+    "workBreak": [
+      {
+        "en": "Breaks at work are one of your triggers. Today, spend your break somewhere new, away from the smoking spot.",
+        "de": "Pausen bei der Arbeit sind einer deiner Auslöser. Verbring deine Pause heute an einem neuen Ort, weg von der Raucherecke.",
+        "fr": "Les pauses au travail font partie de tes déclencheurs. Aujourd'hui, passe ta pause ailleurs, loin du coin fumeurs.",
+        "es": "Los descansos en el trabajo son uno de tus desencadenantes. Hoy pasa tu descanso en otro sitio, lejos de la zona de fumadores.",
+        "it": "Le pause al lavoro sono uno dei tuoi fattori scatenanti. Oggi passa la pausa in un posto nuovo, lontano dall'angolo fumatori."
+      },
+      {
+        "en": "Today, use one work break for a short walk or a few stairs instead.",
+        "de": "Nutz heute eine Arbeitspause stattdessen für einen kurzen Spaziergang oder ein paar Treppen.",
+        "fr": "Aujourd'hui, profite d'une pause au travail pour faire plutôt une petite marche ou quelques escaliers.",
+        "es": "Hoy aprovecha un descanso del trabajo para dar un paseo corto o subir unas escaleras.",
+        "it": "Oggi usa una pausa al lavoro per una breve passeggiata o qualche rampa di scale."
+      },
+      {
+        "en": "Work breaks are a trigger for you. Today, take your break with a colleague who doesn't smoke.",
+        "de": "Arbeitspausen sind ein Auslöser für dich. Mach deine Pause heute mit einer Person aus dem Team, die nicht raucht.",
+        "fr": "Les pauses au travail sont un déclencheur pour toi. Aujourd'hui, fais ta pause avec un ou une collègue qui ne fume pas.",
+        "es": "Los descansos del trabajo son un desencadenante para ti. Hoy tómate el descanso con alguien del trabajo que no fume.",
+        "it": "Le pause al lavoro sono un fattore scatenante per te. Oggi fai la pausa con qualcuno del lavoro che non fuma."
+      },
+      {
+        "en": "Plan something for your work breaks today: a snack, a call to a friend or a few minutes of fresh air.",
+        "de": "Plan heute etwas für deine Arbeitspausen: einen Snack, einen Anruf bei einer vertrauten Person oder ein paar Minuten frische Luft.",
+        "fr": "Prévois quelque chose pour tes pauses aujourd'hui : un en-cas, un appel à un proche ou quelques minutes d'air frais.",
+        "es": "Planea algo para tus descansos de hoy: un tentempié, una llamada a alguien cercano o unos minutos de aire fresco.",
+        "it": "Programma qualcosa per le pause di oggi: uno spuntino, una telefonata a una persona cara o qualche minuto d'aria fresca."
+      }
     ]
   },
   "challenges": [

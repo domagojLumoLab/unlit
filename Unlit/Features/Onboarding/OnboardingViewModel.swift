@@ -34,6 +34,8 @@ final class OnboardingViewModel {
     private(set) var packPrice: Decimal = 0
     private(set) var currency: String
     private(set) var reasons: [String] = []
+    /// Picked on the optional triggers step, in `Trigger.allCases` order.
+    private(set) var triggers: [Trigger] = []
     /// What the person typed into the price field (the field itself parses nothing).
     private(set) var packPriceText = ""
     private(set) var notificationsDenied = false
@@ -195,6 +197,15 @@ final class OnboardingViewModel {
 
     private(set) var reasonDrafts = ["", "", ""]
 
+    /// The triggers offered on the triggers step (`other` says nothing a tip could use).
+    static let offeredTriggers = Trigger.allCases.filter { $0 != .other }
+
+    func toggleTrigger(_ trigger: Trigger) {
+        var picked = Set(triggers)
+        if picked.contains(trigger) { picked.remove(trigger) } else { picked.insert(trigger) }
+        triggers = Trigger.allCases.filter(picked.contains)
+    }
+
     var habitsAreValid: Bool {
         Self.cigarettesPerDayRange.contains(cigarettesPerDay)
             && Self.cigarettesPerPackRange.contains(cigarettesPerPack)
@@ -221,6 +232,8 @@ final class OnboardingViewModel {
         case .quitDate: isValidQuitDate(quitDate)
         case .smokingHabits: habitsAreValid
         case .reasons: reasonsAreValid
+        // Optional: no pick is fine.
+        case .triggers: true
         // Neither a denied permission nor a slow download may block the flow.
         case .notifications, .modelDownload: true
         }
@@ -231,7 +244,7 @@ final class OnboardingViewModel {
     func next(from step: OnboardingStep) {
         guard canContinue(from: step) else { return }
         // The model download starts in the background as soon as the notifications step opens.
-        if step == .reasons { startDownloadIfNeeded() }
+        if step == .triggers { startDownloadIfNeeded() }
         coordinator.next(from: step, choice: choice)
     }
 
@@ -284,7 +297,7 @@ final class OnboardingViewModel {
         return QuitProfile(
             phase: phase, streakStart: streakStart, cigarettesPerDay: cigarettesPerDay,
             cigarettesPerPack: cigarettesPerPack, packPrice: packPrice, currencyCode: currency,
-            reasons: reasons, savingsAccrualStart: streakStart
+            reasons: reasons, savingsAccrualStart: streakStart, triggers: triggers
         )
     }
 

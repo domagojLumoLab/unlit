@@ -262,8 +262,9 @@ struct CoordinatorTests {
         #expect(coordinator.path == [.smokingHabits])
         coordinator.next(from: .smokingHabits, choice: nil)
         coordinator.next(from: .reasons, choice: nil)
+        coordinator.next(from: .triggers, choice: nil)
         coordinator.next(from: .notifications, choice: nil)
-        #expect(coordinator.path == [.smokingHabits, .reasons, .notifications, .modelDownload])
+        #expect(coordinator.path == [.smokingHabits, .reasons, .triggers, .notifications, .modelDownload])
     }
 
     @Test func onboarding_preparing_includesQuitDate() {

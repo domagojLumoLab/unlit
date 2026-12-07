@@ -1,12 +1,13 @@
 import Foundation
 
 enum Trigger: String, Codable, CaseIterable {
-    case coffee, stress, alcohol, afterMeal, boredom, social, other
+    case coffee, stress, alcohol, afterMeal, boredom, social, wakingUp, driving, workBreak, other
 
-    /// The person's most frequent triggers, from the preparation log and from slips, most frequent
-    /// first; ties keep the order of `allCases`. `other` says nothing to act on, so it is left out.
-    static func top(smokeLog: [SmokeLogEntry], slips: [Slip], limit: Int = 3) -> [Trigger] {
-        let all = smokeLog.map(\.trigger) + slips.compactMap(\.trigger)
+    /// The person's triggers, most frequent first: the ones picked in onboarding count once each,
+    /// plus every entry in the preparation log and every slip. Ties keep the order of `allCases`.
+    /// `other` says nothing to act on, so it is left out.
+    static func top(chosen: [Trigger] = [], smokeLog: [SmokeLogEntry], slips: [Slip], limit: Int = 5) -> [Trigger] {
+        let all = Array(Set(chosen)) + smokeLog.map(\.trigger) + slips.compactMap(\.trigger)
         let counts = Dictionary(grouping: all.filter { $0 != .other }, by: { $0 }).mapValues(\.count)
         return allCases
             .filter { counts[$0] != nil }

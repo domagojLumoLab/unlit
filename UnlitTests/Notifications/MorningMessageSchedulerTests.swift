@@ -126,6 +126,15 @@ struct MorningMessageSchedulerTests {
         #expect(model.lastUser?.contains("Today's tip") == true)
     }
 
+    @Test func triggersPickedInOnboarding_shapeTheTips_withoutAnyLog() async throws {
+        var profile = Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400))
+        profile.triggers = [.driving]
+        let h = harness(profile: profile, model: nil)
+        await h.scheduler.refresh(now: Self.now)
+        let bodies = h.center.items.map(\.body)
+        #expect(bodies.filter { $0.contains("car") || $0.contains("drive") || $0.contains("Driving") }.count >= 3)
+    }
+
     @Test func countdown_carriesATipThatFitsBeforeQuitting() async throws {
         let quitDate = Self.now.addingTimeInterval(10 * 86400)
         let profile = QuitProfile(

@@ -84,6 +84,7 @@
 		7B65158845CD9AF730A6EF9E /* DailyTips.json in Resources */ = {isa = PBXBuildFile; fileRef = 326FF08891574F20307E84D6 /* DailyTips.json */; };
 		8067D1916FE31CFD5CB57372 /* mlx-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 66903CB35695C36FDD99D8B4 /* mlx-LICENSE.txt */; };
 		80F183B9CE80A73FFB20BD5D /* swift-numerics-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 59DE0DCA25B33DC9E172C6F7 /* swift-numerics-LICENSE.txt */; };
+		83EA08E7D759099793D28A93 /* TriggersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6860AA1EF91F001B8D25EF /* TriggersView.swift */; };
 		846F5DE08C3AC992DC0C6AB6 /* SwiftDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E08B6FFD5DF18B61796CEE0 /* SwiftDataStore.swift */; };
 		883FC739D699E351FB057949 /* thrust-cexpf-NOTICE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0765513260D9C99D05E670EA /* thrust-cexpf-NOTICE.txt */; };
 		88488225DE80055CB84381D9 /* MedicalDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6F30FBB9C20FFB9AAA32AB /* MedicalDetectorTests.swift */; };
@@ -262,6 +263,7 @@
 		B70CA3C22695F617E1F256FC /* OnboardingViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModelTests.swift; sourceTree = "<group>"; };
 		B8FD4CA331A545E924A34ACC /* CoachServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachServiceTests.swift; sourceTree = "<group>"; };
 		B965C0CE72E9A319DF1DD911 /* ReminderSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSettings.swift; sourceTree = "<group>"; };
+		BB6860AA1EF91F001B8D25EF /* TriggersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggersView.swift; sourceTree = "<group>"; };
 		BC89F804B8A4A2F6C3DF6735 /* RecoveryFacts.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = RecoveryFacts.json; sourceTree = "<group>"; };
 		BD2BEAD9871B038225908A1D /* BreathingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreathingViewModel.swift; sourceTree = "<group>"; };
 		BE14048CDE93FE72CE8354D1 /* ProgressCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCalculator.swift; sourceTree = "<group>"; };
@@ -339,6 +341,7 @@
 				38550AF1ECF9AC37833A302D /* QuitDateView.swift */,
 				63603A56461EB8F0542C7440 /* ReasonsView.swift */,
 				D8D66C359898EBBD09F7AACA /* SmokingHabitsView.swift */,
+				BB6860AA1EF91F001B8D25EF /* TriggersView.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -900,6 +903,7 @@
 				563A6A7CADE43783AF125790 /* SwiftDataModels.swift in Sources */,
 				846F5DE08C3AC992DC0C6AB6 /* SwiftDataStore.swift in Sources */,
 				35DF7785D340E0797E1CF019 /* Trigger+Title.swift in Sources */,
+				83EA08E7D759099793D28A93 /* TriggersView.swift in Sources */,
 				5A6849FADC5817FD49F03CB9 /* UnlitApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

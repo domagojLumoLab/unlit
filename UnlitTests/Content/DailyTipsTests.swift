@@ -11,7 +11,7 @@ struct DailyTipsTests {
 
     @Test func everyTipIsInAllFiveLanguages_withoutPlaceholdersOrDigits() {
         let all = catalog.allDailyTips
-        #expect(all.count == 32)
+        #expect(all.count == 44)
         for tip in all {
             for language in AppLanguage.allCases {
                 let text = tip[language.rawValue] ?? ""
@@ -97,7 +97,28 @@ struct DailyTipsTests {
         let log: [SmokeLogEntry] = [.coffee, .coffee, .stress, .other, .other, .other, .boredom, .social, .social]
             .map { SmokeLogEntry(id: UUID(), date: day, trigger: $0) }
         let slips = [Slip(id: UUID(), date: day, cigarettes: 1, trigger: .social), Slip(id: UUID(), date: day, cigarettes: 1, trigger: nil)]
-        #expect(Trigger.top(smokeLog: log, slips: slips) == [.social, .coffee, .stress])
+        #expect(Trigger.top(smokeLog: log, slips: slips, limit: 3) == [.social, .coffee, .stress])
         // Ties keep the order of `Trigger.allCases` (stress before boredom).
+    }
+
+    @Test func topTriggers_onboardingPicksCountOnce_logsDecideTheOrder() {
+        let day = Date(timeIntervalSince1970: 0)
+        let log = [Trigger.stress, .stress].map { SmokeLogEntry(id: UUID(), date: day, trigger: $0) }
+        #expect(Trigger.top(chosen: [.driving, .driving, .other], smokeLog: log, slips: []) == [.stress, .driving])
+        #expect(Trigger.top(chosen: [.wakingUp, .workBreak], smokeLog: [], slips: []) == [.wakingUp, .workBreak])
+    }
+
+    @Test func profileSavedBeforeTriggersExisted_decodesWithNone() throws {
+        let profile = QuitProfile(phase: .quit, cigarettesPerDay: 10, cigarettesPerPack: 20, packPrice: 6, currencyCode: "EUR")
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(profile)) as! [String: Any]
+        json.removeValue(forKey: "triggers")
+        let old = try JSONSerialization.data(withJSONObject: json)
+        let decoded = try JSONDecoder().decode(QuitProfile.self, from: old)
+        #expect(decoded.triggers.isEmpty)
+        #expect(decoded.cigarettesPerDay == 10)
+
+        var withTriggers = profile
+        withTriggers.triggers = [.driving]
+        #expect(try JSONDecoder().decode(QuitProfile.self, from: JSONEncoder().encode(withTriggers)) == withTriggers)
     }
 }

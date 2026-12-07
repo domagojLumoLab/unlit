@@ -15,7 +15,8 @@ final class OnboardingCoordinator {
             if case .alreadyQuit = choice { path.append(.smokingHabits) } else { path.append(.quitDate) }
         case .quitDate: path.append(.smokingHabits)
         case .smokingHabits: path.append(.reasons)
-        case .reasons: path.append(.notifications)
+        case .reasons: path.append(.triggers)
+        case .triggers: path.append(.notifications)
         case .notifications: path.append(.modelDownload)
         case .modelDownload: onFinish?()
         }

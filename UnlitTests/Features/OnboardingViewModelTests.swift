@@ -169,8 +169,39 @@ struct OnboardingViewModelTests {
         vm.next(from: .smokingHabits)
         #expect(h.downloader.startCalls == 0)
         vm.next(from: .reasons)
+        #expect(h.app.onboarding.path.last == .triggers)
+        #expect(h.downloader.startCalls == 0)
+        vm.next(from: .triggers)
         #expect(h.app.onboarding.path.last == .notifications)
         #expect(h.downloader.startCalls == 1)
+    }
+
+    @Test func triggers_optional_multiSelect_savedInProfile() async throws {
+        let h = harness()
+        let vm = h.viewModel
+        #expect(vm.canContinue(from: .triggers))
+        #expect(!OnboardingViewModel.offeredTriggers.contains(.other))
+        vm.toggleTrigger(.driving)
+        vm.toggleTrigger(.coffee)
+        vm.toggleTrigger(.stress)
+        vm.toggleTrigger(.stress)
+        #expect(vm.triggers == [.coffee, .driving])
+        vm.choosePhase(.alreadyQuit(since: Date().addingTimeInterval(-3 * Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        await vm.finish()
+        let saved = try #require(try await h.environment.profiles.load())
+        #expect(saved.triggers == [.coffee, .driving])
+    }
+
+    @Test func triggers_skipped_savesNone() async throws {
+        let h = harness()
+        let vm = h.viewModel
+        vm.choosePhase(.alreadyQuit(since: Date().addingTimeInterval(-3 * Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        await vm.finish()
+        #expect(try #require(try await h.environment.profiles.load()).triggers.isEmpty)
     }
 
     @Test func requestNotifications_startsDownloadOnce() async {
@@ -259,6 +290,7 @@ struct OnboardingViewModelTests {
             weakVM = vm
             vm.setReasons(["More energy"])
             vm.next(from: .reasons)
+            vm.next(from: .triggers)
         }
         #expect(weakVM == nil)
         #expect(downloader.startCalls == 1)

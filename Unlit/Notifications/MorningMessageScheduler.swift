@@ -12,7 +12,7 @@ import Synchronization
 ///   (safety layer included); without a model, or on any failure, the `morning` template is used.
 /// - Before the quit date the message is a countdown ("still X days"), not an AI text.
 /// - Each day also carries one curated tip (`ContentCatalog.dailyTip`): a tip for one of the person's
-///   top triggers (preparation log and slips) or a small general challenge.
+///   triggers (picked in onboarding, preparation log and slips) or a small general challenge.
 /// - Messages are stored, so `todayMessage` works with notifications denied. Existing AI messages are
 ///   kept unless the profile (or the slip log) changed since they were generated.
 /// - Generation is one item at a time, so an SOS or craving request is only ever queued behind the
@@ -118,7 +118,7 @@ final class MorningMessageScheduler {
             return
         }
         let slips = (try? await journal.slips()) ?? []
-        let triggers = Trigger.top(smokeLog: (try? await journal.smokeLog()) ?? [], slips: slips)
+        let triggers = Trigger.top(chosen: profile.triggers, smokeLog: (try? await journal.smokeLog()) ?? [], slips: slips)
         let today = calendar.startOfDay(for: now)
         let slots = deliveryDates(after: now)
         let slotDays = slots.map { calendar.startOfDay(for: $0) }
@@ -252,7 +252,7 @@ final class MorningMessageScheduler {
         if useStored, let stored = try? await messages.messages(from: today, to: today).first { return stored }
         guard let profile = try? await profiles.load() else { return placeholderMessage(day: today) }
         let slips = (try? await journal.slips()) ?? []
-        let triggers = Trigger.top(smokeLog: (try? await journal.smokeLog()) ?? [], slips: slips)
+        let triggers = Trigger.top(chosen: profile.triggers, smokeLog: (try? await journal.smokeLog()) ?? [], slips: slips)
         let message = await generate(for: now, day: today, profile: profile, slips: slips, triggers: triggers, allowAI: allowAI)
         if allowAI { try? await messages.replaceMessages([message]) }
         return message
