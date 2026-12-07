@@ -4518,6 +4518,35 @@
         }
       },
       "comment" : "Onboarding triggers step hint"
+    },
+    "Your morning tips are about these moments." : {
+      "comment" : "Settings triggers section footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Morgentipps drehen sich um diese Momente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes conseils du matin portent sur ces moments."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus consejos de la mañana tratan sobre esos momentos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi consigli del mattino parlano di questi momenti."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

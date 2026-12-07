@@ -62,6 +62,32 @@ struct SettingsViewModelTests {
         #expect(h.recorder.profiles.first?.relapseMode == .continueAndLog)
     }
 
+    // MARK: - Triggers
+
+    @Test func triggers_loadedFromProfile_toggled_persisted_andEmitProfileChange() async throws {
+        let h = await Self.harness()
+        var profile = try #require(try await h.store.load())
+        profile.triggers = [.coffee]
+        try await h.store.save(profile)
+        await h.vm.load()
+        #expect(h.vm.triggers == [.coffee])
+
+        #expect(await h.vm.toggleTrigger(.driving))
+        #expect(h.vm.triggers == [.coffee, .driving])
+        #expect(await h.vm.toggleTrigger(.coffee))
+        #expect(h.vm.triggers == [.driving])
+        #expect(try await h.store.load()?.triggers == [.driving])
+        #expect(h.recorder.profiles.last?.triggers == [.driving])
+    }
+
+    @Test func triggerToggle_whenSaveFails_changesNothing() async {
+        let h = await Self.harness(profiles: FlakyProfileStore(profile: HomeViewModelTests.quitProfile(), saveFailures: 99))
+        #expect(!(await h.vm.toggleTrigger(.stress)))
+        #expect(h.vm.triggers.isEmpty)
+        #expect(h.vm.saveFailed)
+        #expect(h.recorder.profiles.isEmpty)
+    }
+
     /// M-1: deleting the model also frees its memory.
     @Test func deleteModel_unloadsTheModel() async {
         let model = ScriptedCoachModel(tokens: ["ok"])

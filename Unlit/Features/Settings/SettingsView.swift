@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings: relapse mode, reminder times, a new quit date, the coach model, About.
+/// Settings: relapse mode, triggers, reminder times, a new quit date, the coach model, About.
 struct SettingsView: View {
     let viewModel: SettingsViewModel
     @State private var newQuitDate = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
@@ -12,6 +12,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             relapseSection
+            triggersSection
             remindersSection
             quitDateSection
             modelSection
@@ -58,6 +59,32 @@ struct SettingsView: View {
             Text("If you smoke")
         } footer: {
             Text("A slip is part of quitting. This only decides how your counter reacts.")
+        }
+    }
+
+    private var triggersSection: some View {
+        Section {
+            ForEach(SettingsViewModel.offeredTriggers, id: \.self) { trigger in
+                let picked = viewModel.triggers.contains(trigger)
+                Button {
+                    Task { await viewModel.toggleTrigger(trigger) }
+                } label: {
+                    HStack {
+                        Text(trigger.title).foregroundStyle(.primary)
+                        Spacer()
+                        if picked {
+                            Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                }
+                .accessibilityAddTraits(picked ? .isSelected : [])
+            }
+        } header: {
+            Text("When do you usually want a cigarette?")
+        } footer: {
+            Text("Your morning tips are about these moments.")
         }
     }
 

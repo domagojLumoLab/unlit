@@ -14,6 +14,8 @@ import UIKit
 @Observable
 final class SettingsViewModel {
     private(set) var relapseMode: RelapseMode = .restart
+    /// When the person usually wants a cigarette (also picked in onboarding); morning tips use them.
+    private(set) var triggers: [Trigger] = []
     private(set) var morningTime: DateComponents
     private(set) var eveningTime: DateComponents
     private(set) var modelState: ModelState
@@ -132,7 +134,10 @@ final class SettingsViewModel {
 
     func load() async {
         do {
-            if let profile = try await profiles.load() { relapseMode = profile.relapseMode }
+            if let profile = try await profiles.load() {
+                relapseMode = profile.relapseMode
+                triggers = profile.triggers
+            }
         } catch {
             Self.log.error("Loading the profile failed: \(String(describing: error))")
         }
@@ -165,6 +170,24 @@ final class SettingsViewModel {
         profile.relapseMode = mode
         guard await save(profile) else { return false }
         relapseMode = mode
+        onProfileChange(profile)
+        return true
+    }
+
+    // MARK: Triggers
+
+    /// The triggers offered (`other` says nothing a tip could use).
+    static let offeredTriggers = OnboardingViewModel.offeredTriggers
+
+    /// Adds or removes one trigger. The profile change makes the morning messages regenerate.
+    @discardableResult
+    func toggleTrigger(_ trigger: Trigger) async -> Bool {
+        guard var profile = await currentProfile() else { return false }
+        var picked = Set(profile.triggers)
+        if picked.contains(trigger) { picked.remove(trigger) } else { picked.insert(trigger) }
+        profile.triggers = Trigger.allCases.filter(picked.contains)
+        guard await save(profile) else { return false }
+        triggers = profile.triggers
         onProfileChange(profile)
         return true
     }
