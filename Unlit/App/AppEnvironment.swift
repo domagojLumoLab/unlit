@@ -1,3 +1,4 @@
+import Darwin
 import Combine
 import Foundation
 
@@ -72,7 +73,9 @@ struct AppEnvironment {
         let mlx = MLXCoachModel(modelID: repo, modelDirectory: root, localModelDirectory: modelDirectory)
         // Nothing reaches MLX until the download's completion marker exists.
         let marker = modelDirectory.appending(path: ModelDownloadService.completionMarker).path
-        let model = ReadyGatedCoachModel(base: mlx, isReady: { FileManager.default.fileExists(atPath: marker) })
+        // 4 GB iPhones cannot hold the model: there the app stays on templates instead of being killed.
+        let fits = MemoryGatedCoachModel(base: mlx, availableBytes: { Int(os_proc_available_memory()) })
+        let model = ReadyGatedCoachModel(base: fits, isReady: { FileManager.default.fileExists(atPath: marker) })
         let coach = CoachService(
             model: model, catalog: catalog, filter: SafetyFilter(), crisis: CrisisDetector(), medical: MedicalDetector(),
             language: language, regionCode: Locale.current.region?.identifier
