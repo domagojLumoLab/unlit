@@ -80,6 +80,36 @@ struct MorningMessageSchedulerTests {
         #expect(h.center.items.count == 7)
     }
 
+    /// A refresh cut short (the app goes to the background, or is killed while the model loads)
+    /// still leaves 7 notifications: they are scheduled before any AI text is generated.
+    @Test func backgroundCancel_midBatch_still7Notifications_finishedOnesWithAIText() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens, tokenDelay: .milliseconds(40))
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        let refresh = Task { await h.scheduler.refresh(now: Self.now) }
+        for _ in 0..<400 where model.streamCalls < 3 { try await Task.sleep(for: .milliseconds(5)) }
+        h.coach.suspend()
+        h.scheduler.cancelRefresh()
+        await refresh.value
+        let items = h.center.items
+        #expect(items.count == 7)
+        #expect(items.allSatisfy { !$0.body.isEmpty && !$0.body.contains("{") })
+        let ai = try await h.store.messages(from: .distantPast, to: .distantFuture).filter(\.isAIGenerated)
+        #expect(items.filter { $0.body == "Good morning. Keep going today." }.count == ai.count)
+    }
+
+    @Test func notificationsScheduled_beforeTheModelLoads() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens, loadDelay: .seconds(30))
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        let refresh = Task { await h.scheduler.refresh(now: Self.now) }
+        for _ in 0..<400 where h.center.items.count < 7 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(h.center.items.count == 7)
+        #expect(model.streamCalls == 0)
+        h.coach.suspend()
+        h.scheduler.cancelRefresh()
+        refresh.cancel()
+        await refresh.value
+    }
+
     @Test func suspendedCoach_refreshNeverStreams() async throws {
         let model = ScriptedCoachModel(tokens: aiTokens)
         let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)

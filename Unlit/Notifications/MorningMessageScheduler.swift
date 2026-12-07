@@ -16,6 +16,8 @@ import Synchronization
 /// - Generation is one item at a time, so an SOS or craving request is only ever queued behind the
 ///   current item, never behind the whole batch. Each generated message is stored as soon as it is
 ///   ready, so a refresh cut short (the app went to the background, `cancelRefresh()`) keeps what it made.
+/// - The 7 notifications are scheduled first, from stored messages or templates, and each is replaced
+///   as its AI message is made, so a refresh cut short (or the app killed meanwhile) still delivers.
 @MainActor
 final class MorningMessageScheduler {
     nonisolated static let backgroundTaskIdentifier = "com.lumolab.unlit.refresh"
@@ -147,38 +149,58 @@ final class MorningMessageScheduler {
             }
         }
 
-        var result: [MorningMessage] = []
+        // Scheduled before any AI text is generated: a refresh cut short (background, or the app
+        // killed while the model loads) still leaves 7 notifications. Days without a current stored
+        // message get the template for now; each AI message replaces its notification once made.
+        var initial: [Date: MorningMessage] = [:]
         for (moment, day) in targets {
-            if Task.isCancelled { return }
-            if !changed, let existing = storedByDay[day], existing.isAIGenerated || !allowAI {
-                result.append(existing)
+            if !changed, let existing = storedByDay[day] {
+                initial[day] = existing
             } else {
-                let message = await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: allowAI)
-                // Cut short mid-generation: the reply is a template made by the cancellation, not stored.
-                if Task.isCancelled { return }
-                result.append(message)
-                // Stored at once, so a refresh cut short by the background keeps every finished day.
-                do {
-                    try await messages.replaceMessages([message])
-                } catch {
-                    Self.log.error("Saving a morning message failed: \(String(describing: error))")
-                }
+                initial[day] = await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: false)
             }
         }
         if Task.isCancelled { return }
+        let slotsByDay = Dictionary(zip(slotDays, slots), uniquingKeysWith: { first, _ in first })
+        let authorized = await scheduleAll(slots: slots, byDay: initial)
 
+        for (moment, day) in targets {
+            if Task.isCancelled { return }
+            if !changed, let existing = storedByDay[day], existing.isAIGenerated || !allowAI { continue }
+            let message = await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: allowAI)
+            // Cut short mid-generation: the reply is a template made by the cancellation, not stored.
+            if Task.isCancelled { return }
+            if authorized, message.text != initial[day]?.text, let slot = slotsByDay[day] {
+                await schedule(message, at: slot)
+            }
+            // Stored at once, so a refresh cut short by the background keeps every finished day.
+            do {
+                try await messages.replaceMessages([message])
+            } catch {
+                Self.log.error("Saving a morning message failed: \(String(describing: error))")
+            }
+        }
+    }
+
+    /// Replaces every morning notification with one per slot. Returns whether notifications are allowed.
+    private func scheduleAll(slots: [Date], byDay: [Date: MorningMessage]) async -> Bool {
         await notifications.removeAll(prefix: Self.idPrefix)
         // Never prompts here: onboarding asks once; a refresh must not pop the system dialog later (M-9).
-        guard await notifications.permission() == .authorized else { return }
-        let byDay = Dictionary(result.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+        guard await notifications.permission() == .authorized else { return false }
         for slot in slots {
             guard let message = byDay[calendar.startOfDay(for: slot)] else { continue }
-            let at = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
-            do {
-                try await notifications.add(id: Self.notificationID(for: slot, calendar: calendar), title: Self.notificationTitle, body: message.text, at: at)
-            } catch {
-                Self.log.error("Scheduling notification failed: \(String(describing: error))")
-            }
+            await schedule(message, at: slot)
+        }
+        return true
+    }
+
+    /// Adds (or replaces, same id) the notification for one slot.
+    private func schedule(_ message: MorningMessage, at slot: Date) async {
+        let at = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
+        do {
+            try await notifications.add(id: Self.notificationID(for: slot, calendar: calendar), title: Self.notificationTitle, body: message.text, at: at)
+        } catch {
+            Self.log.error("Scheduling notification failed: \(String(describing: error))")
         }
     }
 
