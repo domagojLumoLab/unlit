@@ -7,7 +7,8 @@ struct ChatTurn: Equatable, Sendable {
 }
 
 enum CoachTask: Sendable {
-    case morning(snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?)
+    /// `tip`: today's curated tip or challenge (`ContentCatalog.dailyTip`), passed on, never invented.
+    case morning(snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?, tip: String? = nil)
     case craving(userText: String, history: [ChatTurn])
     /// `slippedToday`: a slip or smoke log since the start of today; the reply is then slip-aware.
     case evening(userText: String, snapshot: ProgressSnapshot, slippedToday: Bool)
@@ -114,8 +115,8 @@ struct PromptBuilder: Sendable {
 
     func user(for task: CoachTask, language: AppLanguage) -> (text: String, allowedNumbers: Set<String>) {
         switch task {
-        case let .morning(snapshot, profile, fact):
-            return morning(snapshot: snapshot, profile: profile, fact: fact, language: language)
+        case let .morning(snapshot, profile, fact, tip):
+            return morning(snapshot: snapshot, profile: profile, fact: fact, tip: tip, language: language)
         case let .craving(userText, history):
             return craving(userText: userText, history: history)
         case let .evening(userText, snapshot, slippedToday):
@@ -124,7 +125,7 @@ struct PromptBuilder: Sendable {
     }
 
     private func morning(
-        snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?, language: AppLanguage
+        snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?, tip: String?, language: AppLanguage
     ) -> (text: String, allowedNumbers: Set<String>) {
         let hours = Int(snapshot.hoursSmokeFree.rounded(.down))
         let money = CoachFormat.money(snapshot.moneySaved, currencyCode: profile.currencyCode, language: language)
@@ -145,6 +146,10 @@ struct PromptBuilder: Sendable {
             let text = fact.text(in: language)
             lines.append("Today's recovery fact (you may mention it, do not add other facts): \(text)")
             allowed.formUnion(CoachFormat.numbers(in: text))
+        }
+        if let tip {
+            lines.append("Today's tip (end with it, in your own words; do not add any other advice): \(tip)")
+            allowed.formUnion(CoachFormat.numbers(in: tip))
         }
         return (lines.joined(separator: "\n"), allowed)
     }

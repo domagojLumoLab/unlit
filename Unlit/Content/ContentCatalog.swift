@@ -38,6 +38,7 @@ struct ContentCatalog: Sendable {
     private let defaultCrisisLine: DefaultCrisisLine
     private let crisisLines: [String: RegionalCrisisLine]
     private let emergency: EmergencyNumbers
+    private let tips: DailyTipsFile
 
     /// The line for a region without its own: one number, named in each language.
     private struct DefaultCrisisLine: Decodable {
@@ -61,6 +62,17 @@ struct ContentCatalog: Sendable {
         let regions: [String: String]
     }
 
+    /// `DailyTips.json`: per-trigger tips and general challenges, each in every app language.
+    private struct DailyTipsFile: Decodable {
+        struct Challenge: Decodable {
+            /// Fits before the quit date too (no "since you quit", no money saved).
+            let beforeQuit: Bool
+            let text: [String: String]
+        }
+        let triggers: [String: [[String: String]]]
+        let challenges: [Challenge]
+    }
+
     private struct CrisisFile: Decodable {
         let `default`: DefaultCrisisLine
         let regions: [String: RegionalCrisisLine]
@@ -82,6 +94,7 @@ struct ContentCatalog: Sendable {
         defaultCrisisLine = crisis.default
         crisisLines = crisis.regions
         emergency = crisis.emergency
+        tips = load("DailyTips", as: DailyTipsFile.self)
     }
 
     /// The last fact whose milestone has been reached.
@@ -116,18 +129,55 @@ struct ContentCatalog: Sendable {
 
     /// The pre-quit-date morning message: a countdown with the person's first reason. The variant
     /// follows the number of days, so consecutive mornings read differently. Without a reason the
-    /// reason sentence is dropped.
-    func countdownText(daysLeft: Int, reason: String?, language: AppLanguage) -> String {
+    /// reason sentence is dropped. `tip` (see `dailyTip`) is added at the end.
+    func countdownText(daysLeft: Int, reason: String?, language: AppLanguage, tip: String? = nil) -> String {
         let left = max(0, daysLeft)
         let cleaned = reason?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: ".!?;,:"))
         let template = fallback(left == 0 ? .countdownToday : .countdown, language: language, index: left)
-        return CoachService.render(template, values: [
+        let text = CoachService.render(template, values: [
             "days": "\(left) \(countdownUnit(daysLeft: left, language: language))",
             "reason": cleaned,
         ])
+        return [text, tip].compactMap { $0 }.joined(separator: " ")
     }
+
+    // MARK: - Daily tips
+
+    /// The morning message's tip for one calendar day. With triggers, days alternate: even days warn
+    /// about one of the person's top triggers (in turn) with a tip for it, odd days bring a general
+    /// challenge. Without triggers every day is a challenge. `beforeQuit` keeps only the challenges
+    /// that make sense before the quit date. Curated text only: the model may reword it, never invent it.
+    func dailyTip(dayNumber: Int, triggers: [Trigger], beforeQuit: Bool, language: AppLanguage) -> String? {
+        let usable = triggers.filter { !(tips.triggers[$0.rawValue] ?? []).isEmpty }
+        let challenges = tips.challenges.filter { !beforeQuit || $0.beforeQuit }
+        let item: [String: String]?
+        if !usable.isEmpty, Self.wrap(dayNumber, 2) == 0 {
+            let round = Self.floorDiv(dayNumber, 2)
+            let trigger = usable[Self.wrap(round, usable.count)]
+            let list = tips.triggers[trigger.rawValue] ?? []
+            item = list[Self.wrap(Self.floorDiv(round, usable.count), list.count)]
+        } else if !challenges.isEmpty {
+            let round = usable.isEmpty ? dayNumber : Self.floorDiv(dayNumber, 2)
+            item = challenges[Self.wrap(round, challenges.count)].text
+        } else {
+            item = nil
+        }
+        return item.flatMap { $0[language.rawValue] ?? $0[AppLanguage.en.rawValue] }
+    }
+
+    func dailyTipCount(for trigger: Trigger) -> Int { tips.triggers[trigger.rawValue]?.count ?? 0 }
+
+    func challengeCount(beforeQuit: Bool) -> Int { tips.challenges.filter { !beforeQuit || $0.beforeQuit }.count }
+
+    /// Every tip and challenge, by language code (for content tests).
+    var allDailyTips: [[String: String]] {
+        tips.triggers.values.flatMap { $0 } + tips.challenges.map(\.text)
+    }
+
+    private static func wrap(_ value: Int, _ count: Int) -> Int { ((value % count) + count) % count }
+    private static func floorDiv(_ value: Int, _ divisor: Int) -> Int { (value - wrap(value, divisor)) / divisor }
 
     /// The line for a region, named in `language` where the service has an official name in it and by its
     /// primary name otherwise. The default line (112) is named in each language.

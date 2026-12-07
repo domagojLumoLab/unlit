@@ -11,6 +11,8 @@ import Synchronization
 ///   delivery time) and the recovery fact reached by then. AI text goes through `CoachService`
 ///   (safety layer included); without a model, or on any failure, the `morning` template is used.
 /// - Before the quit date the message is a countdown ("still X days"), not an AI text.
+/// - Each day also carries one curated tip (`ContentCatalog.dailyTip`): a tip for one of the person's
+///   top triggers (preparation log and slips) or a small general challenge.
 /// - Messages are stored, so `todayMessage` works with notifications denied. Existing AI messages are
 ///   kept unless the profile (or the slip log) changed since they were generated.
 /// - Generation is one item at a time, so an SOS or craving request is only ever queued behind the
@@ -116,11 +118,12 @@ final class MorningMessageScheduler {
             return
         }
         let slips = (try? await journal.slips()) ?? []
+        let triggers = Trigger.top(smokeLog: (try? await journal.smokeLog()) ?? [], slips: slips)
         let today = calendar.startOfDay(for: now)
         let slots = deliveryDates(after: now)
         let slotDays = slots.map { calendar.startOfDay(for: $0) }
 
-        let fingerprint = Self.fingerprint(profile: profile, slips: slips, language: language)
+        let fingerprint = Self.fingerprint(profile: profile, slips: slips, triggers: triggers, language: language)
         var changed = defaults.string(forKey: Self.fingerprintKey) != fingerprint
         // Without AI, only a changed profile makes a stored message stale.
         let stored = (try? await messages.messages(from: today, to: slotDays.last ?? today)) ?? []
@@ -136,7 +139,7 @@ final class MorningMessageScheduler {
             // AI text marked as current, and the next refresh keeps every AI message already made.
             var templates: [MorningMessage] = []
             for (moment, day) in targets {
-                templates.append(await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: false))
+                templates.append(await generate(for: moment, day: day, profile: profile, slips: slips, triggers: triggers, allowAI: false))
             }
             if Task.isCancelled { return }
             do {
@@ -157,7 +160,7 @@ final class MorningMessageScheduler {
             if !changed, let existing = storedByDay[day] {
                 initial[day] = existing
             } else {
-                initial[day] = await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: false)
+                initial[day] = await generate(for: moment, day: day, profile: profile, slips: slips, triggers: triggers, allowAI: false)
             }
         }
         if Task.isCancelled { return }
@@ -167,7 +170,7 @@ final class MorningMessageScheduler {
         for (moment, day) in targets {
             if Task.isCancelled { return }
             if !changed, let existing = storedByDay[day], existing.isAIGenerated || !allowAI { continue }
-            let message = await generate(for: moment, day: day, profile: profile, slips: slips, allowAI: allowAI)
+            let message = await generate(for: moment, day: day, profile: profile, slips: slips, triggers: triggers, allowAI: allowAI)
             // Cut short mid-generation: the reply is a template made by the cancellation, not stored.
             if Task.isCancelled { return }
             if authorized, message.text != initial[day]?.text, let slot = slotsByDay[day] {
@@ -229,11 +232,11 @@ final class MorningMessageScheduler {
         return String(format: "%@%04d-%02d-%02d", idPrefix, c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
-    private static func fingerprint(profile: QuitProfile, slips: [Slip], language: AppLanguage) -> String {
+    private static func fingerprint(profile: QuitProfile, slips: [Slip], triggers: [Trigger], language: AppLanguage) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let data = (try? encoder.encode(profile)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        return "\(data)|slips:\(slips.count):\(slips.map(\.date).max()?.timeIntervalSince1970 ?? 0)|\(language.rawValue)"
+        return "\(data)|slips:\(slips.count):\(slips.map(\.date).max()?.timeIntervalSince1970 ?? 0)|triggers:\(triggers.map(\.rawValue).joined(separator: ","))|\(language.rawValue)"
     }
 
     // MARK: - Today
@@ -249,7 +252,8 @@ final class MorningMessageScheduler {
         if useStored, let stored = try? await messages.messages(from: today, to: today).first { return stored }
         guard let profile = try? await profiles.load() else { return placeholderMessage(day: today) }
         let slips = (try? await journal.slips()) ?? []
-        let message = await generate(for: now, day: today, profile: profile, slips: slips, allowAI: allowAI)
+        let triggers = Trigger.top(smokeLog: (try? await journal.smokeLog()) ?? [], slips: slips)
+        let message = await generate(for: now, day: today, profile: profile, slips: slips, triggers: triggers, allowAI: allowAI)
         if allowAI { try? await messages.replaceMessages([message]) }
         return message
     }
@@ -269,21 +273,26 @@ final class MorningMessageScheduler {
     // MARK: - Generation
 
     private func generate(
-        for moment: Date, day: Date, profile: QuitProfile, slips: [Slip], allowAI: Bool = true
+        for moment: Date, day: Date, profile: QuitProfile, slips: [Slip], triggers: [Trigger], allowAI: Bool = true
     ) async -> MorningMessage {
+        // Calendar days since a fixed point, so tips rotate by date and every day gets the same tip
+        // however often it is regenerated.
+        let dayNumber = calendar.ordinality(of: .day, in: .era, for: day) ?? 0
         // The profile as it will be on that day (a quit date may be reached in between).
         let projected = ProgressCalculator.reachQuitDateIfNeeded(profile: profile, now: moment)
         if case .preparing(let quitDate) = projected.phase {
             let left = calendar.dateComponents(
                 [.day], from: calendar.startOfDay(for: moment), to: calendar.startOfDay(for: quitDate)
             ).day ?? 0
-            let text = catalog.countdownText(daysLeft: max(0, left), reason: profile.reasons.first, language: language)
+            let tip = catalog.dailyTip(dayNumber: dayNumber, triggers: triggers, beforeQuit: true, language: language)
+            let text = catalog.countdownText(daysLeft: max(0, left), reason: profile.reasons.first, language: language, tip: tip)
             return MorningMessage(date: day, text: text, isAIGenerated: false)
         }
         let snapshot = ProgressCalculator.snapshot(profile: projected, slips: slips, now: moment, calendar: calendar)
         // Before the first milestone there is no fact; the sentence is dropped (template and prompt).
         let fact = catalog.fact(forHours: snapshot.hoursSmokeFree, language: language)
-        let task = CoachTask.morning(snapshot: snapshot, profile: projected, fact: fact)
+        let tip = catalog.dailyTip(dayNumber: dayNumber, triggers: triggers, beforeQuit: false, language: language)
+        let task = CoachTask.morning(snapshot: snapshot, profile: projected, fact: fact, tip: tip)
         guard allowAI else {
             return MorningMessage(date: day, text: coach.templateReply(for: task).text, isAIGenerated: false)
         }

@@ -473,7 +473,7 @@ final class CoachService: Sendable {
     private func fallbackReply(for task: CoachTask) -> CoachReply {
         let text: String
         switch task {
-        case let .morning(snapshot, profile, fact):
+        case let .morning(snapshot, profile, fact, tip):
             let template = catalog.fallback(.morning, language: language, index: snapshot.daysSmokeFree)
             let reason = profile.reasons.first?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -483,7 +483,7 @@ final class CoachService: Sendable {
                 "money": CoachFormat.money(snapshot.moneySaved, currencyCode: profile.currencyCode, language: language),
                 "reason": reason,
                 "fact": fact?.text(in: language),
-            ])
+            ]) + (tip.map { " " + $0 } ?? "")
         case .craving:
             text = catalog.fallback(.craving, language: language, index: nextIndex())
         case .evening(_, _, let slippedToday):

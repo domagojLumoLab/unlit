@@ -110,6 +110,37 @@ struct MorningMessageSchedulerTests {
         await refresh.value
     }
 
+    // MARK: - Daily tips
+
+    @Test func everyMorning_carriesTheDaysTip_inTemplateAndPrompt() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        try await h.store.add(SmokeLogEntry(id: UUID(), date: Self.now.addingTimeInterval(-9 * 86400), trigger: .coffee))
+        await h.scheduler.refresh(now: Self.now, allowAI: false)
+        let templates = h.center.items.map(\.body)
+        #expect(templates.count == 7)
+        #expect(templates.filter { $0.localizedCaseInsensitiveContains("coffee") }.count >= 3)
+        #expect(templates.filter { $0.contains("Today's small challenge") }.count >= 3)
+
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.lastUser?.contains("Today's tip") == true)
+    }
+
+    @Test func countdown_carriesATipThatFitsBeforeQuitting() async throws {
+        let quitDate = Self.now.addingTimeInterval(10 * 86400)
+        let profile = QuitProfile(
+            phase: .preparing(quitDate: quitDate), streakStart: quitDate, cigarettesPerDay: 20, cigarettesPerPack: 20,
+            packPrice: 6, currencyCode: "EUR", reasons: ["my daughter"], savingsAccrualStart: quitDate
+        )
+        let h = harness(profile: profile, model: nil)
+        try await h.store.add(SmokeLogEntry(id: UUID(), date: Self.now, trigger: .stress))
+        await h.scheduler.refresh(now: Self.now)
+        let bodies = h.center.items.map(\.body)
+        #expect(bodies.count == 7)
+        #expect(bodies.filter { $0.localizedCaseInsensitiveContains("stress") }.count >= 3)
+        #expect(!bodies.contains { $0.contains("since you quit") || $0.contains("money you save") })
+    }
+
     @Test func suspendedCoach_refreshNeverStreams() async throws {
         let model = ScriptedCoachModel(tokens: aiTokens)
         let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)

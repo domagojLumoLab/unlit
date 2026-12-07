@@ -1,0 +1,266 @@
+{
+  "triggers": {
+    "coffee": [
+      {
+        "en": "Coffee is one of your triggers. Today, drink it somewhere new, like by the window or on a short walk.",
+        "de": "Kaffee ist einer deiner Auslöser. Trink ihn heute an einem neuen Ort, zum Beispiel am Fenster oder auf einem kurzen Spaziergang.",
+        "fr": "Le café fait partie de tes déclencheurs. Aujourd'hui, bois-le ailleurs que d'habitude, près d'une fenêtre ou en marchant un peu.",
+        "es": "El café es uno de tus desencadenantes. Hoy tómalo en otro sitio, junto a la ventana o dando un paseo corto.",
+        "it": "Il caffè è uno dei tuoi fattori scatenanti. Oggi bevilo in un posto nuovo, vicino alla finestra o durante una breve passeggiata."
+      },
+      {
+        "en": "Coffee is one of your triggers. Hold the cup in your other hand today: it breaks the old routine.",
+        "de": "Kaffee ist einer deiner Auslöser. Halt die Tasse heute in der anderen Hand: Das unterbricht die alte Routine.",
+        "fr": "Le café fait partie de tes déclencheurs. Aujourd'hui, tiens ta tasse de l'autre main : ça casse la vieille routine.",
+        "es": "El café es uno de tus desencadenantes. Hoy sujeta la taza con la otra mano: así rompes la vieja rutina.",
+        "it": "Il caffè è uno dei tuoi fattori scatenanti. Oggi tieni la tazza con l'altra mano: così rompi la vecchia abitudine."
+      },
+      {
+        "en": "With your coffee today, keep your hands busy with a pen, your phone or a glass of water.",
+        "de": "Beschäftige beim Kaffee heute deine Hände, mit einem Stift, deinem Handy oder einem Glas Wasser.",
+        "fr": "Pendant ton café aujourd'hui, occupe tes mains avec un stylo, ton téléphone ou un verre d'eau.",
+        "es": "Hoy, mientras tomas café, mantén las manos ocupadas con un bolígrafo, el móvil o un vaso de agua.",
+        "it": "Oggi, mentre bevi il caffè, tieni le mani occupate con una penna, il telefono o un bicchiere d'acqua."
+      },
+      {
+        "en": "Coffee is a trigger for you. Today, swap one coffee for tea or water and see how it feels.",
+        "de": "Kaffee ist ein Auslöser für dich. Tausch heute einen Kaffee gegen Tee oder Wasser und schau, wie es sich anfühlt.",
+        "fr": "Le café est un déclencheur pour toi. Aujourd'hui, remplace un café par un thé ou de l'eau, et vois ce que ça change.",
+        "es": "El café es un desencadenante para ti. Hoy cambia un café por un té o agua y mira qué tal.",
+        "it": "Il caffè è un fattore scatenante per te. Oggi sostituisci un caffè con un tè o con acqua e vedi come va."
+      }
+    ],
+    "stress": [
+      {
+        "en": "Stress is one of your triggers. When it hits today, open the breathing exercise for one minute.",
+        "de": "Stress ist einer deiner Auslöser. Wenn er heute kommt, öffne für eine Minute die Atemübung.",
+        "fr": "Le stress fait partie de tes déclencheurs. Quand il monte aujourd'hui, ouvre l'exercice de respiration pendant une minute.",
+        "es": "El estrés es uno de tus desencadenantes. Cuando llegue hoy, abre el ejercicio de respiración durante un minuto.",
+        "it": "Lo stress è uno dei tuoi fattori scatenanti. Quando arriva oggi, apri l'esercizio di respirazione per un minuto."
+      },
+      {
+        "en": "Stress is one of your triggers. Today, when it builds up, step outside for two minutes without your phone.",
+        "de": "Stress ist einer deiner Auslöser. Wenn er sich heute aufbaut, geh zwei Minuten raus, ohne Handy.",
+        "fr": "Le stress fait partie de tes déclencheurs. Aujourd'hui, quand il monte, sors deux minutes sans ton téléphone.",
+        "es": "El estrés es uno de tus desencadenantes. Hoy, cuando se acumule, sal fuera dos minutos sin el móvil.",
+        "it": "Lo stress è uno dei tuoi fattori scatenanti. Oggi, quando sale, esci per due minuti senza telefono."
+      },
+      {
+        "en": "When stress shows up today, say it out loud or write it down. That takes some of its power away.",
+        "de": "Wenn heute Stress kommt, sprich ihn laut aus oder schreib ihn auf. Das nimmt ihm etwas Kraft.",
+        "fr": "Quand le stress arrive aujourd'hui, dis-le à voix haute ou écris-le. Ça lui enlève un peu de force.",
+        "es": "Cuando aparezca el estrés hoy, dilo en voz alta o escríbelo. Así pierde parte de su fuerza.",
+        "it": "Quando oggi arriva lo stress, dillo ad alta voce o scrivilo. Così perde un po' di forza."
+      },
+      {
+        "en": "Stress is a trigger for you. Today, plan one short break before things get busy, not after.",
+        "de": "Stress ist ein Auslöser für dich. Plan heute eine kurze Pause ein, bevor es hektisch wird, nicht danach.",
+        "fr": "Le stress est un déclencheur pour toi. Aujourd'hui, prévois une petite pause avant le rush, pas après.",
+        "es": "El estrés es un desencadenante para ti. Hoy planea una pausa corta antes de que haya mucho lío, no después.",
+        "it": "Lo stress è un fattore scatenante per te. Oggi programma una breve pausa prima che arrivi il caos, non dopo."
+      }
+    ],
+    "alcohol": [
+      {
+        "en": "Alcohol is one of your triggers. If you have a drink today, have a glass of water after each one.",
+        "de": "Alkohol ist einer deiner Auslöser. Wenn du heute etwas trinkst, trink nach jedem Glas ein Wasser.",
+        "fr": "L'alcool fait partie de tes déclencheurs. Si tu bois aujourd'hui, alterne chaque verre avec un verre d'eau.",
+        "es": "El alcohol es uno de tus desencadenantes. Si bebes algo hoy, tómate un vaso de agua después de cada copa.",
+        "it": "L'alcol è uno dei tuoi fattori scatenanti. Se bevi qualcosa oggi, alterna ogni bicchiere con un bicchiere d'acqua."
+      },
+      {
+        "en": "Alcohol makes a cigarette harder to turn down. Maybe make tonight an evening without it.",
+        "de": "Mit Alkohol fällt es schwerer, eine Zigarette abzulehnen. Mach heute vielleicht einen Abend ohne.",
+        "fr": "Avec l'alcool, c'est plus dur de refuser une cigarette. Et si ce soir, tu passais une soirée sans ?",
+        "es": "Con alcohol cuesta más decir que no a un cigarrillo. Quizá esta noche puede ser una noche sin él.",
+        "it": "Con l'alcol è più difficile dire di no a una sigaretta. Magari stasera fai una serata senza."
+      },
+      {
+        "en": "If you go out tonight, stay inside when the others go out to smoke.",
+        "de": "Wenn du heute Abend ausgehst, bleib drinnen, wenn die anderen zum Rauchen rausgehen.",
+        "fr": "Si tu sors ce soir, reste à l'intérieur quand les autres sortent fumer.",
+        "es": "Si sales esta noche, quédate dentro cuando los demás salgan a fumar.",
+        "it": "Se esci stasera, resta dentro quando gli altri escono a fumare."
+      },
+      {
+        "en": "Alcohol is a trigger for you. Tonight, tell someone you're with that you're quitting, so they're on your side.",
+        "de": "Alkohol ist ein Auslöser für dich. Sag heute Abend jemandem, mit dem du unterwegs bist, dass du aufhörst. Dann steht diese Person auf deiner Seite.",
+        "fr": "L'alcool est un déclencheur pour toi. Ce soir, dis à quelqu'un avec qui tu es que tu arrêtes de fumer : cette personne sera de ton côté.",
+        "es": "El alcohol es un desencadenante para ti. Esta noche, cuéntale a alguien con quien estés que lo estás dejando, así tendrás su apoyo.",
+        "it": "L'alcol è un fattore scatenante per te. Stasera di' a qualcuno che è con te che stai smettendo, così avrai il suo appoggio."
+      }
+    ],
+    "afterMeal": [
+      {
+        "en": "A cigarette after eating is one of your habits. Today, get up from the table right away and brush your teeth or do the dishes.",
+        "de": "Die Zigarette nach dem Essen ist eine deiner Gewohnheiten. Steh heute gleich vom Tisch auf und putz dir die Zähne oder spül ab.",
+        "fr": "La cigarette après le repas fait partie de tes habitudes. Aujourd'hui, lève-toi de table tout de suite et brosse-toi les dents ou fais la vaisselle.",
+        "es": "El cigarrillo después de comer es uno de tus hábitos. Hoy levántate de la mesa enseguida y lávate los dientes o friega los platos.",
+        "it": "La sigaretta dopo mangiato è una delle tue abitudini. Oggi alzati subito da tavola e lavati i denti o lava i piatti."
+      },
+      {
+        "en": "After meals today, take a five-minute walk instead.",
+        "de": "Mach heute nach dem Essen stattdessen einen Spaziergang von fünf Minuten.",
+        "fr": "Aujourd'hui, après les repas, fais plutôt une marche de cinq minutes.",
+        "es": "Hoy, después de comer, da mejor un paseo de cinco minutos.",
+        "it": "Oggi, dopo i pasti, fai invece una passeggiata di cinque minuti."
+      },
+      {
+        "en": "Meals are a trigger for you. Today, finish each one with a piece of fruit or a glass of water.",
+        "de": "Mahlzeiten sind ein Auslöser für dich. Beende heute jede mit einem Stück Obst oder einem Glas Wasser.",
+        "fr": "Les repas sont un déclencheur pour toi. Aujourd'hui, termine chacun avec un fruit ou un verre d'eau.",
+        "es": "Las comidas son un desencadenante para ti. Hoy termina cada una con una pieza de fruta o un vaso de agua.",
+        "it": "I pasti sono un fattore scatenante per te. Oggi chiudi ognuno con un frutto o un bicchiere d'acqua."
+      },
+      {
+        "en": "After lunch today, do something with your hands for a few minutes: tidy up, write a message or stretch.",
+        "de": "Mach heute nach dem Mittagessen ein paar Minuten etwas mit den Händen: aufräumen, eine Nachricht schreiben oder dich dehnen.",
+        "fr": "Aujourd'hui, après le déjeuner, occupe tes mains quelques minutes : range, écris un message ou étire-toi.",
+        "es": "Hoy, después de comer, haz algo con las manos unos minutos: ordena, escribe un mensaje o estírate.",
+        "it": "Oggi, dopo pranzo, fai qualcosa con le mani per qualche minuto: metti in ordine, scrivi un messaggio o fai stretching."
+      }
+    ],
+    "boredom": [
+      {
+        "en": "Boredom is one of your triggers. Today, keep a list of three things you can do when it hits.",
+        "de": "Langeweile ist einer deiner Auslöser. Halt dir heute eine Liste mit drei Dingen bereit, die du dann tun kannst.",
+        "fr": "L'ennui fait partie de tes déclencheurs. Aujourd'hui, garde sous la main une liste de trois choses à faire quand il arrive.",
+        "es": "El aburrimiento es uno de tus desencadenantes. Hoy ten a mano una lista de tres cosas que hacer cuando llegue.",
+        "it": "La noia è uno dei tuoi fattori scatenanti. Oggi tieni pronta una lista di tre cose da fare quando arriva."
+      },
+      {
+        "en": "When boredom comes today, move: ten squats, a walk around the block or a few flights of stairs.",
+        "de": "Wenn heute Langeweile kommt, beweg dich: zehn Kniebeugen, eine Runde um den Block oder ein paar Treppen.",
+        "fr": "Quand l'ennui arrive aujourd'hui, bouge : dix squats, un tour du pâté de maisons ou quelques étages à pied.",
+        "es": "Cuando llegue el aburrimiento hoy, muévete: diez sentadillas, una vuelta a la manzana o unos tramos de escaleras.",
+        "it": "Quando oggi arriva la noia, muoviti: dieci squat, un giro dell'isolato o qualche rampa di scale."
+      },
+      {
+        "en": "Boredom is a trigger for you. Today, keep your hands busy with something small, like a pen or a stress ball.",
+        "de": "Langeweile ist ein Auslöser für dich. Beschäftige deine Hände heute mit etwas Kleinem, etwa einem Stift oder einem Knautschball.",
+        "fr": "L'ennui est un déclencheur pour toi. Aujourd'hui, occupe tes mains avec un petit objet, comme un stylo ou une balle anti-stress.",
+        "es": "El aburrimiento es un desencadenante para ti. Hoy mantén las manos ocupadas con algo pequeño, como un bolígrafo o una pelota antiestrés.",
+        "it": "La noia è un fattore scatenante per te. Oggi tieni le mani occupate con qualcosa di piccolo, come una penna o una pallina antistress."
+      },
+      {
+        "en": "When you're bored today, send a message to someone you haven't talked to in a while.",
+        "de": "Wenn dir heute langweilig ist, schreib jemandem, mit dem du lange nicht gesprochen hast.",
+        "fr": "Quand tu t'ennuies aujourd'hui, envoie un message à quelqu'un à qui tu n'as pas parlé depuis longtemps.",
+        "es": "Cuando te aburras hoy, escribe a alguien con quien hace tiempo que no hablas.",
+        "it": "Quando oggi ti annoi, scrivi a qualcuno che non senti da tempo."
+      }
+    ],
+    "social": [
+      {
+        "en": "Being around smokers is one of your triggers. Today, when others go out to smoke, stay where you are or take a different break.",
+        "de": "Unter Rauchern zu sein ist einer deiner Auslöser. Wenn die anderen heute rauchen gehen, bleib, wo du bist, oder mach eine andere Pause.",
+        "fr": "Être avec des fumeurs fait partie de tes déclencheurs. Aujourd'hui, quand les autres sortent fumer, reste où tu es ou fais une autre pause.",
+        "es": "Estar con fumadores es uno de tus desencadenantes. Hoy, cuando los demás salgan a fumar, quédate donde estás o haz otra pausa.",
+        "it": "Stare con chi fuma è uno dei tuoi fattori scatenanti. Oggi, quando gli altri escono a fumare, resta dove sei o fai un'altra pausa."
+      },
+      {
+        "en": "Today, tell one friend that you're quitting. Saying it out loud makes it stronger.",
+        "de": "Erzähl heute jemandem aus deinem Freundeskreis, dass du aufhörst. Wenn du es aussprichst, wird es stärker.",
+        "fr": "Aujourd'hui, dis à un proche que tu arrêtes de fumer. Le dire à voix haute rend ta décision plus forte.",
+        "es": "Hoy cuéntale a alguien cercano que lo estás dejando. Decirlo en voz alta lo hace más fuerte.",
+        "it": "Oggi di' a una persona cara che stai smettendo. Dirlo ad alta voce lo rende più forte."
+      },
+      {
+        "en": "Being with others who smoke is a trigger for you. Today, keep a drink in your hand when you're together.",
+        "de": "Andere, die rauchen, sind ein Auslöser für dich. Halt heute ein Getränk in der Hand, wenn ihr zusammen seid.",
+        "fr": "Les autres fumeurs sont un déclencheur pour toi. Aujourd'hui, garde une boisson à la main quand vous êtes ensemble.",
+        "es": "Estar con otros que fuman es un desencadenante para ti. Hoy ten una bebida en la mano cuando estéis juntos.",
+        "it": "Stare con altri che fumano è un fattore scatenante per te. Oggi tieni un bicchiere in mano quando siete insieme."
+      },
+      {
+        "en": "If someone offers you a cigarette today, have your answer ready: “No thanks, I'm not smoking.”",
+        "de": "Wenn dir heute jemand eine Zigarette anbietet, hab deine Antwort parat: „Nein danke, ich rauche nicht.“",
+        "fr": "Si quelqu'un te propose une cigarette aujourd'hui, aie ta réponse prête : « Non merci, je ne fume pas. »",
+        "es": "Si hoy alguien te ofrece un cigarrillo, ten tu respuesta preparada: «No, gracias, no fumo».",
+        "it": "Se oggi qualcuno ti offre una sigaretta, tieni pronta la risposta: «No grazie, non fumo»."
+      }
+    ]
+  },
+  "challenges": [
+    {
+      "beforeQuit": true,
+      "text": {
+        "en": "Today's small challenge: when a craving comes, slowly drink a glass of water first.",
+        "de": "Kleine Herausforderung für heute: Wenn das Verlangen kommt, trink zuerst langsam ein Glas Wasser.",
+        "fr": "Petit défi du jour : quand l'envie arrive, bois d'abord lentement un verre d'eau.",
+        "es": "Pequeño reto de hoy: cuando llegue el antojo, bebe primero un vaso de agua despacio.",
+        "it": "Piccola sfida di oggi: quando arriva la voglia, bevi prima lentamente un bicchiere d'acqua."
+      }
+    },
+    {
+      "beforeQuit": true,
+      "text": {
+        "en": "Today's small challenge: take a five-minute walk instead of one cigarette break.",
+        "de": "Kleine Herausforderung für heute: Mach einmal einen Spaziergang von fünf Minuten statt einer Rauchpause.",
+        "fr": "Petit défi du jour : fais une marche de cinq minutes à la place d'une pause cigarette.",
+        "es": "Pequeño reto de hoy: da un paseo de cinco minutos en lugar de una pausa para fumar.",
+        "it": "Piccola sfida di oggi: fai una passeggiata di cinque minuti al posto di una pausa sigaretta."
+      }
+    },
+    {
+      "beforeQuit": true,
+      "text": {
+        "en": "Today's small challenge: do the breathing exercise in the app once, even without a craving.",
+        "de": "Kleine Herausforderung für heute: Mach einmal die Atemübung in der App, auch ohne Verlangen.",
+        "fr": "Petit défi du jour : fais une fois l'exercice de respiration de l'app, même sans envie.",
+        "es": "Pequeño reto de hoy: haz una vez el ejercicio de respiración de la app, aunque no tengas antojo.",
+        "it": "Piccola sfida di oggi: fai una volta l'esercizio di respirazione nell'app, anche senza voglia."
+      }
+    },
+    {
+      "beforeQuit": true,
+      "text": {
+        "en": "Today's small challenge: when a craving comes, set a ten-minute timer. It usually passes before it rings.",
+        "de": "Kleine Herausforderung für heute: Wenn das Verlangen kommt, stell einen Timer auf zehn Minuten. Meist ist es vorbei, bevor er klingelt.",
+        "fr": "Petit défi du jour : quand l'envie arrive, mets un minuteur de dix minutes. Elle passe souvent avant qu'il sonne.",
+        "es": "Pequeño reto de hoy: cuando llegue el antojo, pon un temporizador de diez minutos. Suele pasar antes de que suene.",
+        "it": "Piccola sfida di oggi: quando arriva la voglia, imposta un timer di dieci minuti. Di solito passa prima che suoni."
+      }
+    },
+    {
+      "beforeQuit": false,
+      "text": {
+        "en": "Today's small challenge: set aside the money you save today for something you'll enjoy.",
+        "de": "Kleine Herausforderung für heute: Leg das Geld, das du heute sparst, für etwas zur Seite, das dir Freude macht.",
+        "fr": "Petit défi du jour : mets de côté l'argent économisé aujourd'hui pour quelque chose qui te fera plaisir.",
+        "es": "Pequeño reto de hoy: aparta el dinero que ahorras hoy para algo que te haga ilusión.",
+        "it": "Piccola sfida di oggi: metti da parte i soldi risparmiati oggi per qualcosa che ti piace."
+      }
+    },
+    {
+      "beforeQuit": false,
+      "text": {
+        "en": "Today's small challenge: write down one thing that's already better since you quit.",
+        "de": "Kleine Herausforderung für heute: Schreib eine Sache auf, die seit dem Aufhören schon besser ist.",
+        "fr": "Petit défi du jour : note une chose qui va déjà mieux depuis que tu as arrêté.",
+        "es": "Pequeño reto de hoy: apunta una cosa que ya va mejor desde que lo dejaste.",
+        "it": "Piccola sfida di oggi: scrivi una cosa che va già meglio da quando hai smesso."
+      }
+    },
+    {
+      "beforeQuit": true,
+      "text": {
+        "en": "Today's small challenge: do something kind for your body, like an early night or a proper meal.",
+        "de": "Kleine Herausforderung für heute: Tu deinem Körper etwas Gutes, zum Beispiel früh schlafen gehen oder richtig essen.",
+        "fr": "Petit défi du jour : fais du bien à ton corps, par exemple en te couchant tôt ou en prenant un vrai repas.",
+        "es": "Pequeño reto de hoy: haz algo bueno por tu cuerpo, como acostarte pronto o comer bien.",
+        "it": "Piccola sfida di oggi: fai qualcosa di buono per il tuo corpo, come andare a letto presto o mangiare bene."
+      }
+    },
+    {
+      "beforeQuit": false,
+      "text": {
+        "en": "Today's small challenge: tell someone how many days you've made it so far.",
+        "de": "Kleine Herausforderung für heute: Erzähl jemandem, wie viele Tage du schon geschafft hast.",
+        "fr": "Petit défi du jour : dis à quelqu'un combien de jours tu as déjà tenu.",
+        "es": "Pequeño reto de hoy: cuéntale a alguien cuántos días llevas ya.",
+        "it": "Piccola sfida di oggi: racconta a qualcuno quanti giorni hai già superato."
+      }
+    }
+  ]
+}
