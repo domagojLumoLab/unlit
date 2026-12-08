@@ -134,7 +134,7 @@ struct SettingsViewModelTests {
 
     @Test func failedModel_showsASpecificMessagePerReason() async {
         let space = await Self.harness(modelState: .failed(.notEnoughSpace))
-        #expect(space.vm.modelStatusText.contains("3 GB"), "\(space.vm.modelStatusText)")
+        #expect(space.vm.modelStatusText.contains("4 GB"), "\(space.vm.modelStatusText)")
         let network = await Self.harness(modelState: .failed(.network))
         let other = await Self.harness(modelState: .failed(.other))
         let texts = [space.vm.modelStatusText, network.vm.modelStatusText, other.vm.modelStatusText]

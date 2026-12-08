@@ -57,7 +57,8 @@ protocol ModelFetcher: Sendable {
 /// already complete on disk are never fetched again.
 @MainActor
 final class ModelDownloadService: ModelDownloading {
-    nonisolated static let requiredFreeSpace: Int64 = 3_000_000_000
+    /// The model is about 3.5 GB; the rest is headroom so a download does not fail near the end.
+    nonisolated static let requiredFreeSpace: Int64 = 4_000_000_000
     /// `requiredFreeSpace` in GB, for the "not enough space" message.
     nonisolated static var requiredFreeSpaceGB: Int { Int(requiredFreeSpace / 1_000_000_000) }
     static let defaultRepo = "mlx-community/gemma-4-e2b-it-4bit"

@@ -36,7 +36,7 @@ final class SettingsViewModel {
     var modelStatusText: String {
         switch modelState {
         case .ready:
-            String(localized: "Ready on this device (about 2 GB).")
+            String(localized: "Ready on this device (about 3.5 GB).")
         case .notDownloaded:
             String(localized: "Not on this device. The app works with short tips; the model can be downloaded again.")
         case .waitingForWiFi:

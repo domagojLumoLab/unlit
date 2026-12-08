@@ -2693,30 +2693,30 @@
         }
       }
     },
-    "Ready on this device (about 2 GB)." : {
+    "Ready on this device (about 3.5 GB)." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bereit auf diesem Gerät (ca. 2 GB)."
+            "value" : "Bereit auf diesem Gerät (ca. 3,5 GB)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listo en este dispositivo (unos 2 GB)."
+            "value" : "Listo en este dispositivo (unos 3,5 GB)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prêt sur cet appareil (environ 2 Go)."
+            "value" : "Prêt sur cet appareil (environ 3,5 Go)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pronto su questo dispositivo (circa 2 GB)."
+            "value" : "Pronto su questo dispositivo (circa 3,5 GB)."
           }
         }
       }
@@ -3533,30 +3533,30 @@
         }
       }
     },
-    "This frees about 2 GB on your phone. The app keeps working with short tips, and you can download the model again on Wi-Fi." : {
+    "This frees about 3.5 GB on your phone. The app keeps working with short tips, and you can download the model again on Wi-Fi." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dadurch werden etwa 2 GB auf deinem Telefon frei. Die App funktioniert weiter mit kurzen Tipps, und du kannst das Modell über WLAN erneut laden."
+            "value" : "Dadurch werden etwa 3,5 GB auf deinem Telefon frei. Die App funktioniert weiter mit kurzen Tipps, und du kannst das Modell über WLAN erneut laden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto libera unos 2 GB en tu teléfono. La app sigue funcionando con consejos cortos, y puedes volver a descargar el modelo con Wi-Fi."
+            "value" : "Esto libera unos 3,5 GB en tu teléfono. La app sigue funcionando con consejos cortos, y puedes volver a descargar el modelo con Wi-Fi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela libère environ 2 Go sur ton téléphone. L'appli continue de fonctionner avec de courts conseils, et tu peux retélécharger le modèle en Wi-Fi."
+            "value" : "Cela libère environ 3,5 Go sur ton téléphone. L'appli continue de fonctionner avec de courts conseils, et tu peux retélécharger le modèle en Wi-Fi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo libera circa 2 GB sul tuo telefono. L'app continua a funzionare con brevi consigli e puoi scaricare di nuovo il modello con il Wi-Fi."
+            "value" : "Questo libera circa 3,5 GB sul tuo telefono. L'app continua a funzionare con brevi consigli e puoi scaricare di nuovo il modello con il Wi-Fi."
           }
         }
       }
@@ -4177,30 +4177,30 @@
         }
       }
     },
-    "Your coach runs entirely on your iPhone, so it needs a one-time download of about 2 GB over Wi-Fi. Until it's ready, everything else works: your progress, savings, breathing exercise and ready-made support messages." : {
+    "Your coach runs entirely on your iPhone, so it needs a one-time download of about 3.5 GB over Wi-Fi. Until it's ready, everything else works: your progress, savings, breathing exercise and ready-made support messages." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Coach läuft komplett auf deinem iPhone und braucht deshalb einen einmaligen Download von etwa 2 GB über WLAN. Bis er bereit ist, funktioniert alles andere: dein Fortschritt, deine Ersparnisse, die Atemübung und vorbereitete Nachrichten zur Unterstützung."
+            "value" : "Dein Coach läuft komplett auf deinem iPhone und braucht deshalb einen einmaligen Download von etwa 3,5 GB über WLAN. Bis er bereit ist, funktioniert alles andere: dein Fortschritt, deine Ersparnisse, die Atemübung und vorbereitete Nachrichten zur Unterstützung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu coach funciona por completo en tu iPhone, así que necesita una descarga única de unos 2 GB por Wi-Fi. Mientras tanto, todo lo demás funciona: tu progreso, tu ahorro, el ejercicio de respiración y mensajes de apoyo ya preparados."
+            "value" : "Tu coach funciona por completo en tu iPhone, así que necesita una descarga única de unos 3,5 GB por Wi-Fi. Mientras tanto, todo lo demás funciona: tu progreso, tu ahorro, el ejercicio de respiración y mensajes de apoyo ya preparados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton coach fonctionne entièrement sur ton iPhone, il faut donc un téléchargement unique d'environ 2 Go en Wi-Fi. En attendant, tout le reste fonctionne : tes progrès, tes économies, l'exercice de respiration et des messages de soutien déjà prêts."
+            "value" : "Ton coach fonctionne entièrement sur ton iPhone, il faut donc un téléchargement unique d'environ 3,5 Go en Wi-Fi. En attendant, tout le reste fonctionne : tes progrès, tes économies, l'exercice de respiration et des messages de soutien déjà prêts."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo coach funziona interamente sul tuo iPhone, quindi richiede un download una tantum di circa 2 GB tramite Wi-Fi. Nel frattempo tutto il resto funziona: i tuoi progressi, i tuoi risparmi, l'esercizio di respirazione e messaggi di supporto già pronti."
+            "value" : "Il tuo coach funziona interamente sul tuo iPhone, quindi richiede un download una tantum di circa 3,5 GB tramite Wi-Fi. Nel frattempo tutto il resto funziona: i tuoi progressi, i tuoi risparmi, l'esercizio di respirazione e messaggi di supporto già pronti."
           }
         }
       }

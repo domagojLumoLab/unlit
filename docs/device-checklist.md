@@ -28,7 +28,7 @@ Priprema:
 - [ ] **2.3 Prekid i nastavak.** Pokreni preuzimanje ispočetka (Settings → „Delete the model" ako treba). Na ~40 % isključi Wi-Fi, pa ugasi app (swipe up). Ponovno uključi Wi-Fi i otvori app.
   Prolazi ako: preuzimanje se nastavlja bez ponovnog početka: već preuzete datoteke se preskaču, pa postotak ne pada na 0 % (može se vratiti na početak datoteke koja je bila u tijeku, jer se model preuzima datoteku po datoteku).
 - [ ] **2.4 Brisanje modela.** U Settings → Coach model dodirni „Delete the model" i potvrdi „Delete". Provjeri prostor: iOS Settings → Općenito → Pohrana → Unlit.
-  Prolazi ako: veličina appa padne za ~2 GB, a app bez AI-ja i dalje radi, a nudi se „Download again (Wi-Fi only)".
+  Prolazi ako: veličina appa padne za ~3,5 GB, a app bez AI-ja i dalje radi, a nudi se „Download again (Wi-Fi only)".
 
 ## 3. SOS
 

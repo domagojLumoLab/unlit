@@ -32,7 +32,7 @@ struct SettingsView: View {
             Button("Delete", role: .destructive) { viewModel.deleteModel() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This frees about 2 GB on your phone. The app keeps working with short tips, and you can download the model again on Wi-Fi.")
+            Text("This frees about 3.5 GB on your phone. The app keeps working with short tips, and you can download the model again on Wi-Fi.")
         }
         .alert(Text("Set a new quit date?"), isPresented: $confirmingQuitDate) {
             Button("Set new date") { Task { await viewModel.setNewQuitDate(newQuitDate) } }

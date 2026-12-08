@@ -49,7 +49,7 @@ Vlasnik ideje ima iPhone 14. App zato mora raditi na njemu, uključujući i AI.
 
 | Pristup | Za | Protiv | Odluka |
 |---|---|---|---|
-| **A) Jedan otvoreni model za sve** (preuzima se u appu) | Radi na iPhoneu 14, jedan model, isto ponašanje za sve | ~2 GB preuzimanje i za one koji imaju Appleov AI | **Odabrano za v1** |
+| **A) Jedan otvoreni model za sve** (preuzima se u appu) | Radi na iPhoneu 14, jedan model, isto ponašanje za sve | ~3,5 GB preuzimanje i za one koji imaju Appleov AI | **Odabrano za v1** |
 | B) Hibrid: Appleov AI gdje postoji, inače otvoreni model | Novi iPhonei ne preuzimaju ništa | Dva modela, dvostruko ugađanje | **v2**, kad A proradi |
 | C) Samo Appleov AI | Najjednostavnije | Ne radi na iPhoneu 14 | Odbačeno |
 | AI u oblaku | Najbolja kvaliteta | Zdravstveni podaci na serveru, trošak po korisniku | Odbačeno |
@@ -79,7 +79,7 @@ Vlasnik ideje ima iPhone 14. App zato mora raditi na njemu, uključujući i AI.
   - **Coordinatori** vode navigaciju (onboarding, glavni tabovi, SOS, postavke); viewovi ne navigiraju sami.
 - **SwiftData** za lokalno spremanje, iza servisnog sloja, tako da view modeli ne ovise izravno o SwiftDati.
 - **MLX Swift** (`mlx-swift-lm`) za pokretanje modela na uređaju.
-- **Preuzimanje modela:** app iz App Storea je mali. Model (~2 GB) se preuzima u pozadini, preko Wi-Fija, tijekom prvog podešavanja. Do kraja preuzimanja app radi bez AI-ja.
+- **Preuzimanje modela:** app iz App Storea je mali. Model (~3,5 GB) se preuzima u pozadini, preko Wi-Fija, tijekom prvog podešavanja. Do kraja preuzimanja app radi bez AI-ja.
 - **Generiranje unaprijed:** pri svakom otvaranju appa (i u pozadinskom osvježavanju kad iOS dopusti) AI pripremi jutarnje poruke za sljedećih 7 dana i zakaže ih kao lokalne notifikacije. Ako poruka nije spremna, šalje se predložak bez AI-ja. Kad se podaci promijene (npr. posrtaj), poruke se ponovno generiraju.
 - **Brojač nakon posrtaja (postavka koju bira korisnik):**
   - *Kreni ispočetka* (zadano): brojač dana i nepopaljene cigarete vraćaju se na nulu.

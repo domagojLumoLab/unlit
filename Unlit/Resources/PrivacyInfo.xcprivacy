@@ -5,7 +5,7 @@
   the device (spec §2, §8). Required-reason APIs used by the app and by the statically linked
   packages (MLX, mlx-swift-lm, swift-huggingface), which ship no manifest of their own:
   - UserDefaults: reminder times, morning-message fingerprint, model-download flag (app only).
-  - Disk space: free space checked before the ~2 GB model download (ModelDownloadService;
+  - Disk space: free space checked before the ~3.5 GB model download (ModelDownloadService;
     MLXLMCommon does the same before preparing a checkpoint).
   - File timestamp: file attributes and sizes of the model files inside the app container
     (ModelDownloadService, swift-huggingface, MLXLMCommon, fmt's fstat in MLX).

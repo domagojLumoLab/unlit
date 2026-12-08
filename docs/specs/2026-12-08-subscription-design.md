@@ -41,7 +41,7 @@ Vlasnik je odabrao StoreKit 2. Probno razdoblje se zato vodi kao Appleova **uvod
 - Cijene u drugim zemljama određuje Apple. App uvijek prikazuje cijenu koju dobije od StoreKita, nikad ne piše iznos u kodu.
 
 **Gdje je paywall**
-- **U onboardingu**, nakon koraka s okidačima, a prije obavijesti i preuzimanja modela. Model od 2 GB skida se tek kad je pretplata (ili probno razdoblje) aktivna.
+- **U onboardingu**, nakon koraka s okidačima, a prije obavijesti i preuzimanja modela. Model od 3,5 GB skida se tek kad je pretplata (ili probno razdoblje) aktivna.
 - **Kao zaključani ekran preko cijelog appa** kad pretplata istekne ili se otkaže. Podaci ostaju sačuvani, pa se nakon ponovne pretplate sve nastavlja.
 
 **Što paywall uvijek ima**
