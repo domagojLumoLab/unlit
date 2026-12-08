@@ -21,12 +21,7 @@ struct OnboardingFlowView: View {
                     }
                 }
         }
-        .tint(OnboardingStyle.accent)
     }
-}
-
-enum OnboardingStyle {
-    static let accent = Color(red: 0.25, green: 0.50, blue: 0.48)
 }
 
 /// Shared layout: calm title, a short line of explanation, content and one primary action.

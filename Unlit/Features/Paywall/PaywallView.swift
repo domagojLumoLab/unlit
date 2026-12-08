@@ -28,7 +28,7 @@ struct PaywallView: View {
                 Label {
                     Text(feature.text)
                 } icon: {
-                    Image(systemName: feature.symbol).foregroundStyle(OnboardingStyle.accent)
+                    Image(systemName: feature.symbol).foregroundStyle(Theme.Colors.primary)
                 }
             }
         }
@@ -73,15 +73,15 @@ struct PaywallView: View {
                         .font(.caption.bold())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(OnboardingStyle.accent.opacity(0.15), in: .capsule)
+                        .background(Theme.Colors.primary.opacity(0.15), in: .capsule)
                 }
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? OnboardingStyle.accent : .secondary)
+                    .foregroundStyle(selected ? Theme.Colors.primary : .secondary)
                     .accessibilityHidden(true)
             }
             .padding(14)
             .background(.quaternary.opacity(selected ? 0.8 : 0.4), in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? OnboardingStyle.accent : .clear, lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Theme.Colors.primary : .clear, lineWidth: 2))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

@@ -53,14 +53,14 @@ struct PhaseView: View {
                 Text(title).font(.headline)
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? OnboardingStyle.accent : .secondary)
+                    .foregroundStyle(selected ? Theme.Colors.primary : .secondary)
             }
             .padding(16)
             .frame(maxWidth: .infinity)
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(selected ? OnboardingStyle.accent : .clear, lineWidth: 2)
+                    .stroke(selected ? Theme.Colors.primary : .clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)

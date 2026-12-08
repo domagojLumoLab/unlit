@@ -76,6 +76,15 @@ struct AppEnvironment {
 
     // MARK: - Live
 
+    /// StoreKit, except in a DEBUG build launched with `-UnlitUnlocked` (screenshots past the paywall
+    /// when the app is not run from Xcode with `Unlit.storekit`).
+    private static func liveSubscriptions() -> any Subscribing {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UnlitUnlocked") { return UnlockedSubscriptions() }
+        #endif
+        return StoreKitSubscriptionService()
+    }
+
     static func live() -> AppEnvironment {
         // Opens the database on first use and retries; never falls back to memory (see `LazyStore`).
         let store = LazyStore()
@@ -101,7 +110,7 @@ struct AppEnvironment {
             coachService: coach,
             modelDownload: ModelDownloadService(
                 fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: WiFiAvailability.live()),
-            subscriptions: StoreKitSubscriptionService(),
+            subscriptions: liveSubscriptions(),
             // Read at launch, before the model is loaded, so it is the app's whole headroom.
             deviceFitsModel: MemoryGatedCoachModel.fits(availableBytes: Int(os_proc_available_memory()))
         )

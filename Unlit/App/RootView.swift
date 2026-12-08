@@ -6,6 +6,10 @@ struct RootView: View {
     let coordinator: AppCoordinator
 
     var body: some View {
+        content.tint(Theme.Colors.primary)
+    }
+
+    @ViewBuilder private var content: some View {
         switch coordinator.flow {
         case .loading: ProgressView()
         case .storageError:

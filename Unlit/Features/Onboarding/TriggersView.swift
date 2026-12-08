@@ -19,7 +19,7 @@ struct TriggersView: View {
                             Text(trigger.title).foregroundStyle(.primary)
                             Spacer()
                             Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(picked ? OnboardingStyle.accent : .secondary)
+                                .foregroundStyle(picked ? Theme.Colors.primary : .secondary)
                                 .accessibilityHidden(true)
                         }
                         .padding(.vertical, 12)
