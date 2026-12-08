@@ -1,4 +1,5 @@
 import Foundation
+import MLX
 import MLXLLM
 import MLXLMCommon
 import Synchronization
@@ -17,6 +18,12 @@ final class MLXCoachModel: CoachModel {
     /// The single in-flight load; concurrent `load()` callers await it instead of loading again.
     private let loading = Mutex<Task<Void, Error>?>(nil)
     private let generations = Mutex<[Task<Void, Never>]>([])
+
+    /// MLX keeps freed GPU buffers (activations, finished KV caches) in a cache whose limit defaults to
+    /// the whole memory limit, so after a few generations the app sat near 4 GB on an iPhone 14 instead
+    /// of the weights' ~2.8 GB. A small cache gives that memory back; MLX's docs note small caches
+    /// (a few MB) usually generate just as fast.
+    static let gpuCacheLimit = 32 * 1_048_576
 
     /// - Parameter localModelDirectory: a finished download (the URL from
     ///   `ModelState.ready`). When set, loading reads from it and never touches
@@ -46,6 +53,7 @@ final class MLXCoachModel: CoachModel {
         if container.withLock({ $0 }) != nil { return }
         // Registry entries carry model-specific settings (e.g. Gemma 4's
         // `<turn|>` end-of-turn token); unknown ids get a plain configuration.
+        Memory.cacheLimit = Self.gpuCacheLimit
         let configuration = LLMRegistry.shared.configuration(id: modelID)
         let loaded = try await loadModelContainer(
             from: localModelDirectory.map { LocalDirectoryDownloader(directory: $0) }
@@ -101,5 +109,7 @@ final class MLXCoachModel: CoachModel {
 
     func unload() async {
         container.withLock { $0 = nil }
+        // The weights' buffers go back to the system, not into MLX's cache.
+        Memory.clearCache()
     }
 }
