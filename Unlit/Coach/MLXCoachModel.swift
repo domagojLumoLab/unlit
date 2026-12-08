@@ -108,7 +108,13 @@ final class MLXCoachModel: CoachModel {
     }
 
     func unload() async {
-        container.withLock { $0 = nil }
+        let wasLoaded = container.withLock { loaded in
+            defer { loaded = nil }
+            return loaded != nil
+        }
+        // Nothing loaded means MLX was never started: touching it then initializes Metal, which
+        // aborts on a device without one (the simulator, when a lock unloads the coach at launch).
+        guard wasLoaded else { return }
         // The weights' buffers go back to the system, not into MLX's cache.
         Memory.clearCache()
     }
