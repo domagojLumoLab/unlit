@@ -30,7 +30,8 @@ struct SettingsViewModelTests {
         profiles: (any ProfileStore)? = nil,
         center: FakeNotificationCenter = FakeNotificationCenter(),
         modelState: ModelState = .ready(URL(filePath: "/tmp/model")),
-        unloadModel: @escaping @MainActor () async -> Void = {}
+        unloadModel: @escaping @MainActor () async -> Void = {},
+        subscriptions: any Subscribing = FakeSubscriptionService()
     ) async -> Harness {
         let store = InMemoryStore(profile: profile)
         let downloader = FakeModelDownloader(modelState)
@@ -45,7 +46,8 @@ struct SettingsViewModelTests {
             onMorningTimeChange: { recorder.morningTimes.append($0) },
             onRoute: { recorder.routes.append($0) },
             onProfileChange: { recorder.profiles.append($0) },
-            unloadModel: unloadModel)
+            unloadModel: unloadModel,
+            subscriptions: subscriptions)
         await vm.load()
         return Harness(vm: vm, store: store, center: center, downloader: downloader, reminders: reminders, recorder: recorder)
     }
@@ -60,6 +62,20 @@ struct SettingsViewModelTests {
         #expect(try await h.store.load()?.relapseMode == .continueAndLog)
         #expect(h.recorder.profiles.count == 1)
         #expect(h.recorder.profiles.first?.relapseMode == .continueAndLog)
+    }
+
+    // MARK: - Subscription
+
+    @Test func restore_callsService_andReportsNothingFound() async {
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        let h = await Self.harness(subscriptions: subscriptions)
+        await h.vm.restorePurchases()
+        #expect(subscriptions.restoreCalls == 1)
+        #expect(h.vm.restoreFoundNothing)
+
+        subscriptions.statusAfterRestore = .active
+        await h.vm.restorePurchases()
+        #expect(!h.vm.restoreFoundNothing)
     }
 
     // MARK: - Triggers

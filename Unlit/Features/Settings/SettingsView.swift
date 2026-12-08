@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// Settings: relapse mode, triggers, reminder times, a new quit date, the coach model, About.
 struct SettingsView: View {
@@ -6,6 +7,7 @@ struct SettingsView: View {
     @State private var newQuitDate = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
     @State private var confirmingQuitDate = false
     @State private var confirmingDelete = false
+    @State private var managingSubscription = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
 
@@ -16,6 +18,7 @@ struct SettingsView: View {
             remindersSection
             quitDateSection
             modelSection
+            subscriptionSection
             aboutSection
         }
         .navigationTitle(Text("Settings"))
@@ -24,6 +27,7 @@ struct SettingsView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active { Task { await viewModel.refreshNotificationPermission() } }
         }
+        .manageSubscriptionsSheet(isPresented: $managingSubscription)
         .alert(Text("Delete the coach model?"), isPresented: $confirmingDelete) {
             Button("Delete", role: .destructive) { viewModel.deleteModel() }
             Button("Cancel", role: .cancel) {}
@@ -165,6 +169,28 @@ struct SettingsView: View {
             }
         } header: {
             Text("Coach model")
+        }
+    }
+
+    private var subscriptionSection: some View {
+        Section {
+            Button { managingSubscription = true } label: {
+                Text("Manage subscription")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+            Button { Task { await viewModel.restorePurchases() } } label: {
+                Text("Restore purchases")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+            if viewModel.restoreFoundNothing {
+                Text("No active subscription was found for this Apple ID.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Unlit Pro")
+        } footer: {
+            Text("Cancel or change your plan in your Apple ID settings. Deleting the app does not cancel it.")
         }
     }
 

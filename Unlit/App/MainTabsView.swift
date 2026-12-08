@@ -29,7 +29,8 @@ struct MainTabsView: View {
             onMorningTimeChange: { scheduler.morningTime = $0 },
             onRoute: { [coordinator] in coordinator.show($0) },
             onProfileChange: environment.onProfileChange,
-            unloadModel: { [coach = environment.coachService] in await coach.unloadModel() }
+            unloadModel: { [coach = environment.coachService] in await coach.unloadModel() },
+            subscriptions: environment.subscriptions
         ))
     }
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()

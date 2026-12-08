@@ -25,6 +25,8 @@ final class SettingsViewModel {
     private(set) var notificationsDenied = false
     /// Set when saving failed; the screen shows a short notice.
     private(set) var saveFailed = false
+    /// "Restore purchases" found no active subscription for this Apple ID.
+    private(set) var restoreFoundNothing = false
     private(set) var deleteFailed = false
 
     /// Opens the app's page in the iOS Settings app (`UIApplication.openSettingsURLString`).
@@ -74,6 +76,7 @@ final class SettingsViewModel {
     @ObservationIgnored private let unloadModel: @MainActor () async -> Void
     /// The memory release started by `deleteModel()`, kept so tests can await it.
     @ObservationIgnored private(set) var unloadTask: Task<Void, Never>?
+    @ObservationIgnored private let subscriptions: any Subscribing
     @ObservationIgnored private var stateSubscription: AnyCancellable?
     @ObservationIgnored private var bytesSubscription: AnyCancellable?
     @ObservationIgnored private var speedometer = DownloadSpeedometer()
@@ -94,9 +97,11 @@ final class SettingsViewModel {
         onMorningTimeChange: @escaping (DateComponents) -> Void,
         onRoute: @escaping (MainRoute) -> Void,
         onProfileChange: @escaping (QuitProfile) -> Void,
-        unloadModel: @escaping @MainActor () async -> Void = {}
+        unloadModel: @escaping @MainActor () async -> Void = {},
+        subscriptions: any Subscribing = UnlockedSubscriptions()
     ) {
         self.unloadModel = unloadModel
+        self.subscriptions = subscriptions
         self.profiles = profiles
         self.journal = journal
         self.reminders = reminders
@@ -172,6 +177,13 @@ final class SettingsViewModel {
         relapseMode = mode
         onProfileChange(profile)
         return true
+    }
+
+    // MARK: Subscription
+
+    func restorePurchases() async {
+        await subscriptions.restore()
+        restoreFoundNothing = subscriptions.currentStatus != .active
     }
 
     // MARK: Triggers

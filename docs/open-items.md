@@ -7,7 +7,13 @@ Kod v1 je gotov i pregledan. Ovo je ono što ostaje.
 - [ ] Potvrditi ton coacha u [prompt-eval-owner-review.md](prompt-eval-owner-review.md).
 
 ## Prije App Storea
-- [ ] **Pregled izvornih govornika** (DE/FR/ES/IT). To obuhvaća sve tekstove, rodno neutralne preformulacije i popise kriznih, hitnih i medicinskih izraza u `Unlit/Content/SafetyTerms.json`, te jutarnje savjete i izazove u `Unlit/Content/DailyTips.json`.
+- [ ] **Pretplata (Unlit Pro), App Store Connect:**
+  - Potpisati Paid Applications Agreement, upisati bankovne i porezne podatke.
+  - Napraviti grupu pretplata „Unlit Pro“ i dva proizvoda: `com.lumolab.unlit.pro.monthly` (2,99 € mjesečno) i `com.lumolab.unlit.pro.yearly` (19,99 € godišnje). Svaki dobiva uvodnu ponudu od 1 tjedna besplatno.
+  - Objaviti pravila privatnosti na javnom URL-u i upisati ga u `Unlit/App/AppLinks.swift` (`privacyPolicy`, zasad privremeno pokazuje na Appleovu stranicu) i u App Store Connect.
+  - U opisu za App Store navesti cijene, probno razdoblje i automatsko obnavljanje.
+  - Lokalno testiranje: Xcode → Run koristi `Unlit/Unlit.storekit`, pa se kupnja može isprobati bez App Store Connecta. Na TestFlightu se koristi sandbox račun.
+- [ ] **Pregled izvornih govornika** (DE/FR/ES/IT). To obuhvaća sve tekstove, rodno neutralne preformulacije i popise kriznih, hitnih i medicinskih izraza u `Unlit/Content/SafetyTerms.json`, te jutarnje savjete i izazove u `Unlit/Content/DailyTips.json` i tekstove paywalla i pretplate.
 - [ ] Provjeriti nazive kriznih linija FR 3114 i ES 024 (`Unlit/Content/CrisisLines.json`).
 - [ ] **Pravna provjera licenci:**
   - Dvije MLX datoteke prilagođavaju tuđi kod, a nemaju napomenu o licenci: `mlx/io/load.cpp` (supervised-lda) i `backend/cpu/simd/math.h` (fastermath/Cephes).

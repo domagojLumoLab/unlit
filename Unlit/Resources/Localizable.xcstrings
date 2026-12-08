@@ -5330,6 +5330,93 @@
           }
         }
       }
+    },
+    "Manage subscription" : {
+      "comment" : "Settings subscription section",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abo verwalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer l'abonnement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionar suscripción"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestisci abbonamento"
+          }
+        }
+      }
+    },
+    "Unlit Pro" : {
+      "comment" : "Settings subscription section",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro"
+          }
+        }
+      }
+    },
+    "Cancel or change your plan in your Apple ID settings. Deleting the app does not cancel it." : {
+      "comment" : "Settings subscription section",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kündige oder ändere dein Abo in den Einstellungen deiner Apple-ID. Wenn du die App löschst, wird das Abo nicht gekündigt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annule ou modifie ton abonnement dans les réglages de ton identifiant Apple. Supprimer l'app ne l'annule pas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancela o cambia tu plan en los ajustes de tu Apple ID. Borrar la app no lo cancela."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disdici o cambia il tuo piano nelle impostazioni del tuo ID Apple. Eliminare l'app non lo disdice."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
