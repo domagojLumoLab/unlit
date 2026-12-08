@@ -81,6 +81,15 @@ struct HomeViewModelTests {
         #expect(h.vm.nextFact != nil)
     }
 
+    @Test func homeViewModel_publishesMilestoneProgress() async throws {
+        let h = await harness(Self.quitProfile())
+        let expected = ContentCatalog().milestoneProgress(afterHours: h.vm.snapshot.hoursSmokeFree)
+        #expect(h.vm.milestoneProgress == expected)
+        #expect(h.vm.milestoneProgress != nil)
+        h.clock.send(Self.now.addingTimeInterval(2 * Self.day))
+        #expect(h.vm.milestoneProgress == ContentCatalog().milestoneProgress(afterHours: h.vm.snapshot.hoursSmokeFree))
+    }
+
     @Test func logSlip_restartMode_resetsDays_keepsMoney() async throws {
         let h = await harness(Self.quitProfile(mode: .restart))
         let before = h.vm.snapshot.moneySaved

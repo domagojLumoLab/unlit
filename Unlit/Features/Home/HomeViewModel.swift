@@ -23,6 +23,8 @@ final class HomeViewModel {
     private(set) var snapshot: ProgressSnapshot
     private(set) var todayMessage: MorningMessage?
     private(set) var nextFact: RecoveryFact?
+    /// Share of the way to `nextFact`, for the progress bar.
+    private(set) var milestoneProgress: Double?
     /// Whole calendar days until the quit date; nil once the quit phase has started.
     private(set) var daysUntilQuit: Int?
     /// The most frequent triggers in the smoke log, most frequent first (at most three).
@@ -178,6 +180,7 @@ final class HomeViewModel {
     private func recompute(at date: Date) {
         snapshot = ProgressCalculator.snapshot(profile: profile, slips: slips, now: date, calendar: calendar)
         nextFact = catalog.nextFact(afterHours: snapshot.hoursSmokeFree)
+        milestoneProgress = catalog.milestoneProgress(afterHours: snapshot.hoursSmokeFree)
         if case .preparing(let quitDate) = profile.phase {
             daysUntilQuit = max(0, QuitDateRules.dayOffset(of: quitDate, now: date, calendar: calendar))
         } else {

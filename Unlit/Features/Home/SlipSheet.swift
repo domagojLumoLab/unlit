@@ -15,8 +15,9 @@ struct SlipSheet: View {
         Form {
             if let message = viewModel.slipMessage {
                 Section {
-                    Text(message)
+                    Text(message).font(.quote).foregroundStyle(Theme.Colors.textPrimary)
                 }
+                .listRowBackground(Theme.Colors.card)
                 Section {
                     DatePicker(
                         "New quit date", selection: $newQuitDate, in: viewModel.quitDateRange,
@@ -28,9 +29,11 @@ struct SlipSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.Colors.card)
                 Section {
                     Button("Keep going") { dismiss() }
                 }
+                .listRowBackground(Theme.Colors.card)
             } else {
                 Section {
                     Stepper(value: $cigarettes, in: HomeViewModel.cigarettesRange) {
@@ -42,6 +45,7 @@ struct SlipSheet: View {
                         ForEach(Trigger.allCases, id: \.self) { Text($0.title).tag(Trigger?.some($0)) }
                     }
                 }
+                .listRowBackground(Theme.Colors.card)
                 Section {
                     Button("Save") {
                         isSaving = true
@@ -52,13 +56,16 @@ struct SlipSheet: View {
                     }
                     .disabled(isSaving)
                 }
+                .listRowBackground(Theme.Colors.card)
                 if viewModel.saveFailed {
                     Text("Something could not be saved. Please try again.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                        .listRowBackground(Color.clear)
                 }
             }
         }
+        .warmScreenBackground()
         .interactiveDismissDisabled(isSaving)
         .navigationBarBackButtonHidden(isSaving)
         .navigationTitle(Text("I smoked"))

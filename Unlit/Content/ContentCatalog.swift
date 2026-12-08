@@ -107,6 +107,16 @@ struct ContentCatalog: Sendable {
         facts.first { $0.afterHours > hours }
     }
 
+    /// How far from the last reached milestone (or the quit moment) to the next one, 0...1; `nil`
+    /// when every milestone is reached. For the progress bar on Home.
+    func milestoneProgress(afterHours hours: Double) -> Double? {
+        guard let next = nextFact(afterHours: hours) else { return nil }
+        let start = facts.last { $0.afterHours <= hours }?.afterHours ?? 0
+        let span = next.afterHours - start
+        guard span > 0 else { return 0 }
+        return min(max((hours - start) / span, 0), 1)
+    }
+
     func fallbackCount(_ kind: FallbackKind, language: AppLanguage) -> Int {
         variants(kind, language).count
     }

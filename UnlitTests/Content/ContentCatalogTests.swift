@@ -81,6 +81,25 @@ struct ContentCatalogTests {
         #expect(catalog.nextFact(afterHours: 1_000_000) == nil)
     }
 
+    @Test func milestoneProgress_betweenFacts() throws {
+        let previous = try #require(catalog.fact(forHours: 72, language: .en))
+        let next = try #require(catalog.nextFact(afterHours: 72))
+        let halfway = (previous.afterHours + next.afterHours) / 2
+        let progress = try #require(catalog.milestoneProgress(afterHours: halfway))
+        #expect(abs(progress - 0.5) < 0.0001)
+    }
+
+    @Test func milestoneProgress_beforeFirstFact_countsFromZero() throws {
+        let first = try #require(catalog.nextFact(afterHours: 0))
+        let progress = try #require(catalog.milestoneProgress(afterHours: first.afterHours / 2))
+        #expect(abs(progress - 0.5) < 0.0001)
+        #expect(catalog.milestoneProgress(afterHours: 0) == 0)
+    }
+
+    @Test func milestoneProgress_afterLastFact_isNil() {
+        #expect(catalog.milestoneProgress(afterHours: 1_000_000) == nil)
+    }
+
     @Test func crisisLine_unknownRegion_is112() {
         for region in [nil, "ZZ", "HR"] as [String?] {
             let line = catalog.crisisLine(regionCode: region, language: .en)
