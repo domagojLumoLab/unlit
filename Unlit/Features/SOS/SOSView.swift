@@ -31,7 +31,7 @@ struct SOSView: View {
             }
             inputBar
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Theme.Colors.background.ignoresSafeArea())
         .keyboardDoneButton()
         .task { viewModel.bindInput(keystrokes.eraseToAnyPublisher()) }
         .onChange(of: draft) { keystrokes.send(draft) }
@@ -48,7 +48,7 @@ struct SOSView: View {
                 .font(.footnote)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.Colors.textSecondary)
         .frame(maxWidth: .infinity)
         .frame(minHeight: 44)
     }
@@ -63,11 +63,13 @@ struct SOSView: View {
         HStack {
             Text("Breathe with me")
                 .font(.headline)
+                .foregroundStyle(Theme.Colors.textPrimary)
             Spacer()
             Button(action: viewModel.close) {
                 Text("Close")
             }
             .buttonStyle(.bordered)
+            .tint(Theme.Colors.primary)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -90,7 +92,7 @@ struct SOSView: View {
             if !viewModel.aiAvailable {
                 Text("Short tips only for now. The full coach is not ready yet.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,9 +100,9 @@ struct SOSView: View {
 
     private func bubble(_ text: String, isCoach: Bool) -> some View {
         Text(text)
-            .padding(12)
-            .background(isCoach ? Color(.secondarySystemGroupedBackground) : Color.accentColor.opacity(0.15),
-                        in: .rect(cornerRadius: 16))
+            .foregroundStyle(Theme.Colors.textPrimary)
+            .padding(Theme.Spacing.m)
+            .background(isCoach ? Theme.Colors.card : Theme.Colors.miniCard, in: .rect(cornerRadius: 18))
             .frame(maxWidth: .infinity, alignment: isCoach ? .leading : .trailing)
             .accessibilityLabel(Text(isCoach ? "Coach: \(text)" : "You: \(text)"))
     }
@@ -114,14 +116,14 @@ struct SOSView: View {
             if viewModel.coachReady {
                 Text("Coach is ready")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
             HStack(spacing: 12) {
                 TextField(text: $draft, axis: .vertical) {
                     Text("Tell me what is going on")
                 }
                 .lineLimit(1...4)
-                .textFieldStyle(.roundedBorder)
+                .warmField()
                 .disabled(viewModel.isInputDisabled)
                 Button {
                     viewModel.submit(draft)
@@ -129,6 +131,7 @@ struct SOSView: View {
                 } label: {
                     Image(systemName: "arrow.up.circle.fill").font(.title)
                 }
+                .tint(Theme.Colors.primary)
                 .disabled(!viewModel.canSend(draft))
                 .accessibilityLabel(Text("Send"))
             }

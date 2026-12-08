@@ -25,7 +25,7 @@ struct CheckInView: View {
                     if viewModel.saveFailed {
                         Text("Something could not be saved. Please try again.")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.Colors.textSecondary)
                     }
                     Color.clear.frame(height: 1).id("end")
                 }
@@ -34,7 +34,7 @@ struct CheckInView: View {
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: viewModel.replyText) { proxy.scrollTo("end") }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Theme.Colors.background.ignoresSafeArea())
         .navigationTitle(Text("Evening check-in"))
         .navigationBarTitleDisplayMode(.inline)
         .keyboardDoneButton()
@@ -51,9 +51,10 @@ struct CheckInView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("How was your day?")
                 .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.Colors.textPrimary)
             Text("A few words are enough. Writing a new note today replaces the one before it.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.Colors.textSecondary)
         }
     }
 
@@ -63,8 +64,8 @@ struct CheckInView: View {
                 Text("Write a few words about today")
             }
             .lineLimit(3...8)
-            .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+            .padding(Theme.Spacing.m)
+            .background(Theme.Colors.card, in: .rect(cornerRadius: 18))
             .disabled(viewModel.isInputDisabled)
 
             HStack {
@@ -74,10 +75,9 @@ struct CheckInView: View {
                     Task { await viewModel.submit(draft) }
                 } label: {
                     Text("Save check-in")
-                        .frame(minHeight: 44)
-                        .padding(.horizontal, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(WarmPrimaryButtonStyle())
+                .fixedSize()
                 .disabled(!viewModel.canSubmit(draft))
             }
         }
@@ -90,7 +90,7 @@ struct CheckInView: View {
                 .font(.footnote)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.Colors.textSecondary)
         .frame(maxWidth: .infinity)
         .frame(minHeight: 44)
     }
@@ -98,7 +98,7 @@ struct CheckInView: View {
     private var counter: some View {
         Text("\(viewModel.characterCount) / \(CheckInViewModel.maxLength)")
             .font(.footnote.monospacedDigit())
-            .foregroundStyle(viewModel.isOverLimit ? Color.red : Color.secondary)
+            .foregroundStyle(viewModel.isOverLimit ? Theme.Colors.urgent : Theme.Colors.textSecondary)
             .accessibilityLabel(
                 viewModel.isOverLimit
                     ? Text("\(-viewModel.remaining) characters over the limit")
@@ -114,7 +114,8 @@ struct CheckInView: View {
             Text(viewModel.replyText)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+                .foregroundStyle(Theme.Colors.textPrimary)
+                .background(Theme.Colors.card, in: .rect(cornerRadius: 18))
                 // Not read token by token; the final reply is announced once it is complete.
                 .accessibilityHidden(viewModel.isStreaming)
                 .accessibilityLabel(Text("Coach: \(viewModel.replyText)"))
@@ -122,7 +123,7 @@ struct CheckInView: View {
         if !viewModel.aiAvailable {
             Text("Short replies only for now. The full coach is not ready yet.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.Colors.textSecondary)
         }
     }
 }

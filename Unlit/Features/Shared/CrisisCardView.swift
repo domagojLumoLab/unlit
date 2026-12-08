@@ -13,24 +13,22 @@ struct CrisisCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("You are not alone")
                 .font(.headline)
-            Text(line.name)
+                .foregroundStyle(Theme.Colors.textPrimary)
+            Text(line.name).foregroundStyle(Theme.Colors.textSecondary)
             if let callURL {
                 Button { openURL(callURL) } label: {
                     Label(line.phone, systemImage: "phone.fill")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(WarmPrimaryButtonStyle())
             } else {
-                Text(line.phone)
+                Text(line.phone).foregroundStyle(Theme.Colors.textPrimary)
             }
             Link(destination: helplineURL) {
                 Text("Find a helpline in your country")
             }
+            .foregroundStyle(Theme.Colors.primary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.thinMaterial, in: .rect(cornerRadius: 20))
+        .warmCard()
         .accessibilityElement(children: .contain)
     }
 }
@@ -45,24 +43,25 @@ struct EmergencyCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Call for help now")
+            Label("Call for help now", systemImage: "exclamationmark.triangle.fill")
                 .font(.headline)
-            Text(line.name)
+                .foregroundStyle(Theme.Colors.urgent)
+            Text(line.name).foregroundStyle(Theme.Colors.textPrimary)
             if let callURL {
                 Button { openURL(callURL) } label: {
                     Label(line.phone, systemImage: "phone.fill")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
-                .controlSize(.large)
+                .buttonStyle(WarmPrimaryButtonStyle(fill: Theme.Colors.urgent, text: Theme.Colors.onUrgent))
             } else {
-                Text(line.phone)
+                Text(line.phone).font(.headline).foregroundStyle(Theme.Colors.urgent)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.thinMaterial, in: .rect(cornerRadius: 20))
+        .warmCard()
+        // The one alarming element on screen: an urgent edge around the card.
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.Radius.card)
+                .strokeBorder(Theme.Colors.urgent, lineWidth: 2)
+        )
         .accessibilityElement(children: .contain)
     }
 }

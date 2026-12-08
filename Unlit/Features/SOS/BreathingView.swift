@@ -7,7 +7,8 @@ struct BreathingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var scale: CGFloat {
-        guard let phase = viewModel.phase else { return 0.55 }
+        // At rest the circle is large enough to hold its label.
+        guard let phase = viewModel.phase else { return 0.8 }
         return phase.isExpanded ? 1 : 0.55
     }
 
@@ -15,8 +16,8 @@ struct BreathingView: View {
         VStack(spacing: 20) {
             ZStack {
                 Circle()
-                    .fill(.tint.opacity(0.18))
-                    .overlay(Circle().strokeBorder(.tint.opacity(0.5), lineWidth: 2))
+                    .fill(Theme.Colors.primary.opacity(0.18))
+                    .overlay(Circle().strokeBorder(Theme.Colors.primary.opacity(0.5), lineWidth: 2))
                     .scaleEffect(reduceMotion ? 0.8 : scale)
                     .animation(
                         reduceMotion ? nil : .easeInOut(duration: Double(BreathingViewModel.phaseSeconds)),
@@ -26,10 +27,13 @@ struct BreathingView: View {
                 VStack(spacing: 4) {
                     Text(label)
                         .font(.title2.weight(.medium))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 150)
+                        .foregroundStyle(Theme.Colors.textPrimary)
                     if viewModel.isRunning {
                         Text(viewModel.secondsLeft, format: .number)
-                            .font(.title.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .font(.serifNumber(.title).monospacedDigit())
+                            .foregroundStyle(Theme.Colors.textSecondary)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -41,8 +45,8 @@ struct BreathingView: View {
                 Text(buttonTitle)
                     .frame(minWidth: 160)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(WarmSecondaryButtonStyle())
+            .fixedSize()
             .disabled(viewModel.isRunning)
         }
         .frame(maxWidth: .infinity)
