@@ -60,19 +60,35 @@ struct SOSView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text("Breathe with me")
-                .font(.headline)
-                .foregroundStyle(Theme.Colors.textPrimary)
-            Spacer()
-            Button(action: viewModel.close) {
-                Text("Close")
+        // Side by side when it fits; at large text sizes the title would break mid-word, so stacked.
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                headerTitle.fixedSize()
+                Spacer()
+                closeButton.fixedSize()
             }
-            .buttonStyle(.bordered)
-            .tint(Theme.Colors.primary)
+            VStack(alignment: .leading, spacing: 8) {
+                headerTitle
+                closeButton
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+    }
+
+    private var headerTitle: some View {
+        Text("Breathe with me")
+            .font(.headline)
+            .foregroundStyle(Theme.Colors.textPrimary)
+    }
+
+    private var closeButton: some View {
+        Button(action: viewModel.close) {
+            Text("Close")
+        }
+        .buttonStyle(.bordered)
+        .tint(Theme.Colors.primary)
     }
 
     private var chat: some View {

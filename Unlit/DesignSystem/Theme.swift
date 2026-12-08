@@ -12,8 +12,9 @@ enum Theme {
         static let onPrimary = Color(light: 0xFFFFFF, dark: 0x14231D)
         static let textPrimary = Color(light: 0x2B2A26, dark: 0xEFE8DC)
         static let textSecondary = Color(light: 0x5C574D, dark: 0xBDB4A4)
-        /// Light is darker than the mockup's #9A9284, which reached only 2.7:1 on the background.
-        static let label = Color(light: 0x857D70, dark: 0x8C8475)
+        /// Small capitalized section labels, so AA for normal text (4.5:1) on the background and cards.
+        /// Both modes are darker/lighter than the mockup's #9A9284 / #8C8475, which fell short of that.
+        static let label = Color(light: 0x6F685C, dark: 0x9A9283)
         /// Achievements and progress only. Light is darker than the mockup's #C98A5B, which reached
         /// only 2.8:1 on cards and the track.
         static let accentWarm = Color(light: 0xA8653A, dark: 0xC98A5B)

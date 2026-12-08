@@ -4,6 +4,8 @@ import SwiftUI
 struct PaywallView: View {
     let viewModel: PaywallViewModel
     @Environment(\.openURL) private var openURL
+    /// The feature icons' column, growing with the text size.
+    @ScaledMetric(relativeTo: .body) private var iconWidth = 28.0
 
     var body: some View {
         OnboardingPage(
@@ -30,7 +32,7 @@ struct PaywallView: View {
                 } icon: {
                     Image(systemName: feature.symbol)
                         .foregroundStyle(Theme.Colors.primary)
-                        .frame(width: 28)
+                        .frame(width: iconWidth)
                 }
             }
         }

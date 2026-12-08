@@ -46,7 +46,8 @@ struct ThemeContrastTests {
         // The emergency call button.
         #expect(Self.contrast(c.onUrgent, c.urgent, style) >= 4.5, "onUrgent on urgent (\(style.rawValue))")
         for surface in [c.background, c.card] {
-            #expect(Self.contrast(c.label, surface, style) >= 3.0, "label (\(style.rawValue))")
+            // Section labels are small text (caption), so AA for normal text: 4.5:1.
+            #expect(Self.contrast(c.label, surface, style) >= 4.5, "label (\(style.rawValue))")
         }
     }
 

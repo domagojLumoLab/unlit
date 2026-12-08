@@ -5,6 +5,10 @@ import SwiftUI
 struct BreathingView: View {
     let viewModel: BreathingViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// At accessibility text sizes the label no longer fits inside the circle, so it moves below it.
+    private var labelInsideCircle: Bool { !typeSize.isAccessibilitySize }
 
     private var scale: CGFloat {
         // At rest the circle is large enough to hold its label.
@@ -24,32 +28,37 @@ struct BreathingView: View {
                         value: viewModel.phase
                     )
                     .accessibilityHidden(true)
-                VStack(spacing: 4) {
-                    Text(label)
-                        .font(.title2.weight(.medium))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 150)
-                        .foregroundStyle(Theme.Colors.textPrimary)
-                    if viewModel.isRunning {
-                        Text(viewModel.secondsLeft, format: .number)
-                            .font(.serifNumber(.title).monospacedDigit())
-                            .foregroundStyle(Theme.Colors.textSecondary)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.updatesFrequently)
+                if labelInsideCircle { labelStack }
             }
             .frame(width: 220, height: 220)
+            if !labelInsideCircle { labelStack }
 
             Button(action: viewModel.start) {
                 Text(buttonTitle)
-                    .frame(minWidth: 160)
             }
             .buttonStyle(WarmSecondaryButtonStyle())
-            .fixedSize()
+            // Wraps instead of running off screen at large text sizes.
+            .frame(maxWidth: 320)
             .disabled(viewModel.isRunning)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var labelStack: some View {
+        VStack(spacing: 4) {
+            Text(label)
+                .font(.title2.weight(.medium))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: labelInsideCircle ? 160 : .infinity)
+                .foregroundStyle(Theme.Colors.textPrimary)
+            if viewModel.isRunning {
+                Text(viewModel.secondsLeft, format: .number)
+                    .font(.serifNumber(.title).monospacedDigit())
+                    .foregroundStyle(Theme.Colors.textSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     private var label: String {

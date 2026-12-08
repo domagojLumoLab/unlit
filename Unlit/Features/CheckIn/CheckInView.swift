@@ -68,19 +68,29 @@ struct CheckInView: View {
             .background(Theme.Colors.card, in: .rect(cornerRadius: 18))
             .disabled(viewModel.isInputDisabled)
 
-            HStack {
-                counter
-                Spacer()
-                Button {
-                    Task { await viewModel.submit(draft) }
-                } label: {
-                    Text("Save check-in")
+            // Side by side when it fits; at large text sizes or with long translations, stacked.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    counter
+                    Spacer()
+                    saveButton.fixedSize()
                 }
-                .buttonStyle(WarmPrimaryButtonStyle())
-                .fixedSize()
-                .disabled(!viewModel.canSubmit(draft))
+                VStack(alignment: .leading, spacing: 8) {
+                    counter
+                    saveButton
+                }
             }
         }
+    }
+
+    private var saveButton: some View {
+        Button {
+            Task { await viewModel.submit(draft) }
+        } label: {
+            Text("Save check-in")
+        }
+        .buttonStyle(WarmPrimaryButtonStyle())
+        .disabled(!viewModel.canSubmit(draft))
     }
 
     /// Always in reach, as on the SOS screen.
