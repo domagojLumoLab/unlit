@@ -15,6 +15,7 @@ struct QuitDateView: View {
                 displayedComponents: .date
             )
             .datePickerStyle(.graphical)
+            .warmCard()
         } footer: {
             PrimaryButton(title: String(localized: "Continue"), enabled: viewModel.canContinue(from: .quitDate)) {
                 viewModel.next(from: .quitDate)

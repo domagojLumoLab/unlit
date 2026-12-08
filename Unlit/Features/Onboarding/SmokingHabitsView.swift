@@ -8,7 +8,7 @@ struct SmokingHabitsView: View {
             title: String(localized: "Your smoking habits"),
             subtitle: String(localized: "Used only to show your progress and savings. It stays on your device.")
         ) {
-            VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 16) {
                 Stepper(
                     value: Binding(get: { viewModel.cigarettesPerDay }, set: { viewModel.setCigarettesPerDay($0) }),
                     in: OnboardingViewModel.cigarettesPerDayRange
@@ -31,18 +31,25 @@ struct SmokingHabitsView: View {
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 120)
-                    .textFieldStyle(.roundedBorder)
+                    .warmField()
                 }
-                Picker(
-                    String(localized: "Currency"),
-                    selection: Binding(get: { viewModel.currency }, set: { viewModel.setCurrency($0) })
-                ) {
-                    ForEach(viewModel.availableCurrencies, id: \.self) { Text($0).tag($0) }
+                HStack {
+                    Text(String(localized: "Currency"))
+                    Spacer()
+                    Picker(
+                        String(localized: "Currency"),
+                        selection: Binding(get: { viewModel.currency }, set: { viewModel.setCurrency($0) })
+                    ) {
+                        ForEach(viewModel.availableCurrencies, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden()
                 }
                 if !viewModel.habitsAreValid {
                     HintText(String(localized: "Between 1 and 100 a day, 1 to 50 in a pack, and a price above zero."))
                 }
             }
+            .foregroundStyle(Theme.Colors.textPrimary)
+            .warmCard()
         } footer: {
             PrimaryButton(title: String(localized: "Continue"), enabled: viewModel.canContinue(from: .smokingHabits)) {
                 viewModel.next(from: .smokingHabits)

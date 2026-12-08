@@ -14,7 +14,8 @@ struct NotificationsView: View {
                 } icon: {
                     Image(systemName: "sun.max")
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.Colors.textSecondary)
+                .warmCard()
             }
         } footer: {
             if viewModel.notificationsDenied {
@@ -24,7 +25,7 @@ struct NotificationsView: View {
                     Task { await viewModel.allowNotifications() }
                 }
                 Button(String(localized: "Not now")) { viewModel.next(from: .notifications) }
-                    .controlSize(.large)
+                    .buttonStyle(WarmSecondaryButtonStyle())
             }
         }
     }

@@ -10,7 +10,7 @@ struct ReasonsView: View {
             title: String(localized: "Why do you want to quit?"),
             subtitle: String(localized: "Add one to three reasons. We'll bring them back on harder days.")
         ) {
-            VStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
                 ForEach(0..<Self.fieldCount, id: \.self) { index in
                     TextField(
                         index == 0 ? String(localized: "My first reason") : String(localized: "Another reason (optional)"),
@@ -25,7 +25,7 @@ struct ReasonsView: View {
                         ),
                         axis: .vertical
                     )
-                    .textFieldStyle(.roundedBorder)
+                    .warmField()
                     .focused($focused, equals: index)
                     .submitLabel(index + 1 < Self.fieldCount ? .next : .done)
                 }

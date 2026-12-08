@@ -20,11 +20,14 @@ enum Theme {
         static let track = Color(light: 0xE3DDD2, dark: 0x3A352E)
         /// The emergency-service card only: a warm red, apart from sage and terracotta.
         static let urgent = Color(light: 0xB3412E, dark: 0xE07A62)
+        /// Text and icons on `urgent`.
+        static let onUrgent = Color(light: 0xFFFFFF, dark: 0x2A0E08)
 
         static let all: [(name: String, color: Color)] = [
             ("background", background), ("card", card), ("miniCard", miniCard), ("primary", primary),
             ("onPrimary", onPrimary), ("textPrimary", textPrimary), ("textSecondary", textSecondary),
             ("label", label), ("accentWarm", accentWarm), ("track", track), ("urgent", urgent),
+            ("onUrgent", onUrgent),
         ]
     }
 

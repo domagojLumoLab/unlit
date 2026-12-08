@@ -34,16 +34,18 @@ struct OnboardingPage<Content: View, Footer: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(title).font(.largeTitle.bold())
-                Text(subtitle).font(.body).foregroundStyle(.secondary)
+                Text(title).font(.largeTitle.bold()).foregroundStyle(Theme.Colors.textPrimary)
+                Text(subtitle).font(.body).foregroundStyle(Theme.Colors.textSecondary)
                 content
             }
-            .padding(24)
+            .padding(Theme.Spacing.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
+        .warmScreenBackground()
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) { footer }
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .background(.bar)
@@ -59,10 +61,9 @@ struct PrimaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+            Text(title)
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
+        .buttonStyle(WarmPrimaryButtonStyle())
         .disabled(!enabled)
     }
 }
@@ -72,6 +73,6 @@ struct HintText: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(.footnote).foregroundStyle(Theme.Colors.textSecondary)
     }
 }

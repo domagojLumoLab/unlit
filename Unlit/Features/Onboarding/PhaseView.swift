@@ -50,18 +50,13 @@ struct PhaseView: View {
     private func choiceButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(title).font(.headline)
+                Text(title).font(.headline).foregroundStyle(Theme.Colors.textPrimary)
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? Theme.Colors.primary : .secondary)
+                    .foregroundStyle(selected ? Theme.Colors.primary : Theme.Colors.label)
+                    .accessibilityHidden(true)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(selected ? Theme.Colors.primary : .clear, lineWidth: 2)
-            )
+            .warmChoiceRow(selected: selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

@@ -11,6 +11,7 @@ struct ModelDownloadView: View {
             VStack(alignment: .leading, spacing: 12) {
                 progress
             }
+            .warmCard()
         } footer: {
             if viewModel.finishState == .failed {
                 // Next to the action, so it is visible at any text size, and announced.
@@ -22,11 +23,10 @@ struct ModelDownloadView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                     }
                     .font(.callout.weight(.semibold))
-                    .foregroundStyle(Color.red)
+                    .foregroundStyle(Theme.Colors.urgent)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Button(String(localized: "Try saving again")) { viewModel.startFinish() }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        .buttonStyle(WarmSecondaryButtonStyle())
                 }
                 .accessibilityElement(children: .contain)
             }
@@ -57,13 +57,13 @@ struct ModelDownloadView: View {
             }
         case .downloading(let fraction):
             VStack(alignment: .leading, spacing: 8) {
-                ProgressView(value: fraction)
+                ProgressTrack(fraction: fraction)
                 HintText(fraction.formatted(.percent.precision(.fractionLength(0))))
                 #if DEBUG
                 if let debug = viewModel.downloadDebugText {
                     Text(verbatim: debug)
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Colors.textSecondary)
                 }
                 #endif
             }
@@ -71,10 +71,11 @@ struct ModelDownloadView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(reason.message, systemImage: "arrow.clockwise")
                 Button(String(localized: "Retry download")) { viewModel.retryDownload() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(WarmSecondaryButtonStyle())
             }
         case .ready:
             Label(String(localized: "Your coach is ready."), systemImage: "checkmark.circle")
+                .foregroundStyle(Theme.Colors.primary)
         }
     }
 

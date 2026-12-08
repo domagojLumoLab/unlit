@@ -23,6 +23,27 @@ extension View {
             .background(Theme.Colors.background.ignoresSafeArea())
     }
 
+    /// A text field on the card color with a visible border.
+    func warmField() -> some View {
+        textFieldStyle(.plain)
+            .padding(.horizontal, Theme.Spacing.m)
+            .padding(.vertical, 10)
+            .background(Theme.Colors.card, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.Colors.label.opacity(0.5)))
+    }
+
+    /// A choice row (phase, triggers, subscription offers): a card, with a sage border when selected.
+    func warmChoiceRow(selected: Bool) -> some View {
+        padding(Theme.Spacing.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.mini))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.Radius.mini)
+                    .strokeBorder(selected ? Theme.Colors.primary : Theme.Colors.track, lineWidth: selected ? 2 : 1)
+            )
+            .contentShape(.rect)
+    }
+
     /// A row of a `Form` or `List` on the card color.
     func warmListRow() -> some View {
         listRowBackground(Theme.Colors.card)
@@ -44,17 +65,20 @@ struct SectionLabel: View {
     }
 }
 
-/// The filled primary button: sage, rounded, at least 50 pt tall.
+/// The filled primary button: sage, rounded, at least 50 pt tall. The emergency call button passes
+/// `urgent` / `onUrgent` instead.
 struct WarmPrimaryButtonStyle: ButtonStyle {
+    var fill = Theme.Colors.primary
+    var text = Theme.Colors.onPrimary
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(Theme.Colors.onPrimary)
+            .foregroundStyle(text)
             .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, Theme.Spacing.l)
-            .background(Theme.Colors.primary, in: .rect(cornerRadius: Theme.Radius.button))
+            .background(fill, in: .rect(cornerRadius: Theme.Radius.button))
             .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
     }
 }

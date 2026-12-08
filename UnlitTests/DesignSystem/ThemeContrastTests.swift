@@ -41,6 +41,10 @@ struct ThemeContrastTests {
             }
         }
         #expect(Self.contrast(c.onPrimary, c.primary, style) >= 4.5, "onPrimary on primary (\(style.rawValue))")
+        // The paywall's "Best value" badge: small bold text on terracotta.
+        #expect(Self.contrast(c.onPrimary, c.accentWarm, style) >= 4.5, "onPrimary on accentWarm (\(style.rawValue))")
+        // The emergency call button.
+        #expect(Self.contrast(c.onUrgent, c.urgent, style) >= 4.5, "onUrgent on urgent (\(style.rawValue))")
         for surface in [c.background, c.card] {
             #expect(Self.contrast(c.label, surface, style) >= 3.0, "label (\(style.rawValue))")
         }

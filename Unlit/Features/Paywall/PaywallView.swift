@@ -26,12 +26,15 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(viewModel.features) { feature in
                 Label {
-                    Text(feature.text)
+                    Text(feature.text).foregroundStyle(Theme.Colors.textPrimary)
                 } icon: {
-                    Image(systemName: feature.symbol).foregroundStyle(Theme.Colors.primary)
+                    Image(systemName: feature.symbol)
+                        .foregroundStyle(Theme.Colors.primary)
+                        .frame(width: 28)
                 }
             }
         }
+        .warmCard()
     }
 
     @ViewBuilder private var offersSection: some View {
@@ -41,6 +44,7 @@ struct PaywallView: View {
         case .unavailable:
             VStack(alignment: .leading, spacing: 8) {
                 Text("The App Store can't be reached right now.")
+                    .foregroundStyle(Theme.Colors.textPrimary)
                 Button("Try again") { Task { await viewModel.load() } }
             }
         case .ready, .purchasing, .pending:
@@ -61,28 +65,27 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(offer.period == .year ? String(localized: "Yearly") : String(localized: "Monthly"))
                         .font(.headline)
+                        .foregroundStyle(Theme.Colors.textPrimary)
                     Text(offer.period == .year
                          ? String(localized: "\(offer.displayPrice) per year")
                          : String(localized: "\(offer.displayPrice) per month"))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Colors.textSecondary)
                 }
                 Spacer()
                 if offer.period == .year {
                     Text("Best value")
                         .font(.caption.bold())
+                        .foregroundStyle(Theme.Colors.onPrimary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Theme.Colors.primary.opacity(0.15), in: .capsule)
+                        .background(Theme.Colors.accentWarm, in: .capsule)
                 }
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? Theme.Colors.primary : .secondary)
+                    .foregroundStyle(selected ? Theme.Colors.primary : Theme.Colors.label)
                     .accessibilityHidden(true)
             }
-            .padding(14)
-            .background(.quaternary.opacity(selected ? 0.8 : 0.4), in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Theme.Colors.primary : .clear, lineWidth: 2))
-            .contentShape(.rect)
+            .warmChoiceRow(selected: selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -121,7 +124,7 @@ struct PaywallView: View {
                      ? String(localized: "1 week free, then \(offer.displayPrice) per year")
                      : String(localized: "1 week free, then \(offer.displayPrice) per month"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
             PrimaryButton(
                 title: offer.hasFreeTrial ? String(localized: "Start your free week") : String(localized: "Subscribe"),
