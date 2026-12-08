@@ -217,8 +217,7 @@ final class AppCoordinator {
 
     private func makePaywallViewModel(onUnlocked: @escaping @MainActor () -> Void) -> PaywallViewModel {
         PaywallViewModel(
-            subscriptions: environment.subscriptions, catalog: environment.catalog, language: environment.language,
-            regionCode: Locale.current.region?.identifier, showsAICoach: environment.deviceFitsModel,
+            subscriptions: environment.subscriptions, showsAICoach: environment.deviceFitsModel,
             onUnlocked: onUnlocked)
     }
 

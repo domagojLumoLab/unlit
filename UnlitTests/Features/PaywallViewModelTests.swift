@@ -8,8 +8,7 @@ struct PaywallViewModelTests {
 
     func make(_ subscriptions: FakeSubscriptionService, showsAICoach: Bool = true, counter: Counter = Counter()) -> PaywallViewModel {
         PaywallViewModel(
-            subscriptions: subscriptions, catalog: ContentCatalog(), language: .en, regionCode: "DE",
-            showsAICoach: showsAICoach, onUnlocked: { counter.value += 1 })
+            subscriptions: subscriptions, showsAICoach: showsAICoach, onUnlocked: { counter.value += 1 })
     }
 
     @Test func load_yearlyFirst_selected_trialLineWhenEligible() async {
@@ -98,13 +97,6 @@ struct PaywallViewModelTests {
         await vm.restore()
         #expect(counter.value == 1)
         #expect(!vm.restoreFoundNothing)
-    }
-
-    @Test func urgentHelp_availableWithoutStore() {
-        let vm = make(FakeSubscriptionService(status: .inactive, offers: []))
-        #expect(!vm.crisisLine.phone.isEmpty)
-        #expect(!vm.emergencyLine.phone.isEmpty)
-        #expect(vm.emergencyCallURL != nil)
     }
 
     @Test func aiCoachLine_onlyWhenTheModelFits() {

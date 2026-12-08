@@ -32,8 +32,6 @@ final class PaywallViewModel {
     /// screen offers Continue instead of another purchase.
     private(set) var isUnlocked = false
     let showsAICoach: Bool
-    let crisisLine: CrisisLine
-    let emergencyLine: EmergencyLine
 
     @ObservationIgnored private let subscriptions: any Subscribing
     @ObservationIgnored private let onUnlocked: @MainActor () -> Void
@@ -41,14 +39,11 @@ final class PaywallViewModel {
     @ObservationIgnored private var statusWatch: AnyCancellable?
 
     init(
-        subscriptions: any Subscribing, catalog: ContentCatalog, language: AppLanguage, regionCode: String?,
-        showsAICoach: Bool, onUnlocked: @escaping @MainActor () -> Void
+        subscriptions: any Subscribing, showsAICoach: Bool, onUnlocked: @escaping @MainActor () -> Void
     ) {
         self.subscriptions = subscriptions
         self.showsAICoach = showsAICoach
         self.onUnlocked = onUnlocked
-        crisisLine = catalog.crisisLine(regionCode: regionCode, language: language)
-        emergencyLine = catalog.emergencyLine(regionCode: regionCode, language: language)
         // Combine ↔ async: the status is a long-lived stream; an approval that was pending (Ask to Buy)
         // or a purchase on another device can arrive at any time and must unlock without a tap.
         statusWatch = subscriptions.status.sink { [weak self] status in
@@ -61,10 +56,6 @@ final class PaywallViewModel {
 
     var selectedOffer: SubscriptionOffer? { offers.first { $0.id == selectedID } }
     var selectedHasFreeTrial: Bool { selectedOffer?.hasFreeTrial ?? false }
-
-    var crisisCallURL: URL? { SOSViewModel.callURL(for: crisisLine) }
-    var emergencyCallURL: URL? { SOSViewModel.callURL(phone: emergencyLine.phone) }
-    var helplineURL: URL { crisisLine.url }
 
     var features: [Feature] {
         var list = [

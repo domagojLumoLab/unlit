@@ -3,7 +3,6 @@ import SwiftUI
 /// Unlit Pro: the onboarding step after the triggers, and the whole screen while the app is locked.
 struct PaywallView: View {
     let viewModel: PaywallViewModel
-    @State private var showingHelp = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -21,14 +20,6 @@ struct PaywallView: View {
             footer
         }
         .task { if viewModel.state == .loading { await viewModel.load() } }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showingHelp = true } label: {
-                    Text("Need help now?")
-                }
-            }
-        }
-        .sheet(isPresented: $showingHelp) { UrgentHelpSheet(viewModel: viewModel) }
     }
 
     private var features: some View {

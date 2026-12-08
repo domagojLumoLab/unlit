@@ -4721,64 +4721,6 @@
         }
       }
     },
-    "You don't have to get through this alone. Call one of these numbers." : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du musst da nicht allein durch. Ruf eine dieser Nummern an."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu n'as pas à traverser ça seul ou seule. Appelle l'un de ces numéros."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No tienes que pasar por esto a solas. Llama a uno de estos números."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non devi affrontarlo da solo o da sola. Chiama uno di questi numeri."
-          }
-        }
-      }
-    },
-    "Need help now?" : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brauchst du jetzt Hilfe?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Besoin d'aide maintenant ?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Necesitas ayuda ahora?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai bisogno di aiuto adesso?"
-          }
-        }
-      }
-    },
     "Done" : {
       "comment" : "Button",
       "localizations" : {

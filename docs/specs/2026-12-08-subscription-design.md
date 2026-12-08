@@ -47,7 +47,7 @@ Vlasnik je odabrao StoreKit 2. Probno razdoblje se zato vodi kao Appleova **uvod
 **Što paywall uvijek ima**
 - Obje cijene, dobivene od StoreKita, i tekst o probnom razdoblju („7 dana besplatno, zatim X“), ako korisnik ima pravo na njega.
 - „Vrati kupnje“ (Restore), te poveznice na uvjete korištenja (Appleov standardni EULA) i na pravila privatnosti.
-- Gumb **„Trebaš pomoć odmah?“**, koji otvara postojeće kartice krizne linije i hitne službe. Kartice se prikazuju bez pretplate i bez interneta.
+- ~~Gumb „Trebaš pomoć odmah?“~~ Vlasnik ga je uklonio 2026-12-08: broj hitne službe ne vrijedi jednako u svim zemljama.
 - Popis onoga što dobiješ. Na mobitelu bez dovoljno memorije za AI (vidi `MemoryGatedCoachModel`) popis ne spominje AI coacha.
 
 **Kad je zaključano**

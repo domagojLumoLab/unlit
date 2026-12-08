@@ -264,8 +264,7 @@ final class OnboardingViewModel {
     @ObservationIgnored private(set) lazy var paywall: PaywallViewModel = {
         let unlocked: @MainActor () -> Void = { [weak self] in self?.next(from: .paywall) }
         return makePaywall?(unlocked) ?? PaywallViewModel(
-            subscriptions: subscriptions, catalog: ContentCatalog(), language: .en, regionCode: nil,
-            showsAICoach: true, onUnlocked: unlocked)
+            subscriptions: subscriptions, showsAICoach: true, onUnlocked: unlocked)
     }()
 
     // MARK: Notifications

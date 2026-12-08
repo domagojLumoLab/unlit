@@ -76,7 +76,6 @@
 		6B7603130F48DA2BBE86C83E /* CoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FEA3872A2279C064A2D0F8 /* CoordinatorTests.swift */; };
 		6D588724ED9D2DAF0A9C7BA2 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A65D97549790A01C49311F9 /* HomeViewModel.swift */; };
 		6E525739BDFD7EE93EBA0241 /* PaywallViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D26A9BD729D0ED7860C676 /* PaywallViewModel.swift */; };
-		6E63FC3B69F5CC966D790D91 /* UrgentHelpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBAEDB154F195FE3DDBEF088 /* UrgentHelpSheet.swift */; };
 		6FB5363717BF1A912BD3A55C /* SOSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5BF35C947AE6B129289E82 /* SOSViewModel.swift */; };
 		7053152F40DC10E0AA833E80 /* MorningMessageScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44CDD24B9A854844FBEBBA73 /* MorningMessageScheduler.swift */; };
 		7075294500722FF9720F6B90 /* ModelState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71329E88CB61CF9E7A3DAE30 /* ModelState.swift */; };
@@ -290,7 +289,6 @@
 		C442A4BE7C78522610B7DAEB /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		C5970293CCE8706D81F61B91 /* HubModelFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubModelFetcher.swift; sourceTree = "<group>"; };
 		C77B1533084E194878B0ED5B /* PhaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseView.swift; sourceTree = "<group>"; };
-		CBAEDB154F195FE3DDBEF088 /* UrgentHelpSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UrgentHelpSheet.swift; sourceTree = "<group>"; };
 		CC5BF35C947AE6B129289E82 /* SOSViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SOSViewModel.swift; sourceTree = "<group>"; };
 		CC78AEA9D05516C9CD32E0A9 /* FakeSubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSubscriptionService.swift; sourceTree = "<group>"; };
 		CF8DD5233418C2675FD67B7E /* v8-small_vector-NOTICE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "v8-small_vector-NOTICE.txt"; sourceTree = "<group>"; };
@@ -609,7 +607,6 @@
 			children = (
 				37BAF82364BA94420D243921 /* PaywallView.swift */,
 				51D26A9BD729D0ED7860C676 /* PaywallViewModel.swift */,
-				CBAEDB154F195FE3DDBEF088 /* UrgentHelpSheet.swift */,
 			);
 			path = Paywall;
 			sourceTree = "<group>";
@@ -954,7 +951,6 @@
 				35DF7785D340E0797E1CF019 /* Trigger+Title.swift in Sources */,
 				83EA08E7D759099793D28A93 /* TriggersView.swift in Sources */,
 				5A6849FADC5817FD49F03CB9 /* UnlitApp.swift in Sources */,
-				6E63FC3B69F5CC966D790D91 /* UrgentHelpSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
