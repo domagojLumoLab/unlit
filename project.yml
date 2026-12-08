@@ -32,6 +32,8 @@ targets:
       - path: Unlit
         excludes:
           - Resources/Licenses
+          # Local StoreKit testing only (scheme run action); never shipped.
+          - Unlit.storekit
           - Resources/PrivacyInfo.xcprivacy
       # The Gemma attribution shows this file's full text in About.
       - path: Unlit/Resources/Licenses
@@ -107,3 +109,4 @@ schemes:
         - UnlitTests
     run:
       config: Debug
+      storeKitConfiguration: Unlit/Unlit.storekit

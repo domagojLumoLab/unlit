@@ -31,7 +31,8 @@ extension AppEnvironment {
         center: FakeNotificationCenter = FakeNotificationCenter(),
         model: ScriptedCoachModel = ScriptedCoachModel(tokens: ["ok"]),
         downloader: FakeModelDownloader = FakeModelDownloader(),
-        profiles: (any ProfileStore)? = nil
+        profiles: (any ProfileStore)? = nil,
+        subscriptions: any Subscribing = FakeSubscriptionService()
     ) -> AppEnvironment {
         let store = InMemoryStore(profile: profile)
         let catalog = ContentCatalog()
@@ -42,7 +43,7 @@ extension AppEnvironment {
         return AppEnvironment(
             profiles: profiles ?? store, journal: store, messages: store, notifications: center,
             catalog: catalog, language: .en, coachService: coach, modelDownload: downloader,
-            defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
+            subscriptions: subscriptions, defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
             debounceInterval: .milliseconds(10)
         )
     }

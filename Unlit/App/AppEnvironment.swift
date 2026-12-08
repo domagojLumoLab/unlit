@@ -13,6 +13,8 @@ struct AppEnvironment {
     let language: AppLanguage
     let coachService: CoachService
     let modelDownload: any ModelDownloading
+    /// Unlit Pro: without an active trial or subscription the app is locked (`AppCoordinator`).
+    let subscriptions: any Subscribing
     let scheduler: MorningMessageScheduler
     /// Morning and evening reminder times (Settings), and the static evening notification.
     let reminders: ReminderSettings
@@ -31,6 +33,7 @@ struct AppEnvironment {
         language: AppLanguage,
         coachService: CoachService,
         modelDownload: any ModelDownloading,
+        subscriptions: any Subscribing = UnlockedSubscriptions(),
         defaults: UserDefaults = .standard,
         debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
     ) {
@@ -42,6 +45,7 @@ struct AppEnvironment {
         self.language = language
         self.coachService = coachService
         self.modelDownload = modelDownload
+        self.subscriptions = subscriptions
         reminders = ReminderSettings(defaults: defaults)
         eveningReminder = EveningReminder(notifications: notifications, reminders: reminders)
         scheduler = MorningMessageScheduler(
@@ -85,7 +89,8 @@ struct AppEnvironment {
             notifications: SystemNotificationCenterClient(), catalog: catalog, language: language,
             coachService: coach,
             modelDownload: ModelDownloadService(
-                fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: WiFiAvailability.live())
+                fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: WiFiAvailability.live()),
+            subscriptions: StoreKitSubscriptionService()
         )
     }
 
