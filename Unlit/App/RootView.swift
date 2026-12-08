@@ -15,8 +15,7 @@ struct RootView: View {
             }
         case .onboarding:
             OnboardingFlowView(coordinator: coordinator.onboarding, viewModel: coordinator.onboardingViewModel)
-        // Replaced by the paywall in the next task.
-        case .locked: ProgressView()
+        case .locked: NavigationStack { PaywallView(viewModel: coordinator.paywallViewModel) }
         case .main: MainTabsView(coordinator: coordinator.main, environment: coordinator.environment)
         }
     }

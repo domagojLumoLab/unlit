@@ -15,6 +15,8 @@ struct AppEnvironment {
     let modelDownload: any ModelDownloading
     /// Unlit Pro: without an active trial or subscription the app is locked (`AppCoordinator`).
     let subscriptions: any Subscribing
+    /// The device has room for the AI model (`MemoryGatedCoachModel`); the paywall only promises it then.
+    let deviceFitsModel: Bool
     let scheduler: MorningMessageScheduler
     /// Morning and evening reminder times (Settings), and the static evening notification.
     let reminders: ReminderSettings
@@ -34,6 +36,7 @@ struct AppEnvironment {
         coachService: CoachService,
         modelDownload: any ModelDownloading,
         subscriptions: any Subscribing = UnlockedSubscriptions(),
+        deviceFitsModel: Bool = true,
         defaults: UserDefaults = .standard,
         debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
     ) {
@@ -46,6 +49,7 @@ struct AppEnvironment {
         self.coachService = coachService
         self.modelDownload = modelDownload
         self.subscriptions = subscriptions
+        self.deviceFitsModel = deviceFitsModel
         reminders = ReminderSettings(defaults: defaults)
         // Locked (no active subscription): no reminders. `unknown` (before the first check) is not locked.
         let isUnlocked: @Sendable @MainActor () -> Bool = { [subscriptions] in subscriptions.currentStatus != .inactive }
@@ -93,7 +97,9 @@ struct AppEnvironment {
             coachService: coach,
             modelDownload: ModelDownloadService(
                 fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: WiFiAvailability.live()),
-            subscriptions: StoreKitSubscriptionService()
+            subscriptions: StoreKitSubscriptionService(),
+            // Read at launch, before the model is loaded, so it is the app's whole headroom.
+            deviceFitsModel: MemoryGatedCoachModel.fits(availableBytes: Int(os_proc_available_memory()))
         )
     }
 

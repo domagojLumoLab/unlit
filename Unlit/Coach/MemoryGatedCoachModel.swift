@@ -26,10 +26,13 @@ final class MemoryGatedCoachModel: CoachModel {
         self.availableBytes = availableBytes
     }
 
+    /// Whether a device with this much headroom (`os_proc_available_memory()`) can hold the model.
+    static func fits(availableBytes: Int) -> Bool { availableBytes == 0 || availableBytes >= requiredBytes }
+
     func load() async throws {
         if !loaded.withLock({ $0 }) {
             let available = availableBytes()
-            guard available == 0 || available >= Self.requiredBytes else {
+            guard Self.fits(availableBytes: available) else {
                 Self.log.notice("Not loading the model: \(available / 1_048_576) MB available")
                 throw NotEnoughMemory(availableBytes: available)
             }

@@ -9,14 +9,17 @@ final class OnboardingCoordinator {
     @ObservationIgnored var onFinish: (() -> Void)?
 
     /// `choice` is only read on the `.phase` step: someone who already quit skips the quit date.
-    func next(from step: OnboardingStep, choice: PhaseChoice?) {
+    /// `subscribed` is only read on the `.triggers` step: an active trial or subscription (e.g. after a
+    /// reinstall) skips the paywall.
+    func next(from step: OnboardingStep, choice: PhaseChoice?, subscribed: Bool = false) {
         switch step {
         case .phase:
             if case .alreadyQuit = choice { path.append(.smokingHabits) } else { path.append(.quitDate) }
         case .quitDate: path.append(.smokingHabits)
         case .smokingHabits: path.append(.reasons)
         case .reasons: path.append(.triggers)
-        case .triggers: path.append(.notifications)
+        case .triggers: path.append(subscribed ? .notifications : .paywall)
+        case .paywall: path.append(.notifications)
         case .notifications: path.append(.modelDownload)
         case .modelDownload: onFinish?()
         }

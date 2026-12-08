@@ -176,6 +176,33 @@ struct OnboardingViewModelTests {
         #expect(h.downloader.startCalls == 1)
     }
 
+    @Test func paywallStep_blocksUntilActive_downloadStartsAfter() async throws {
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        let downloader = FakeModelDownloader()
+        let center = FakeNotificationCenter()
+        let environment = AppEnvironment.test(center: center, downloader: downloader, subscriptions: subscriptions)
+        let app = AppCoordinator(environment: environment)
+        let vm = app.onboardingViewModel
+        vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        vm.next(from: .phase)
+        vm.next(from: .quitDate)
+        vm.next(from: .smokingHabits)
+        vm.next(from: .reasons)
+        vm.next(from: .triggers)
+        #expect(app.onboarding.path.last == .paywall)
+        #expect(!vm.canContinue(from: .paywall))
+        vm.next(from: .paywall)
+        #expect(app.onboarding.path.last == .paywall)
+        #expect(downloader.startCalls == 0)
+
+        await vm.paywall.load()
+        await vm.paywall.purchase()
+        #expect(app.onboarding.path.last == .notifications)
+        #expect(downloader.startCalls == 1)
+    }
+
     @Test func triggers_optional_multiSelect_savedInProfile() async throws {
         let h = harness()
         let vm = h.viewModel

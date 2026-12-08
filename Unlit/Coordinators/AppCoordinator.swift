@@ -191,8 +191,21 @@ final class AppCoordinator {
         coordinator: onboarding,
         download: environment.modelDownload,
         notifications: environment.notifications,
-        finishOnboarding: { [weak self] profile in await self?.finishOnboarding(profile) ?? false }
+        finishOnboarding: { [weak self] profile in await self?.finishOnboarding(profile) ?? false },
+        subscriptions: environment.subscriptions,
+        // The coordinator owns this view model, so it always outlives it.
+        makePaywall: { [unowned self] onUnlocked in self.makePaywallViewModel(onUnlocked: onUnlocked) }
     )
+
+    /// The locked screen's paywall. Unlocking needs no callback: `bindSubscription` switches the flow.
+    @ObservationIgnored private(set) lazy var paywallViewModel = makePaywallViewModel(onUnlocked: {})
+
+    private func makePaywallViewModel(onUnlocked: @escaping @MainActor () -> Void) -> PaywallViewModel {
+        PaywallViewModel(
+            subscriptions: environment.subscriptions, catalog: environment.catalog, language: environment.language,
+            regionCode: Locale.current.region?.identifier, showsAICoach: environment.deviceFitsModel,
+            onUnlocked: onUnlocked)
+    }
 
     /// Returns `false` when the profile could not be saved; the flow then stays on onboarding.
     @discardableResult

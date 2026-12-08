@@ -15,6 +15,7 @@ struct OnboardingFlowView: View {
                     case .smokingHabits: SmokingHabitsView(viewModel: viewModel)
                     case .reasons: ReasonsView(viewModel: viewModel)
                     case .triggers: TriggersView(viewModel: viewModel)
+                    case .paywall: PaywallView(viewModel: viewModel.paywall)
                     case .notifications: NotificationsView(viewModel: viewModel)
                     case .modelDownload: ModelDownloadView(viewModel: viewModel)
                     }

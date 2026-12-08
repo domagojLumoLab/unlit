@@ -342,8 +342,15 @@ struct CoordinatorTests {
         coordinator.next(from: .smokingHabits, choice: nil)
         coordinator.next(from: .reasons, choice: nil)
         coordinator.next(from: .triggers, choice: nil)
+        coordinator.next(from: .paywall, choice: nil)
         coordinator.next(from: .notifications, choice: nil)
-        #expect(coordinator.path == [.smokingHabits, .reasons, .triggers, .notifications, .modelDownload])
+        #expect(coordinator.path == [.smokingHabits, .reasons, .triggers, .paywall, .notifications, .modelDownload])
+    }
+
+    @Test func onboarding_alreadySubscribed_skipsPaywall() {
+        let coordinator = OnboardingCoordinator()
+        coordinator.next(from: .triggers, choice: nil, subscribed: true)
+        #expect(coordinator.path == [.notifications])
     }
 
     @Test func onboarding_preparing_includesQuitDate() {

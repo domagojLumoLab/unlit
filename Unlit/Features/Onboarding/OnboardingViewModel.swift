@@ -52,6 +52,8 @@ final class OnboardingViewModel {
     @ObservationIgnored private let download: any ModelDownloading
     @ObservationIgnored private let notifications: any NotificationCenterClient
     @ObservationIgnored private let finisher: Finisher
+    @ObservationIgnored private let subscriptions: any Subscribing
+    @ObservationIgnored private let makePaywall: ((@escaping @MainActor () -> Void) -> PaywallViewModel)?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private var downloadStarted = false
@@ -65,6 +67,8 @@ final class OnboardingViewModel {
         download: any ModelDownloading,
         notifications: any NotificationCenterClient,
         finishOnboarding: @escaping Finisher,
+        subscriptions: any Subscribing = UnlockedSubscriptions(),
+        makePaywall: ((@escaping @MainActor () -> Void) -> PaywallViewModel)? = nil,
         currencyCode: String = Locale.current.currency?.identifier ?? "EUR",
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current
@@ -73,6 +77,8 @@ final class OnboardingViewModel {
         self.download = download
         self.notifications = notifications
         self.finisher = finishOnboarding
+        self.subscriptions = subscriptions
+        self.makePaywall = makePaywall
         self.now = now
         self.calendar = calendar
         currency = currencyCode
@@ -234,6 +240,8 @@ final class OnboardingViewModel {
         case .reasons: reasonsAreValid
         // Optional: no pick is fine.
         case .triggers: true
+        // Only with an active trial or subscription.
+        case .paywall: subscriptions.currentStatus == .active
         // Neither a denied permission nor a slow download may block the flow.
         case .notifications, .modelDownload: true
         }
@@ -243,10 +251,22 @@ final class OnboardingViewModel {
 
     func next(from step: OnboardingStep) {
         guard canContinue(from: step) else { return }
-        // The model download starts in the background as soon as the notifications step opens.
-        if step == .triggers { startDownloadIfNeeded() }
-        coordinator.next(from: step, choice: choice)
+        let subscribed = subscriptions.currentStatus == .active
+        // The model download starts in the background as soon as the notifications step opens, i.e.
+        // only once a trial or subscription is active.
+        if step == .paywall || (step == .triggers && subscribed) { startDownloadIfNeeded() }
+        coordinator.next(from: step, choice: choice, subscribed: subscribed)
     }
+
+    // MARK: Paywall
+
+    /// The paywall step; a purchase (or an approval, or a restore) moves on to notifications.
+    @ObservationIgnored private(set) lazy var paywall: PaywallViewModel = {
+        let unlocked: @MainActor () -> Void = { [weak self] in self?.next(from: .paywall) }
+        return makePaywall?(unlocked) ?? PaywallViewModel(
+            subscriptions: subscriptions, catalog: ContentCatalog(), language: .en, regionCode: nil,
+            showsAICoach: true, onUnlocked: unlocked)
+    }()
 
     // MARK: Notifications
 
