@@ -13,14 +13,18 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            relapseSection
-            triggersSection
-            remindersSection
-            quitDateSection
-            modelSection
-            subscriptionSection
-            aboutSection
+            Group {
+                relapseSection
+                triggersSection
+                remindersSection
+                quitDateSection
+                modelSection
+                subscriptionSection
+                aboutSection
+            }
+            .warmListRow()
         }
+        .warmScreenBackground()
         .navigationTitle(Text("Settings"))
         .task { await viewModel.load() }
         // Back from iOS Settings: the permission may have changed.
@@ -57,12 +61,13 @@ struct SettingsView: View {
             if viewModel.saveFailed {
                 Text("Something could not be saved. Please try again.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
         } header: {
-            Text("If you smoke")
+            SectionLabel(String(localized: "If you smoke"))
         } footer: {
             Text("A slip is part of quitting. This only decides how your counter reacts.")
+                .foregroundStyle(Theme.Colors.textSecondary)
         }
     }
 
@@ -74,7 +79,7 @@ struct SettingsView: View {
                     Task { await viewModel.toggleTrigger(trigger) }
                 } label: {
                     HStack {
-                        Text(trigger.title).foregroundStyle(.primary)
+                        Text(trigger.title).foregroundStyle(Theme.Colors.textPrimary)
                         Spacer()
                         if picked {
                             Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
@@ -86,9 +91,10 @@ struct SettingsView: View {
                 .accessibilityAddTraits(picked ? .isSelected : [])
             }
         } header: {
-            Text("When do you usually want a cigarette?")
+            SectionLabel(String(localized: "When do you usually want a cigarette?"))
         } footer: {
             Text("Your morning tips are about these moments.")
+                .foregroundStyle(Theme.Colors.textSecondary)
         }
     }
 
@@ -121,7 +127,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Reminders")
+            SectionLabel(String(localized: "Reminders"))
         }
     }
 
@@ -135,7 +141,7 @@ struct SettingsView: View {
                     .frame(minHeight: 44, alignment: .leading)
             }
         } header: {
-            Text("Quit date")
+            SectionLabel(String(localized: "Quit date"))
         }
     }
 
@@ -147,7 +153,7 @@ struct SettingsView: View {
             if case .downloading = viewModel.modelState, let debug = viewModel.downloadDebugText {
                 Text(verbatim: debug)
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
             #endif
             if viewModel.canDeleteModel {
@@ -165,10 +171,10 @@ struct SettingsView: View {
             if viewModel.deleteFailed {
                 Text("The model could not be deleted. Please try again.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
         } header: {
-            Text("Coach model")
+            SectionLabel(String(localized: "Coach model"))
         }
     }
 
@@ -176,6 +182,7 @@ struct SettingsView: View {
         Section {
             if viewModel.isSubscribed {
                 Label("Unlit Pro is active.", systemImage: "checkmark.seal.fill")
+                    .foregroundStyle(Theme.Colors.primary)
                     .frame(minHeight: 44, alignment: .leading)
             }
             Button { managingSubscription = true } label: {
@@ -189,12 +196,13 @@ struct SettingsView: View {
             if viewModel.restoreFoundNothing {
                 Text("No active subscription was found for this Apple ID.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
         } header: {
-            Text("Unlit Pro")
+            SectionLabel(String(localized: "Unlit Pro"))
         } footer: {
             Text("Cancel or change your plan in your Apple ID settings. Deleting the app does not cancel it.")
+                .foregroundStyle(Theme.Colors.textSecondary)
         }
     }
 
@@ -208,7 +216,7 @@ struct SettingsView: View {
                 }
                 .frame(minHeight: 44)
             }
-            .foregroundStyle(.primary)
+            .foregroundStyle(Theme.Colors.textPrimary)
             #if DEBUG
             Button { viewModel.openModelLab() } label: {
                 Text(verbatim: "Model Lab")

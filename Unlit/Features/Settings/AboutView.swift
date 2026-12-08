@@ -11,12 +11,13 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: "Unlit")
-                        .font(.title2.weight(.semibold))
+                        .font(.serifNumber(.title))
+                        .foregroundStyle(Theme.Colors.primary)
                     Text("Version \(content.versionText)")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Colors.textSecondary)
                 }
-                Text(AboutContent.attribution)
-                Text(AboutContent.medicalNote)
+                Text(AboutContent.attribution).foregroundStyle(Theme.Colors.textPrimary)
+                Text(AboutContent.medicalNote).foregroundStyle(Theme.Colors.textPrimary)
                 Button(action: onOpenLicenses) {
                     HStack {
                         Text("Open-source licenses")
@@ -26,16 +27,18 @@ struct AboutView: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(Theme.Colors.primary)
+                .padding(.horizontal, Theme.Spacing.l)
+                .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.mini))
                 Text(content.licenseText)
                     .font(.system(.footnote, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.textSecondary)
                     .textSelection(.enabled)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .background(Color(.systemGroupedBackground))
+        .warmScreenBackground()
         .navigationTitle(Text("About"))
         .navigationBarTitleDisplayMode(.inline)
     }
