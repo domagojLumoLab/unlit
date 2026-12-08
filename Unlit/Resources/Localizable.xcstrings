@@ -4780,7 +4780,7 @@
       }
     },
     "Done" : {
-      "comment" : "Paywall",
+      "comment" : "Button",
       "localizations" : {
         "de" : {
           "stringUnit" : {

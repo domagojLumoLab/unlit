@@ -37,6 +37,7 @@ struct CheckInView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(Text("Evening check-in"))
         .navigationBarTitleDisplayMode(.inline)
+        .keyboardDoneButton()
         .task {
             viewModel.bindInput(keystrokes.eraseToAnyPublisher())
             await viewModel.load()

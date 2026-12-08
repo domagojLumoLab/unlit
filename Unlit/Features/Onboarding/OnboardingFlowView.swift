@@ -46,6 +46,7 @@ struct OnboardingPage<Content: View, Footer: View>: View {
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) { footer }
                 .padding(.horizontal, 24)

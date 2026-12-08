@@ -32,6 +32,7 @@ struct SOSView: View {
             inputBar
         }
         .background(Color(.systemGroupedBackground))
+        .keyboardDoneButton()
         .task { viewModel.bindInput(keystrokes.eraseToAnyPublisher()) }
         .onChange(of: draft) { keystrokes.send(draft) }
         .onDisappear {

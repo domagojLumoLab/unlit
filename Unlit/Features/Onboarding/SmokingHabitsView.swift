@@ -48,5 +48,6 @@ struct SmokingHabitsView: View {
                 viewModel.next(from: .smokingHabits)
             }
         }
+        .keyboardDoneButton()
     }
 }

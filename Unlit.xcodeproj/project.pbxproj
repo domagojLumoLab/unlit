@@ -140,6 +140,7 @@
 		EDF171ADCABFA4C51C791F0D /* InMemoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31FA04AF023C0ABC5F45027C /* InMemoryStore.swift */; };
 		F24CAB3F0230E9A60A7796EB /* v8-small_vector-NOTICE.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF8DD5233418C2675FD67B7E /* v8-small_vector-NOTICE.txt */; };
 		F2735ED6E8E92A046E8543B9 /* SafetyFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BB58E0DC4C0B826FC306EF8 /* SafetyFilter.swift */; };
+		F2A39DC32F70191E57ADF70A /* KeyboardDoneButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C14EB5AF9E4A1BD193C3FB5 /* KeyboardDoneButton.swift */; };
 		F372BC5A564D32F8470F48E4 /* CrisisLines.json in Resources */ = {isa = PBXBuildFile; fileRef = 44358BE9B326D11108DB9AE0 /* CrisisLines.json */; };
 		F4DBA116E36642109D225D70 /* FallbackReplies.json in Resources */ = {isa = PBXBuildFile; fileRef = 9D925BDF1F2767C72CD69A02 /* FallbackReplies.json */; };
 		F62C6B04E34E7976DF1685E2 /* SOSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DA4CEA31FDFFE59D1644CF2 /* SOSView.swift */; };
@@ -209,6 +210,7 @@
 		394FEC1B9AA1F72BBDD47534 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
 		39FB8AD85612B8E39C65BCDD /* swift-collections-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "swift-collections-LICENSE.txt"; sourceTree = "<group>"; };
 		3BEBE218E6E61D30A0787030 /* Slip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Slip.swift; sourceTree = "<group>"; };
+		3C14EB5AF9E4A1BD193C3FB5 /* KeyboardDoneButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDoneButton.swift; sourceTree = "<group>"; };
 		3CFC767798AEBE7F0F5B6FBB /* SlipSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipSheet.swift; sourceTree = "<group>"; };
 		3D82B656884AE743153ECBE6 /* ProgressCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCalculatorTests.swift; sourceTree = "<group>"; };
 		4006DCAE511236529FB75313 /* Trigger+Title.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trigger+Title.swift"; sourceTree = "<group>"; };
@@ -570,6 +572,7 @@
 			children = (
 				7172AE2EE3BA322E8D12886A /* AppEnvironment.swift */,
 				1250B94963D300A791DB69CA /* AppLinks.swift */,
+				3C14EB5AF9E4A1BD193C3FB5 /* KeyboardDoneButton.swift */,
 				DD8CB28CB4BFF3D690E2BF0F /* MainTabsView.swift */,
 				E7FB9110C7FDFE0FF9AB764F /* RootView.swift */,
 				FD62F43607F9C33745478777 /* UnlitApp.swift */,
@@ -899,6 +902,7 @@
 				A60C08F945D7BD623A7E0A7B /* HubModelFetcher.swift in Sources */,
 				4D8323B8FE431DFD4EE667FF /* HuggingFaceBridges.swift in Sources */,
 				D370B36569E845AF5B5B3016 /* Journal.swift in Sources */,
+				F2A39DC32F70191E57ADF70A /* KeyboardDoneButton.swift in Sources */,
 				65595C04419A09F826EAF3DD /* LazyStore.swift in Sources */,
 				045D263137DE3BE9037B1A3D /* MLXCoachModel.swift in Sources */,
 				0F3AA3562E057DEB2ADB90D1 /* MainCoordinator.swift in Sources */,

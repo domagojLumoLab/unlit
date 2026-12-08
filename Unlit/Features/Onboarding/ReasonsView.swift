@@ -27,5 +27,6 @@ struct ReasonsView: View {
                 viewModel.next(from: .reasons)
             }
         }
+        .keyboardDoneButton()
     }
 }
