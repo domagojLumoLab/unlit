@@ -64,9 +64,10 @@ final class AppCoordinator {
             flow = .storageError
             return
         }
-        bindLaunchServicesOnce()
-        // Read from the device's StoreKit cache, so this works offline and is quick.
+        // Read from the device's StoreKit cache, so this works offline and is quick. Before the launch
+        // services, so a locked launch never starts the model warm-up.
         await environment.subscriptions.refresh()
+        bindLaunchServicesOnce()
         if profile != nil, environment.subscriptions.currentStatus == .inactive {
             lock()
             return
@@ -110,24 +111,32 @@ final class AppCoordinator {
         }
     }
 
-    /// Everything stops except the paywall and its crisis help; the data stays.
+    /// Everything stops except the paywall and its crisis help; the data stays. The model is unloaded,
+    /// and a fresh paywall is shown (no state left over from an earlier purchase).
     private func lock() {
+        paywallViewModel = makePaywallViewModel(onUnlocked: {})
         flow = .locked
         warmUp = nil
-        environment.coachService.suspend()
+        let coach = environment.coachService
+        coach.suspend()
         environment.scheduler.cancelRefresh()
         let notifications = environment.notifications
         Task {
             await notifications.removeAll(prefix: MorningMessageScheduler.idPrefix)
             await notifications.removeAll(prefix: EveningReminder.idPrefix)
+            await coach.unloadModel()
         }
     }
 
     private func unlock() {
         flow = .main
-        environment.coachService.resume()
-        startModelWarmUp()
-        environment.modelDownload.resumeIfNeeded()
+        // In the background (a renewal delivered to a background launch): no GPU work and no download
+        // now; the foreground handler starts them.
+        if !isInBackground() {
+            environment.coachService.resume()
+            startModelWarmUp()
+            environment.modelDownload.resumeIfNeeded()
+        }
         scheduleBackgroundRefresh()
         let scheduler = environment.scheduler
         let evening = environment.eveningReminder
@@ -161,6 +170,11 @@ final class AppCoordinator {
             // and an unfinished model download resumes (iOS drops it while the app is suspended).
             foreground.sink { [weak self] _ in
                 MainActor.assumeIsolated {
+                    // An expiry creates no transaction update, so the status is re-read on every
+                    // foreground; a change locks or unlocks through `bindSubscription`.
+                    if let subscriptions = self?.environment.subscriptions {
+                        Task { await subscriptions.refresh() }
+                    }
                     // Locked: the coach stays off and nothing is downloaded.
                     guard self?.flow != .locked else { return }
                     coach.resume()
@@ -197,8 +211,9 @@ final class AppCoordinator {
         makePaywall: { [unowned self] onUnlocked in self.makePaywallViewModel(onUnlocked: onUnlocked) }
     )
 
-    /// The locked screen's paywall. Unlocking needs no callback: `bindSubscription` switches the flow.
-    @ObservationIgnored private(set) lazy var paywallViewModel = makePaywallViewModel(onUnlocked: {})
+    /// The locked screen's paywall, made fresh on every `lock()`. Unlocking needs no callback:
+    /// `bindSubscription` switches the flow.
+    private(set) var paywallViewModel: PaywallViewModel?
 
     private func makePaywallViewModel(onUnlocked: @escaping @MainActor () -> Void) -> PaywallViewModel {
         PaywallViewModel(
@@ -217,6 +232,11 @@ final class AppCoordinator {
             return false
         }
         environment.publishProfileChange(profile)
+        // The trial can end (or be refunded) during onboarding; the status stream would not repeat it.
+        if environment.subscriptions.currentStatus == .inactive {
+            lock()
+            return true
+        }
         flow = .main
         scheduleBackgroundRefresh()
         await environment.scheduler.refresh(now: clock())
@@ -234,7 +254,9 @@ final class AppCoordinator {
         warmUp = environment.modelDownload.state
             .filter { if case .ready = $0 { true } else { false } }
             .first()
-            .sink { @Sendable _ in
+            .sink { [weak self] _ in
+                // Locked meanwhile: no model load.
+                guard self?.environment.subscriptions.currentStatus != .inactive else { return }
                 Task(priority: .utility) { await coach.prepare() }
             }
     }

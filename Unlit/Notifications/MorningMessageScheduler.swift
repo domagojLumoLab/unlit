@@ -38,7 +38,7 @@ final class MorningMessageScheduler {
     var morningTime: DateComponents
     /// False while the app is locked (no active subscription): a refresh then removes every morning
     /// request, schedules none and never touches the model.
-    var isEnabled: () -> Bool = { true }
+    var isEnabled: () async -> Bool = { true }
 
     private let coach: CoachService
     private let profiles: any ProfileStore
@@ -116,7 +116,7 @@ final class MorningMessageScheduler {
     }
 
     private func performRefresh(now: Date, allowAI: Bool) async {
-        guard isEnabled() else {
+        guard await isEnabled() else {
             await notifications.removeAll(prefix: Self.idPrefix)
             return
         }
@@ -195,7 +195,7 @@ final class MorningMessageScheduler {
     /// Replaces every morning notification with one per slot. Returns whether notifications are allowed.
     private func scheduleAll(slots: [Date], byDay: [Date: MorningMessage]) async -> Bool {
         await notifications.removeAll(prefix: Self.idPrefix)
-        guard isEnabled() else { return false }
+        guard await isEnabled() else { return false }
         // Never prompts here: onboarding asks once; a refresh must not pop the system dialog later (M-9).
         guard await notifications.permission() == .authorized else { return false }
         for slot in slots {
@@ -208,7 +208,7 @@ final class MorningMessageScheduler {
     /// Adds (or replaces, same id) the notification for one slot.
     private func schedule(_ message: MorningMessage, at slot: Date) async {
         // Locked while this refresh was generating: nothing more is added.
-        guard isEnabled() else { return }
+        guard await isEnabled() else { return }
         let at = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: slot)
         do {
             try await notifications.add(id: Self.notificationID(for: slot, calendar: calendar), title: Self.notificationTitle, body: message.text, at: at)

@@ -52,7 +52,11 @@ struct AppEnvironment {
         self.deviceFitsModel = deviceFitsModel
         reminders = ReminderSettings(defaults: defaults)
         // Locked (no active subscription): no reminders. `unknown` (before the first check) is not locked.
-        let isUnlocked: @Sendable @MainActor () -> Bool = { [subscriptions] in subscriptions.currentStatus != .inactive }
+        // A background launch may schedule before anyone checked: then the status is read first.
+        let isUnlocked: @Sendable @MainActor () async -> Bool = { [subscriptions] in
+            if subscriptions.currentStatus == .unknown { await subscriptions.refresh() }
+            return subscriptions.currentStatus != .inactive
+        }
         eveningReminder = EveningReminder(notifications: notifications, reminders: reminders, isEnabled: isUnlocked)
         scheduler = MorningMessageScheduler(
             coach: coachService, profiles: profiles, journal: journal, messages: messages,

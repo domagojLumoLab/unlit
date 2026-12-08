@@ -28,6 +28,9 @@ final class PaywallViewModel {
     var selectedID: String?
     private(set) var purchaseFailed = false
     private(set) var restoreFoundNothing = false
+    /// A trial or subscription is active (e.g. the person came back to this step after buying): the
+    /// screen offers Continue instead of another purchase.
+    private(set) var isUnlocked = false
     let showsAICoach: Bool
     let crisisLine: CrisisLine
     let emergencyLine: EmergencyLine
@@ -50,6 +53,7 @@ final class PaywallViewModel {
         // or a purchase on another device can arrive at any time and must unlock without a tap.
         statusWatch = subscriptions.status.sink { [weak self] status in
             MainActor.assumeIsolated {
+                self?.isUnlocked = status == .active
                 if status == .active { self?.notifyUnlocked() }
             }
         }
@@ -104,6 +108,12 @@ final class PaywallViewModel {
         purchaseFailed = false
         await subscriptions.restore()
         restoreFoundNothing = subscriptions.currentStatus != .active
+    }
+
+    /// Continue from an already unlocked paywall (not latched, unlike the automatic callback).
+    func continueUnlocked() {
+        guard isUnlocked else { return }
+        onUnlocked()
     }
 
     private func notifyUnlocked() {

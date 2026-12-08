@@ -11,6 +11,8 @@ final class StoreKitSubscriptionService: Subscribing {
     private let subject = CurrentValueSubject<SubscriptionStatus, Never>(.unknown)
     private var products: [String: Product] = [:]
     private var updates: Task<Void, Never>?
+    /// Overlapping refreshes (launch, updates, purchase, restore): only the newest may publish.
+    private var refreshGeneration = 0
     private nonisolated static let log = Logger(subsystem: "com.lumolab.unlit", category: "subscription")
 
     var status: AnyPublisher<SubscriptionStatus, Never> { subject.removeDuplicates().eraseToAnyPublisher() }
@@ -24,19 +26,25 @@ final class StoreKitSubscriptionService: Subscribing {
                 await self?.refresh()
             }
         }
+        // A background launch (refresh task) may need the status before the coordinator asks.
+        Task { [weak self] in await self?.refresh() }
     }
 
     deinit { updates?.cancel() }
 
+    /// `currentEntitlements` already holds only what the person is entitled to now, billing grace
+    /// period included (whose transaction has a past expiry date), so no expiry check of our own.
     func refresh() async {
+        refreshGeneration += 1
+        let generation = refreshGeneration
         var active = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   SubscriptionProducts.all.contains(transaction.productID),
                   transaction.revocationDate == nil else { continue }
-            if let expiry = transaction.expirationDate, expiry < Date() { continue }
             active = true
         }
+        guard generation == refreshGeneration else { return }
         subject.send(active ? .active : .inactive)
     }
 

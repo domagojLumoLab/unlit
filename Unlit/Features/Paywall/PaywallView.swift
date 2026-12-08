@@ -122,7 +122,9 @@ struct PaywallView: View {
     }
 
     @ViewBuilder private var footer: some View {
-        if let offer = viewModel.selectedOffer {
+        if viewModel.isUnlocked {
+            PrimaryButton(title: String(localized: "Continue")) { viewModel.continueUnlocked() }
+        } else if let offer = viewModel.selectedOffer {
             if offer.hasFreeTrial {
                 Text(offer.period == .year
                      ? String(localized: "1 week free, then \(offer.displayPrice) per year")

@@ -3701,6 +3701,34 @@
         }
       }
     },
+    "Unlit Pro is active." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro ist aktiv."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro está activo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro est actif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro è attivo."
+          }
+        }
+      }
+    },
     "Up to a year back is fine." : {
       "localizations" : {
         "de" : {

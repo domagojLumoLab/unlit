@@ -174,6 +174,10 @@ struct SettingsView: View {
 
     private var subscriptionSection: some View {
         Section {
+            if viewModel.isSubscribed {
+                Label("Unlit Pro is active.", systemImage: "checkmark.seal.fill")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
             Button { managingSubscription = true } label: {
                 Text("Manage subscription")
                     .frame(minHeight: 44, alignment: .leading)

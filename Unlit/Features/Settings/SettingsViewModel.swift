@@ -181,6 +181,9 @@ final class SettingsViewModel {
 
     // MARK: Subscription
 
+    /// Read when Settings is drawn; Settings is only reachable while unlocked, so this is rarely false.
+    var isSubscribed: Bool { subscriptions.currentStatus == .active }
+
     func restorePurchases() async {
         await subscriptions.restore()
         restoreFoundNothing = subscriptions.currentStatus != .active
