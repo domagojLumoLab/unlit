@@ -150,6 +150,19 @@ struct MorningMessageSchedulerTests {
         #expect(!bodies.contains { $0.contains("since you quit") || $0.contains("money you save") })
     }
 
+    @Test func disabled_refreshRemovesAndSchedulesNothing() async throws {
+        let model = ScriptedCoachModel(tokens: aiTokens)
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.items.count == 7)
+        h.scheduler.isEnabled = { false }
+        await h.scheduler.refresh(now: Self.now)
+        #expect(h.center.items.isEmpty)
+        let streamsBefore = model.streamCalls
+        await h.scheduler.refresh(now: Self.now)
+        #expect(model.streamCalls == streamsBefore)
+    }
+
     @Test func suspendedCoach_refreshNeverStreams() async throws {
         let model = ScriptedCoachModel(tokens: aiTokens)
         let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: model)

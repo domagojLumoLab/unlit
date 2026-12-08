@@ -76,6 +76,84 @@ struct CoordinatorTests {
         #expect(coordinator.flow == .onboarding)
     }
 
+    // MARK: - Subscription lock
+
+    @Test func start_profileAndInactive_isLocked_noNotifications() async throws {
+        let center = FakeNotificationCenter()
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        let downloader = FakeModelDownloader()
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, center: center, downloader: downloader, subscriptions: subscriptions),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(subscriptions.refreshCalls >= 1)
+        #expect(coordinator.flow == .locked)
+        #expect(center.items.isEmpty)
+        #expect(downloader.resumeCalls == 0)
+    }
+
+    @Test func start_profileAndActive_isMain() async {
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, subscriptions: FakeSubscriptionService(status: .active)),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        #expect(coordinator.flow == .main)
+    }
+
+    @Test func noProfile_inactive_stillOnboarding() async {
+        let coordinator = AppCoordinator(environment: .test(subscriptions: FakeSubscriptionService(status: .inactive)))
+        await coordinator.start()
+        #expect(coordinator.flow == .onboarding)
+    }
+
+    @Test func expiryWhileOpen_locks_andRemovesPendingNotifications() async throws {
+        let center = FakeNotificationCenter()
+        let subscriptions = FakeSubscriptionService(status: .active)
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, center: center, subscriptions: subscriptions),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        for _ in 0..<100 where center.items.count < 8 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!center.items.isEmpty)
+
+        subscriptions.setStatus(.inactive)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(coordinator.flow == .locked)
+        #expect(center.items.isEmpty)
+    }
+
+    @Test func renewalWhileLocked_unlocks_andReschedules() async throws {
+        let center = FakeNotificationCenter()
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        let downloader = FakeModelDownloader()
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, center: center, downloader: downloader, subscriptions: subscriptions),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        #expect(coordinator.flow == .locked)
+
+        subscriptions.setStatus(.active)
+        for _ in 0..<100 where center.items.count < 8 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(coordinator.flow == .main)
+        #expect(center.items.contains { $0.id.hasPrefix("morning-") })
+        #expect(center.items.contains { $0.id.hasPrefix("evening-") })
+        #expect(downloader.resumeCalls >= 1)
+    }
+
+    @Test func lockedForegroundRefresh_schedulesNothing() async throws {
+        let center = FakeNotificationCenter()
+        let foreground = PassthroughSubject<Void, Never>()
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, center: center, subscriptions: FakeSubscriptionService(status: .inactive)),
+            scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
+        await coordinator.start()
+        foreground.send()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(coordinator.flow == .locked)
+        #expect(center.items.isEmpty)
+    }
+
     @Test func foregroundAndProfileChange_withoutProfile_neverAsksPermissionOrUsesModel() async throws {
         let center = FakeNotificationCenter()
         let model = ScriptedCoachModel(tokens: ["ok"])

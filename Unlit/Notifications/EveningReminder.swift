@@ -10,12 +10,15 @@ struct EveningReminder: Sendable {
 
     let notifications: any NotificationCenterClient
     let reminders: ReminderSettings
+    /// False while the app is locked (no active subscription): `schedule()` only removes the request.
+    var isEnabled: @Sendable @MainActor () -> Bool = { true }
     private static let log = Logger(subsystem: "com.lumolab.unlit", category: "evening")
 
     /// Replaces the pending evening request with one at the current evening time. Idempotent. Without
     /// permission nothing is scheduled (Settings tells the person how to allow notifications).
     func schedule() async {
         await notifications.removeAll(prefix: Self.idPrefix)
+        guard await isEnabled() else { return }
         // Never prompts: onboarding asks once (M-9).
         guard await notifications.permission() == .authorized else { return }
         do {

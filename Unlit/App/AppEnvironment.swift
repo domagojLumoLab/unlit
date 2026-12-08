@@ -47,13 +47,16 @@ struct AppEnvironment {
         self.modelDownload = modelDownload
         self.subscriptions = subscriptions
         reminders = ReminderSettings(defaults: defaults)
-        eveningReminder = EveningReminder(notifications: notifications, reminders: reminders)
+        // Locked (no active subscription): no reminders. `unknown` (before the first check) is not locked.
+        let isUnlocked: @Sendable @MainActor () -> Bool = { [subscriptions] in subscriptions.currentStatus != .inactive }
+        eveningReminder = EveningReminder(notifications: notifications, reminders: reminders, isEnabled: isUnlocked)
         scheduler = MorningMessageScheduler(
             coach: coachService, profiles: profiles, journal: journal, messages: messages,
             notifications: notifications, catalog: catalog, language: language,
             morningTime: reminders.morningTime, defaults: defaults,
             debounceInterval: debounceInterval
         )
+        scheduler.isEnabled = isUnlocked
     }
 
     func publishProfileChange(_ profile: QuitProfile) { profileChangeSubject.send(profile) }

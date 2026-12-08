@@ -20,6 +20,7 @@ final class AppCoordinator {
     @ObservationIgnored private let scheduleBackgroundRefresh: () -> Void
     @ObservationIgnored private var warmUp: AnyCancellable?
     @ObservationIgnored private var eveningRefresh: AnyCancellable?
+    @ObservationIgnored private var subscriptionWatch: AnyCancellable?
     @ObservationIgnored private var lifecycle = Set<AnyCancellable>()
     @ObservationIgnored private var bound = false
     @ObservationIgnored private var started = false
@@ -64,6 +65,12 @@ final class AppCoordinator {
             return
         }
         bindLaunchServicesOnce()
+        // Read from the device's StoreKit cache, so this works offline and is quick.
+        await environment.subscriptions.refresh()
+        if profile != nil, environment.subscriptions.currentStatus == .inactive {
+            lock()
+            return
+        }
         // A download the person started (onboarding, Settings) and did not cancel picks up again.
         environment.modelDownload.resumeIfNeeded()
         flow = profile == nil ? .onboarding : .main
@@ -85,6 +92,48 @@ final class AppCoordinator {
         environment.scheduler.bindAutoRefresh(foreground: foreground, profileChanges: environment.profileChanges)
         startModelWarmUp()
         bindEveningReminder()
+        bindSubscription()
+    }
+
+    // MARK: - Subscription lock
+
+    /// Combine ↔ async: the subscription status is a long-lived stream (expiry, renewal, a purchase on
+    /// another device can come at any time); each change switches the flow synchronously.
+    /// The services publish on the main actor.
+    private func bindSubscription() {
+        subscriptionWatch = environment.subscriptions.status.sink { [weak self] status in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if status == .inactive, self.flow == .main { self.lock() }
+                if status == .active, self.flow == .locked { self.unlock() }
+            }
+        }
+    }
+
+    /// Everything stops except the paywall and its crisis help; the data stays.
+    private func lock() {
+        flow = .locked
+        warmUp = nil
+        environment.coachService.suspend()
+        environment.scheduler.cancelRefresh()
+        let notifications = environment.notifications
+        Task {
+            await notifications.removeAll(prefix: MorningMessageScheduler.idPrefix)
+            await notifications.removeAll(prefix: EveningReminder.idPrefix)
+        }
+    }
+
+    private func unlock() {
+        flow = .main
+        environment.coachService.resume()
+        startModelWarmUp()
+        environment.modelDownload.resumeIfNeeded()
+        scheduleBackgroundRefresh()
+        let scheduler = environment.scheduler
+        let evening = environment.eveningReminder
+        let now = clock()
+        Task { await scheduler.refresh(now: now) }
+        Task { await evening.schedule() }
     }
 
     /// iOS refuses GPU work in the background. On background: every model run, the warm-up and the
@@ -112,6 +161,8 @@ final class AppCoordinator {
             // and an unfinished model download resumes (iOS drops it while the app is suspended).
             foreground.sink { [weak self] _ in
                 MainActor.assumeIsolated {
+                    // Locked: the coach stays off and nothing is downloaded.
+                    guard self?.flow != .locked else { return }
                     coach.resume()
                     self?.startModelWarmUp()
                     self?.environment.modelDownload.resumeIfNeeded()

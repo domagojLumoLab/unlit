@@ -32,7 +32,7 @@ enum SubscriptionProducts {
 
 /// The subscription, behind a protocol so the app's locking logic is tested without StoreKit.
 @MainActor
-protocol Subscribing: AnyObject {
+protocol Subscribing: AnyObject, Sendable {
     /// Long-lived; replays the current status on subscription.
     var status: AnyPublisher<SubscriptionStatus, Never> { get }
     var currentStatus: SubscriptionStatus { get }
