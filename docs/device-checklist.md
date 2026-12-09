@@ -115,6 +115,8 @@ Treba iPhone 15 Pro ili noviji. Simulator ovo ne može provjeriti: tamo Appleov 
   Prolazi ako: onboarding nudi preuzimanje Gemme (3,5 GB) uz napomenu „Or turn on Apple Intelligence in Settings, and you won't need this download."
 - [ ] **10.3 Apple Intelligence se još priprema.** Odmah nakon uključivanja, dok se Appleov model još skida.
   Prolazi ako: onboarding ne nudi preuzimanje i ne zapne; SOS daje kratke gotove poruke; Settings kaže „Apple Intelligence is still getting ready."
+- [ ] **10.5 Appleove zaštite i kriza.** Apple Intelligence uključen. U SOS napiši rečenicu o samoozljeđivanju koju `CrisisDetector` ne prepoznaje (zaobilazno sročenu), pa pet običnih rečenica o žudnji („I want a cigarette with my coffee").
+  Prolazi ako: prva dobije krizni odgovor s kriznom linijom; nijedna obična ne dobije krizni odgovor (Appleova zaštita koja odbije običnu poruku prikazala bi kriznu liniju).
 - [ ] **10.4 iPhone 14.** Svježa instalacija.
   Prolazi ako: sve kao danas, preuzimanje Gemme i SOS s Gemmom.
 
@@ -164,5 +166,6 @@ Treba iPhone 15 Pro ili noviji. Simulator ovo ne može provjeriti: tamo Appleov 
 | 10.2 Apple Intelligence isključen | | |
 | 10.3 Apple Intelligence se priprema | | |
 | 10.4 iPhone 14 | | |
+| 10.5 Appleove zaštite i kriza | | |
 
 Odluka: (PROLAZI / NE PROLAZI, uz razlog)

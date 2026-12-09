@@ -35,7 +35,34 @@ final class AppleCoachModel: CoachModel {
             }
             continuation.onTermination = { _ in task.cancel() }
         }
-        return SnapshotDeltas.pieces(snapshots)
+        return Self.replacingErrors(SnapshotDeltas.pieces(snapshots))
+    }
+
+    /// Apple's guardrails answer self-harm talk with an error, not with the crisis sentinel the prompt
+    /// asks for. A guardrail refusal is passed on as the sentinel, so `CoachService` keeps its second
+    /// crisis layer (and still gives a morning message its template). Other errors stay errors.
+    static func replacement(for error: Error) -> String? {
+        if case LanguageModelSession.GenerationError.guardrailViolation = error { return PromptBuilder.crisisSentinel }
+        return nil
+    }
+
+    static func replacingErrors(_ pieces: AsyncThrowingStream<String, Error>) -> AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    for try await piece in pieces { continuation.yield(piece) }
+                    continuation.finish()
+                } catch {
+                    if let replacement = replacement(for: error) {
+                        continuation.yield(replacement)
+                        continuation.finish()
+                    } else {
+                        continuation.finish(throwing: error)
+                    }
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
     }
 
     func unload() async {

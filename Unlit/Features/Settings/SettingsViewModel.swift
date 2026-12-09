@@ -60,7 +60,15 @@ final class SettingsViewModel {
         }
     }
 
-    var canDeleteModel: Bool { if case .ready = modelState { true } else { false } }
+    /// Gemma's files can be deleted once they are complete. With Apple's coach a download stopped
+    /// part-way can be deleted too: nothing else would ever finish or remove those files.
+    var canDeleteModel: Bool {
+        switch modelState {
+        case .ready: true
+        case .notDownloaded: false
+        case .downloading, .waitingForWiFi, .failed: !offersDownload
+        }
+    }
     /// "Download again" is offered for every state in which nothing is running or ready.
     var canDownloadModel: Bool {
         guard offersDownload else { return false }

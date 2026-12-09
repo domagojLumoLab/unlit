@@ -1,3 +1,4 @@
+import FoundationModels
 import Testing
 @testable import Unlit
 
@@ -38,5 +39,18 @@ struct AppleCoachModelTests {
             for try await piece in SnapshotDeltas.pieces(snapshots(["Hi"], thenThrow: true)) { pieces.append(piece) }
         }
         #expect(pieces == ["Hi"])
+    }
+
+    /// Apple's guardrails refuse self-harm talk with an error instead of the crisis sentinel; it must
+    /// still reach CoachService as the sentinel, so the person gets the crisis reply.
+    @Test func guardrailViolation_becomesCrisisSentinel() {
+        let error = LanguageModelSession.GenerationError.guardrailViolation(.init(debugDescription: "test"))
+        #expect(AppleCoachModel.replacement(for: error) == PromptBuilder.crisisSentinel)
+    }
+
+    @Test func otherErrors_haveNoReplacement() {
+        let error = LanguageModelSession.GenerationError.exceededContextWindowSize(.init(debugDescription: "test"))
+        #expect(AppleCoachModel.replacement(for: error) == nil)
+        #expect(AppleCoachModel.replacement(for: StreamError()) == nil)
     }
 }

@@ -490,6 +490,16 @@ struct CoordinatorTests {
         subscription.cancel()
     }
 
+    /// The download service resumes on Wi-Fi by itself; with Apple's coach it must not get that signal.
+    @Test func gemmaWiFi_onlyWhenGemmaIsOffered() {
+        for (status, expected) in [(AppleIntelligenceStatus.ready, [Bool]()), (.preparing, []), (.turnedOff, [true]), (.unsupported, [true])] {
+            var values: [Bool] = []
+            let s = AppEnvironment.gemmaWiFi(appleIntelligence: status, live: Just(true).eraseToAnyPublisher()).sink { values.append($0) }
+            #expect(values == expected, "\(status)")
+            s.cancel()
+        }
+    }
+
     @Test func appleTurnedOff_launch_behavesAsToday() async throws {
         let downloader = FakeModelDownloader(.waitingForWiFi)
         let coordinator = AppCoordinator(

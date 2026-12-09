@@ -24,6 +24,12 @@ struct AppEnvironment {
     let reminders: ReminderSettings
     let eveningReminder: EveningReminder
 
+    /// The download service resumes a wanted download by itself once Wi-Fi is there. With Apple's model
+    /// (ready or still preparing) no Gemma download is offered, so it never hears about Wi-Fi.
+    static func gemmaWiFi(appleIntelligence: AppleIntelligenceStatus, live: AnyPublisher<Bool, Never>) -> AnyPublisher<Bool, Never> {
+        appleIntelligence.offersGemmaDownload ? live : Empty().eraseToAnyPublisher()
+    }
+
     /// Whether the coach's model can answer (SOS and check-in show the "short tips only" note without it).
     /// Apple's model is there from launch; Gemma once its download is complete. `.preparing` stays false
     /// for this run even with old Gemma files on disk: the coach was built for Apple's model at launch.
@@ -133,7 +139,7 @@ struct AppEnvironment {
             notifications: SystemNotificationCenterClient(), catalog: catalog, language: language,
             coachService: coach,
             modelDownload: ModelDownloadService(
-                fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: WiFiAvailability.live()),
+                fetcher: HubModelFetcher(), repo: repo, rootDirectory: root, wifiAvailable: gemmaWiFi(appleIntelligence: appleIntelligence, live: WiFiAvailability.live())),
             subscriptions: liveSubscriptions(),
             // Read at launch, before the model is loaded, so it is the app's whole headroom.
             deviceFitsModel: appleIntelligence == .ready

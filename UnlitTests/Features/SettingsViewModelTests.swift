@@ -159,6 +159,16 @@ struct SettingsViewModelTests {
         #expect(unloads == 0)
     }
 
+    /// A Gemma download stopped part-way keeps its files; with Apple's coach they can still be deleted.
+    @Test func appleReady_partialGemmaDownload_canDelete() async {
+        for state in [ModelState.downloading(fraction: 0.4), .waitingForWiFi, .failed(.network)] {
+            let h = await Self.harness(modelState: state, appleIntelligence: .ready)
+            #expect(h.vm.canDeleteModel, "\(state)")
+        }
+        let none = await Self.harness(modelState: .notDownloaded, appleIntelligence: .ready)
+        #expect(!none.vm.canDeleteModel)
+    }
+
     @Test func deleteModel_setsNotDownloaded() async {
         let h = await Self.harness(modelState: .ready(URL(filePath: "/tmp/model")))
         #expect(h.vm.modelState == .ready(URL(filePath: "/tmp/model")))
