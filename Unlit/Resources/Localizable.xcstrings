@@ -3729,6 +3729,34 @@
         }
       }
     },
+    "Starting again is part of quitting, and this one counts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu anzufangen gehört zum Aufhören dazu, und das hier zählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a empezar es parte de dejarlo, y esto cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencer fait partie de l'arrêt, et ça compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricominciare fa parte dello smettere, e questo conta."
+          }
+        }
+      }
+    },
     "Stress" : {
       "localizations" : {
         "de" : {

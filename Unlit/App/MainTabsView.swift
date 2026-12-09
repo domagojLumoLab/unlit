@@ -70,6 +70,16 @@ struct MainTabsView: View {
             }
         }
         .task { await makeHome() }
+        // Over every tab, below the SOS cover: a celebration that comes while SOS is open waits there,
+        // not dismissed, until SOS closes.
+        .overlay {
+            if let home, let celebration = home.celebration {
+                MilestoneCelebrationView(
+                    celebration: celebration, currencyCode: home.profile.currencyCode,
+                    onContinue: { withAnimation { home.dismissCelebration() } })
+                .transition(.opacity)
+            }
+        }
         .fullScreenCover(item: $coordinator.sheet) { _ in
             SOSSession(environment: environment, onClose: { coordinator.dismiss() })
         }
@@ -87,7 +97,8 @@ struct MainTabsView: View {
                     // Home never starts an AI generation: stored message or template only.
                     todayMessage: { await scheduler.todayMessage(now: $0, allowAI: false, useStored: $1) },
                     onRoute: { coordinator.show($0) },
-                    onProfileChange: environment.onProfileChange
+                    onProfileChange: environment.onProfileChange,
+                    milestones: environment.milestoneMemory
                 )
                 // Combine ↔ async: the real clock is a 1 Hz timer; tests drive the view model with a subject.
                 viewModel.bind(clock: clock.eraseToAnyPublisher())

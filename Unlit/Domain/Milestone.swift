@@ -124,3 +124,18 @@ struct MilestoneMemory: Sendable {
         defaults.set(milestone.rawValue, forKey: Self.milestoneKey)
     }
 }
+
+/// What the celebration screen shows for one reached milestone.
+struct MilestoneCelebration: Identifiable, Equatable {
+    let milestone: Milestone
+    /// The milestone start it belongs to; marked as celebrated for this start.
+    let start: Date
+    /// What the body is doing by now (the newest recovery fact reached).
+    let fact: String?
+    let moneySaved: Decimal
+    let cigarettesNotSmoked: Int
+    /// The count was restarted after a slip: the screen adds a gentle line.
+    let isRepeat: Bool
+
+    var id: Milestone { milestone }
+}

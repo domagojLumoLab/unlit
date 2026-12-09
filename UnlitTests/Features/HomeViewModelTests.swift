@@ -50,8 +50,13 @@ struct HomeViewModelTests {
         )
     }
 
+    static func freshMemory() -> MilestoneMemory {
+        MilestoneMemory(defaults: UserDefaults(suiteName: "home-milestones-\(UUID().uuidString)")!)
+    }
+
     func harness(
-        _ profile: QuitProfile, store: (any ProfileStore & JournalStore)? = nil, nowProvider: (@MainActor () -> Date)? = nil
+        _ profile: QuitProfile, store: (any ProfileStore & JournalStore)? = nil, nowProvider: (@MainActor () -> Date)? = nil,
+        memory: MilestoneMemory = HomeViewModelTests.freshMemory()
     ) async -> Harness {
         let messageLog = MessageLog()
         let store: any ProfileStore & JournalStore = store ?? InMemoryStore(profile: profile)
@@ -65,12 +70,80 @@ struct HomeViewModelTests {
             },
             now: { nowProvider?() ?? Self.now }, calendar: Self.calendar,
             onRoute: { recorder.routes.append($0) },
-            onProfileChange: { recorder.profiles.append($0) }
+            onProfileChange: { recorder.profiles.append($0) },
+            milestones: memory
         )
         await vm.load()
         vm.bind(clock: clock.eraseToAnyPublisher())
         await vm.waitForMessage()
         return Harness(messages: messageLog, vm: vm, store: store, recorder: recorder, clock: clock)
+    }
+
+    // MARK: Milestone celebrations
+
+    /// A profile whose streak started `hours` before `now`, fresh (no restart).
+    static func quitProfile(hoursAgo hours: Double, accrualHoursAgo: Double? = nil) -> QuitProfile {
+        let start = now.addingTimeInterval(-hours * 3600)
+        return QuitProfile(
+            phase: .quit, streakStart: start, cigarettesPerDay: 20, cigarettesPerPack: 20, packPrice: 10,
+            currencyCode: "EUR", savingsAccrualStart: accrualHoursAgo.map { now.addingTimeInterval(-$0 * 3600) } ?? start)
+    }
+
+    @Test func celebration_milestonePassesWhileOpen_appears() async {
+        let h = await harness(Self.quitProfile(hoursAgo: 23))
+        #expect(h.vm.celebration == nil)
+        h.clock.send(Self.now.addingTimeInterval(3660))
+        #expect(h.vm.celebration?.milestone == .day1)
+        #expect(h.vm.celebration?.isRepeat == false)
+        #expect(h.vm.celebration?.fact != nil)
+        #expect(h.vm.celebration?.moneySaved == h.vm.snapshot.moneySaved)
+        #expect(h.vm.celebration?.cigarettesNotSmoked == h.vm.snapshot.cigarettesNotSmoked)
+    }
+
+    @Test func celebration_dismiss_marksAndDoesNotReturn() async {
+        let memory = Self.freshMemory()
+        let profile = Self.quitProfile(hoursAgo: 25)
+        let h = await harness(profile, memory: memory)
+        #expect(h.vm.celebration?.milestone == .day1)
+        h.vm.dismissCelebration()
+        #expect(h.vm.celebration == nil)
+        h.clock.send(Self.now.addingTimeInterval(60))
+        #expect(h.vm.celebration == nil)
+        #expect(memory.lastCelebrated(for: profile.streakStart!) == .day1)
+        let again = await harness(profile, memory: memory)
+        #expect(again.vm.celebration == nil)
+    }
+
+    @Test func celebration_quitAYearAgo_onlyYear1() async {
+        let h = await harness(Self.quitProfile(hoursAgo: 8761))
+        #expect(h.vm.celebration?.milestone == .year1)
+        h.vm.dismissCelebration()
+        h.clock.send(Self.now.addingTimeInterval(60))
+        #expect(h.vm.celebration == nil)
+    }
+
+    @Test func celebration_restart_celebratesDay1Again_withRepeat() async {
+        let memory = Self.freshMemory()
+        let old = Self.quitProfile(hoursAgo: 200)
+        memory.markCelebrated(.week1, for: old.streakStart!)
+        let restarted = Self.quitProfile(hoursAgo: 25, accrualHoursAgo: 200)
+        let h = await harness(restarted, memory: memory)
+        #expect(h.vm.celebration?.milestone == .day1)
+        #expect(h.vm.celebration?.isRepeat == true)
+    }
+
+    @Test func celebration_preparing_none() async {
+        let h = await harness(Self.preparingProfile(quitIn: 3))
+        #expect(h.vm.celebration == nil)
+    }
+
+    @Test func celebration_notDismissed_staysPending() async {
+        let memory = Self.freshMemory()
+        let profile = Self.quitProfile(hoursAgo: 80)
+        let first = await harness(profile, memory: memory)
+        #expect(first.vm.celebration?.milestone == .day3)
+        let second = await harness(profile, memory: memory)
+        #expect(second.vm.celebration?.milestone == .day3)
     }
 
     @Test func tick_updatesSnapshot() async {
@@ -209,7 +282,7 @@ struct HomeViewModelTests {
                 return nil
             },
             now: { Self.now }, calendar: Self.calendar,
-            onRoute: { recorder.routes.append($0) }, onProfileChange: { _ in }
+            onRoute: { recorder.routes.append($0) }, onProfileChange: { _ in }, milestones: Self.freshMemory()
         )
         #expect(vm.snapshot.daysSmokeFree == 10)
         vm.openSOS()
@@ -225,7 +298,7 @@ struct HomeViewModelTests {
             HomeViewModel(
                 profile: profile, profiles: store, journal: InMemoryStore(), catalog: Self.catalog, language: .en,
                 todayMessage: { _, _ in nil }, now: { Self.now }, calendar: Self.calendar,
-                onRoute: { _ in }, onProfileChange: { _ in }
+                onRoute: { _ in }, onProfileChange: { _ in }, milestones: Self.freshMemory()
             )
         }
         await loader.load()

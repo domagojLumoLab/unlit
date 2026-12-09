@@ -145,6 +145,7 @@
 		DB10EAF3EBAAC28AD530C065 /* ModelLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BC3517E020A30F34F34125 /* ModelLabView.swift */; };
 		DE493A450D19EE5009D7E697 /* metal-cpp-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 58A8E80093CA64B7C6DE14D8 /* metal-cpp-LICENSE.txt */; };
 		DEA450742515F3978587919D /* MemoryGatedCoachModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9FA7CE5F2E71595E322074 /* MemoryGatedCoachModel.swift */; };
+		E79DE529F0049EBA38F61D64 /* MilestoneCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDEBFDF5DDF0BC9C64876E11 /* MilestoneCelebrationView.swift */; };
 		E9F4D2A9D8F2EAD40AEB098C /* PromptBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 035F940D8FE42C52BD47D51D /* PromptBuilderTests.swift */; };
 		EA0A6A046B7B99B2CE84CD10 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37BAF82364BA94420D243921 /* PaywallView.swift */; };
 		EDF171ADCABFA4C51C791F0D /* InMemoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31FA04AF023C0ABC5F45027C /* InMemoryStore.swift */; };
@@ -303,6 +304,7 @@
 		BC89F804B8A4A2F6C3DF6735 /* RecoveryFacts.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = RecoveryFacts.json; sourceTree = "<group>"; };
 		BCC7E0572B398288CEBA55C2 /* MLXCoachModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXCoachModelTests.swift; sourceTree = "<group>"; };
 		BD2BEAD9871B038225908A1D /* BreathingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreathingViewModel.swift; sourceTree = "<group>"; };
+		BDEBFDF5DDF0BC9C64876E11 /* MilestoneCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneCelebrationView.swift; sourceTree = "<group>"; };
 		BE14048CDE93FE72CE8354D1 /* ProgressCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCalculator.swift; sourceTree = "<group>"; };
 		C04AC5E8546066D9E7902881 /* DailyTipsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyTipsTests.swift; sourceTree = "<group>"; };
 		C04E870CA8E4D6679CE5ED42 /* CoachService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachService.swift; sourceTree = "<group>"; };
@@ -503,6 +505,7 @@
 				D0DF2C1081B3BB144E4404B2 /* HomeLoader.swift */,
 				8D86E9093546632BE2FC1589 /* HomeView.swift */,
 				8A65D97549790A01C49311F9 /* HomeViewModel.swift */,
+				BDEBFDF5DDF0BC9C64876E11 /* MilestoneCelebrationView.swift */,
 				69B57016D8BCDADFE82C611F /* PreparationView.swift */,
 				8BB00FBDF56ECA855A02EB9B /* RecoveryTimelineView.swift */,
 				3CFC767798AEBE7F0F5B6FBB /* SlipSheet.swift */,
@@ -962,6 +965,7 @@
 				DEA450742515F3978587919D /* MemoryGatedCoachModel.swift in Sources */,
 				D07DAAF5D159342868ABAB52 /* MemoryProbe.swift in Sources */,
 				419B6C345A8979189BB47A71 /* Milestone.swift in Sources */,
+				E79DE529F0049EBA38F61D64 /* MilestoneCelebrationView.swift in Sources */,
 				D3BF250FD3D5F54D0749CE38 /* MilestoneNotifier.swift in Sources */,
 				177AC3D39EFE6986C8B44F3C /* ModelDownloadService.swift in Sources */,
 				A0CDB9B15AB2C3FC5B111C47 /* ModelDownloadView.swift in Sources */,

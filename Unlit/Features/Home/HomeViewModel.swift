@@ -33,6 +33,9 @@ final class HomeViewModel {
     private(set) var slipMessage: String?
     /// Set when saving failed; the screen shows a short notice.
     private(set) var saveFailed = false
+    /// A milestone reached and not celebrated yet. It stays until `dismissCelebration()`, so one that
+    /// was never on screen (another cover was up) is never marked as celebrated.
+    private(set) var celebration: MilestoneCelebration?
 
     var isPreparing: Bool {
         if case .preparing = profile.phase { return true }
@@ -51,6 +54,7 @@ final class HomeViewModel {
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let onRoute: (MainRoute) -> Void
     @ObservationIgnored private let onProfileChange: (QuitProfile) -> Void
+    @ObservationIgnored private let milestones: MilestoneMemory
     @ObservationIgnored private var slips: [Slip] = []
     @ObservationIgnored private var clockSubscription: AnyCancellable?
     @ObservationIgnored private var profileSubscription: AnyCancellable?
@@ -75,7 +79,8 @@ final class HomeViewModel {
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
         onRoute: @escaping (MainRoute) -> Void,
-        onProfileChange: @escaping (QuitProfile) -> Void
+        onProfileChange: @escaping (QuitProfile) -> Void,
+        milestones: MilestoneMemory
     ) {
         self.profile = profile
         self.profiles = profiles
@@ -87,6 +92,7 @@ final class HomeViewModel {
         self.calendar = calendar
         self.onRoute = onRoute
         self.onProfileChange = onProfileChange
+        self.milestones = milestones
         currentDay = calendar.startOfDay(for: now())
         snapshot = ProgressCalculator.snapshot(profile: profile, slips: [], now: now(), calendar: calendar)
         recompute(at: now())
@@ -186,6 +192,34 @@ final class HomeViewModel {
         } else {
             daysUntilQuit = nil
         }
+        updateCelebration(at: date)
+    }
+
+    // MARK: Milestones
+
+    private func updateCelebration(at date: Date) {
+        guard profile.phase == .quit, let start = profile.streakStart else {
+            celebration = nil
+            return
+        }
+        // A pending celebration from an older start (a restart meanwhile) is dropped.
+        if let pending = celebration, pending.start != start { celebration = nil }
+        guard celebration == nil else { return }
+        let reached = MilestoneSchedule.reached(from: start, now: date)
+        guard let milestone = MilestoneSchedule.toCelebrate(reached: reached, last: milestones.lastCelebrated(for: start))
+        else { return }
+        celebration = MilestoneCelebration(
+            milestone: milestone, start: start,
+            fact: catalog.fact(forHours: milestone.hours, language: language)?.text(in: language),
+            moneySaved: snapshot.moneySaved, cigarettesNotSmoked: snapshot.cigarettesNotSmoked,
+            isRepeat: MilestoneSchedule.isRepeat(profile))
+    }
+
+    /// The person closed the celebration: it is remembered for this start and does not come back.
+    func dismissCelebration() {
+        guard let shown = celebration else { return }
+        milestones.markCelebrated(shown.milestone, for: shown.start)
+        celebration = nil
     }
 
     private func persistAndAnnounce(_ profile: QuitProfile) {
