@@ -132,6 +132,22 @@ struct HomeViewModelTests {
         #expect(h.vm.celebration?.isRepeat == true)
     }
 
+    @Test func celebration_week1_noStaleFact() async {
+        let h = await harness(Self.quitProfile(hoursAgo: 170))
+        #expect(h.vm.celebration?.milestone == .week1)
+        #expect(h.vm.celebration?.fact == nil)
+    }
+
+    @Test func celebration_day1_noFactFromTheFuture() async {
+        let h = await harness(Self.quitProfile(hoursAgo: 25))
+        #expect(h.vm.celebration?.fact?.contains("After 12 hours") == true)
+    }
+
+    @Test func celebration_year1_yearFact() async {
+        let h = await harness(Self.quitProfile(hoursAgo: 8761))
+        #expect(h.vm.celebration?.fact?.contains("After 1 year") == true)
+    }
+
     @Test func celebration_preparing_none() async {
         let h = await harness(Self.preparingProfile(quitIn: 3))
         #expect(h.vm.celebration == nil)

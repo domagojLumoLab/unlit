@@ -299,8 +299,12 @@ final class MorningMessageScheduler {
             return MorningMessage(date: day, text: text, isAIGenerated: false)
         }
         let snapshot = ProgressCalculator.snapshot(profile: projected, slips: slips, now: moment, calendar: calendar)
-        // Before the first milestone there is no fact; the sentence is dropped (template and prompt).
-        let fact = catalog.fact(forHours: snapshot.hoursSmokeFree, language: language)
+        // Only a fact reached since the previous morning: the same one is not repeated for weeks. Without
+        // one the sentence is dropped (template and prompt).
+        let dayBefore = calendar.date(byAdding: .day, value: -1, to: moment) ?? moment.addingTimeInterval(-86400)
+        let fact = catalog.fact(
+            forHours: snapshot.hoursSmokeFree,
+            reachedAfter: snapshot.hoursSmokeFree - moment.timeIntervalSince(dayBefore) / 3600)
         let tip = catalog.dailyTip(dayNumber: dayNumber, triggers: triggers, beforeQuit: false, language: language)
         let task = CoachTask.morning(snapshot: snapshot, profile: projected, fact: fact, tip: tip)
         guard allowAI else {

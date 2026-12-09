@@ -102,6 +102,13 @@ struct ContentCatalog: Sendable {
         facts.last { $0.afterHours <= hours }
     }
 
+    /// The newest fact reached by `hours`, but only if it was reached after `earlier`: a fact is news once,
+    /// not every day until the next one (the facts are weeks or months apart).
+    func fact(forHours hours: Double, reachedAfter earlier: Double) -> RecoveryFact? {
+        guard let fact = facts.last(where: { $0.afterHours <= hours }), fact.afterHours > earlier else { return nil }
+        return fact
+    }
+
     /// The first fact whose milestone has not yet been reached.
     func nextFact(afterHours hours: Double) -> RecoveryFact? {
         facts.first { $0.afterHours > hours }

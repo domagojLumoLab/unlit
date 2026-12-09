@@ -294,6 +294,16 @@ struct MorningMessageSchedulerTests {
         #expect(model.lastUser?.contains("Today:") == false)
     }
 
+    /// A fact is mentioned only on the first morning after it is reached, not every day until the next.
+    @Test func fact_onlyOnTheFirstMorningAfterReachingIt() async {
+        let fresh = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-80 * 3600)), model: nil)
+        #expect(await fresh.scheduler.todayMessage(now: Self.now).text.contains("bronchial"))
+        let stale = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-12 * 86400)), model: nil)
+        let text = await stale.scheduler.todayMessage(now: Self.now).text
+        #expect(!text.contains("bronchial"), "\(text)")
+        #expect(!text.contains("{"), "\(text)")
+    }
+
     @Test func projection_eachDayUsesThatDaysSnapshot() async {
         let model = ScriptedCoachModel(tokens: aiTokens)
         // streak started exactly 3 days before today's start: today = day 3.

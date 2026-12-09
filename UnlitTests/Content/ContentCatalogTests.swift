@@ -72,6 +72,12 @@ struct ContentCatalogTests {
         #expect(fact?.text["en"]?.contains("bronchial tubes relax") == true)
     }
 
+    @Test func freshFact_onlyWhenReachedInTheWindow() {
+        #expect(catalog.fact(forHours: 94, reachedAfter: 70)?.id == "bronchi72h")
+        #expect(catalog.fact(forHours: 290, reachedAfter: 266) == nil)
+        #expect(catalog.fact(forHours: 0.1, reachedAfter: 0) == nil)
+    }
+
     @Test func fact_beforeFirstMilestone_isNil() {
         #expect(catalog.fact(forHours: 0.1, language: .en) == nil)
     }

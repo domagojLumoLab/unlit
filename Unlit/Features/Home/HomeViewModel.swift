@@ -220,9 +220,17 @@ final class HomeViewModel {
         else { return }
         celebration = MilestoneCelebration(
             milestone: milestone, start: start,
-            fact: catalog.fact(forHours: milestone.hours, language: language)?.text(in: language),
+            fact: Self.celebrationFact(for: milestone, catalog: catalog)?.text(in: language),
             moneySaved: snapshot.moneySaved, cigarettesNotSmoked: snapshot.cigarettesNotSmoked,
             isRepeat: MilestoneSchedule.isRepeat(profile))
+    }
+
+    /// A fact new since the previous milestone, so "1 week" does not repeat the 72-hour one. Twelve hours
+    /// of slack let "1 year" (8760 h) use the one-year fact (8766 h) without "24 hours" taking the 48-hour one.
+    static func celebrationFact(for milestone: Milestone, catalog: ContentCatalog) -> RecoveryFact? {
+        let slack = 12.0
+        let previous = Milestone(rawValue: milestone.rawValue - 1).map { Double($0.hours) + slack } ?? 0
+        return catalog.fact(forHours: Double(milestone.hours) + slack, reachedAfter: previous)
     }
 
     /// The person closed the celebration: it is remembered for this start and does not come back.
