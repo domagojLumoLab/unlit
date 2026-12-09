@@ -4,14 +4,24 @@ struct ModelDownloadView: View {
     let viewModel: OnboardingViewModel
 
     var body: some View {
-        OnboardingPage(
-            title: String(localized: "Getting your coach ready"),
-            subtitle: String(localized: "Your coach runs entirely on your iPhone, so it needs a one-time download of about 3.5 GB over Wi-Fi. Until it's ready, everything else works: your progress, savings, breathing exercise and ready-made support messages.")
-        ) {
-            VStack(alignment: .leading, spacing: 12) {
-                progress
+        OnboardingPage(title: title, subtitle: subtitle) {
+            switch viewModel.appleIntelligence {
+            case .ready:
+                Label(String(localized: "Your coach is ready."), systemImage: "checkmark.circle")
+                    .foregroundStyle(Theme.Colors.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .warmCard()
+            case .preparing:
+                EmptyView()
+            case .turnedOff, .unsupported:
+                VStack(alignment: .leading, spacing: 12) {
+                    progress
+                    if viewModel.appleIntelligence == .turnedOff {
+                        HintText(String(localized: "Or turn on Apple Intelligence in Settings, and you won't need this download."))
+                    }
+                }
+                .warmCard()
             }
-            .warmCard()
         } footer: {
             if viewModel.finishState == .failed {
                 // Next to the action, so it is visible at any text size, and announced.
@@ -79,8 +89,25 @@ struct ModelDownloadView: View {
         }
     }
 
+    private var title: String {
+        viewModel.appleIntelligence == .ready
+            ? String(localized: "Your coach is ready") : String(localized: "Getting your coach ready")
+    }
+
+    private var subtitle: String {
+        switch viewModel.appleIntelligence {
+        case .ready:
+            String(localized: "Your coach uses Apple Intelligence, which is already on your iPhone. Nothing to download, and everything stays on your phone.")
+        case .preparing:
+            String(localized: "Apple Intelligence is still getting ready on your iPhone. Until then your coach uses short ready-made messages. Open Unlit again once it's done.")
+        case .turnedOff, .unsupported:
+            String(localized: "Your coach runs entirely on your iPhone, so it needs a one-time download of about 3.5 GB over Wi-Fi. Until it's ready, everything else works: your progress, savings, breathing exercise and ready-made support messages.")
+        }
+    }
+
     private var continueTitle: String {
-        if case .ready = viewModel.downloadState { String(localized: "Continue") }
-        else { String(localized: "Continue without waiting") }
+        if !viewModel.appleIntelligence.offersGemmaDownload { return String(localized: "Continue") }
+        if case .ready = viewModel.downloadState { return String(localized: "Continue") }
+        return String(localized: "Continue without waiting")
     }
 }

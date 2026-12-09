@@ -45,6 +45,9 @@ final class OnboardingViewModel {
     private(set) var finishState: FinishState = .idle
 
     let availableCurrencies: [String]
+    /// Read once at launch. `.ready` and `.preparing`: Apple's model runs the coach (now or after the next
+    /// launch), so the Gemma download is never started and the model step explains that instead.
+    let appleIntelligence: AppleIntelligenceStatus
 
     // MARK: Dependencies
 
@@ -69,6 +72,7 @@ final class OnboardingViewModel {
         finishOnboarding: @escaping Finisher,
         subscriptions: any Subscribing = UnlockedSubscriptions(),
         makePaywall: ((@escaping @MainActor () -> Void) -> PaywallViewModel)? = nil,
+        appleIntelligence: AppleIntelligenceStatus = .unsupported,
         currencyCode: String = Locale.current.currency?.identifier ?? "EUR",
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current
@@ -79,6 +83,7 @@ final class OnboardingViewModel {
         self.finisher = finishOnboarding
         self.subscriptions = subscriptions
         self.makePaywall = makePaywall
+        self.appleIntelligence = appleIntelligence
         self.now = now
         self.calendar = calendar
         currency = currencyCode
@@ -285,13 +290,16 @@ final class OnboardingViewModel {
     // MARK: Download
 
     private func startDownloadIfNeeded() {
-        guard !downloadStarted else { return }
+        guard appleIntelligence.offersGemmaDownload, !downloadStarted else { return }
         downloadStarted = true
         download.start()
     }
 
     /// `start()` is a no-op while downloading or when ready, so this is safe to call again.
-    func retryDownload() { download.start() }
+    func retryDownload() {
+        guard appleIntelligence.offersGemmaDownload else { return }
+        download.start()
+    }
 
     // MARK: Finish
 

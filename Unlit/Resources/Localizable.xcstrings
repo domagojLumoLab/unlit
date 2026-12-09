@@ -957,6 +957,34 @@
         }
       }
     },
+    "Apple Intelligence is still getting ready on your iPhone. Until then your coach uses short ready-made messages. Open Unlit again once it's done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird auf deinem iPhone noch vorbereitet. Bis dahin nutzt dein Coach kurze vorbereitete Nachrichten. Öffne Unlit erneut, sobald es fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando en tu iPhone. Hasta entonces, tu coach usa mensajes breves ya preparados. Vuelve a abrir Unlit cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence est encore en préparation sur ton iPhone. En attendant, ton coach utilise de courts messages tout prêts. Rouvre Unlit une fois que c'est terminé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence si sta ancora preparando sul tuo iPhone. Fino ad allora il tuo coach usa brevi messaggi già pronti. Riapri Unlit quando è pronto."
+          }
+        }
+      }
+    },
     "Between 1 and 100 a day, 1 to 50 in a pack, and a price above zero." : {
       "localizations" : {
         "de" : {
@@ -2549,6 +2577,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre un aiuto per la voglia di fumare"
+          }
+        }
+      }
+    },
+    "Or turn on Apple Intelligence in Settings, and you won't need this download." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder schalte Apple Intelligence in den Einstellungen ein, dann brauchst du diesen Download nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O activa Apple Intelligence en Ajustes y no necesitarás esta descarga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou active Apple Intelligence dans Réglages, et tu n'auras pas besoin de ce téléchargement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppure attiva Apple Intelligence in Impostazioni e non ti servirà questo download."
           }
         }
       }
@@ -4149,6 +4205,34 @@
         }
       }
     },
+    "Your coach is ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Coach ist bereit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu coach está listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton coach est prêt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo coach è pronto"
+          }
+        }
+      }
+    },
     "Your coach is ready." : {
       "localizations" : {
         "de" : {
@@ -4201,6 +4285,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il tuo coach funziona interamente sul tuo iPhone, quindi richiede un download una tantum di circa 3,5 GB tramite Wi-Fi. Nel frattempo tutto il resto funziona: i tuoi progressi, i tuoi risparmi, l'esercizio di respirazione e messaggi di supporto già pronti."
+          }
+        }
+      }
+    },
+    "Your coach uses Apple Intelligence, which is already on your iPhone. Nothing to download, and everything stays on your phone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Coach nutzt Apple Intelligence, das schon auf deinem iPhone ist. Nichts herunterzuladen, und alles bleibt auf deinem Handy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu coach usa Apple Intelligence, que ya está en tu iPhone. No hay nada que descargar y todo se queda en tu móvil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton coach utilise Apple Intelligence, déjà présent sur ton iPhone. Rien à télécharger, et tout reste sur ton téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo coach usa Apple Intelligence, che è già sul tuo iPhone. Niente da scaricare, e tutto resta sul tuo telefono."
           }
         }
       }

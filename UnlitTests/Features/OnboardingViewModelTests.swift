@@ -29,10 +29,12 @@ struct OnboardingViewModelTests {
     }
 
     func harness(
-        authorized: Bool = true, profiles: (any ProfileStore)? = nil, downloader: FakeModelDownloader = FakeModelDownloader()
+        authorized: Bool = true, profiles: (any ProfileStore)? = nil, downloader: FakeModelDownloader = FakeModelDownloader(),
+        appleIntelligence: AppleIntelligenceStatus = .unsupported
     ) -> Harness {
         let center = FakeNotificationCenter(authorized: authorized)
-        let environment = AppEnvironment.test(center: center, downloader: downloader, profiles: profiles)
+        let environment = AppEnvironment.test(
+            center: center, downloader: downloader, profiles: profiles, appleIntelligence: appleIntelligence)
         return Harness(app: AppCoordinator(environment: environment), environment: environment, center: center, downloader: downloader)
     }
 
@@ -229,6 +231,44 @@ struct OnboardingViewModelTests {
         validReasons(vm)
         await vm.finish()
         #expect(try #require(try await h.environment.profiles.load()).triggers.isEmpty)
+    }
+
+    // MARK: Apple Intelligence
+
+    /// Walks to the notifications step and asks for permission, the two places the download starts.
+    private func walkToNotifications(_ h: Harness) async {
+        let vm = h.viewModel
+        vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
+        vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
+        validReasons(vm)
+        for step: OnboardingStep in [.phase, .quitDate, .smokingHabits, .reasons, .triggers] { vm.next(from: step) }
+        await vm.requestNotifications()
+        vm.retryDownload()
+    }
+
+    @Test func appleReady_flow_neverStartsDownload() async {
+        let h = harness(appleIntelligence: .ready)
+        await walkToNotifications(h)
+        #expect(h.app.onboarding.path.last == .notifications)
+        #expect(h.downloader.startCalls == 0)
+        #expect(h.viewModel.appleIntelligence == .ready)
+    }
+
+    @Test func applePreparing_flow_neverStartsDownload() async {
+        let h = harness(appleIntelligence: .preparing)
+        await walkToNotifications(h)
+        #expect(h.downloader.startCalls == 0)
+    }
+
+    @Test func appleTurnedOff_flow_startsDownload() async {
+        let h = harness(appleIntelligence: .turnedOff)
+        await walkToNotifications(h)
+        #expect(h.downloader.startCalls >= 1)
+    }
+
+    @Test func appleReady_modelStep_canContinue() {
+        let h = harness(appleIntelligence: .ready)
+        #expect(h.viewModel.canContinue(from: .modelDownload))
     }
 
     @Test func requestNotifications_startsDownloadOnce() async {

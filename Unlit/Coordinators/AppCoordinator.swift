@@ -208,7 +208,8 @@ final class AppCoordinator {
         finishOnboarding: { [weak self] profile in await self?.finishOnboarding(profile) ?? false },
         subscriptions: environment.subscriptions,
         // The coordinator owns this view model, so it always outlives it.
-        makePaywall: { [unowned self] onUnlocked in self.makePaywallViewModel(onUnlocked: onUnlocked) }
+        makePaywall: { [unowned self] onUnlocked in self.makePaywallViewModel(onUnlocked: onUnlocked) },
+        appleIntelligence: environment.appleIntelligence
     )
 
     /// The locked screen's paywall, made fresh on every `lock()`. Unlocking needs no callback:
