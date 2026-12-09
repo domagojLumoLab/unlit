@@ -28,9 +28,6 @@ struct HomeView: View {
                 if let fact = viewModel.nextFact, !viewModel.isPreparing {
                     nextMilestone(fact)
                 }
-                if !viewModel.isPreparing {
-                    milestonesCard
-                }
                 if viewModel.saveFailed {
                     Text("Something could not be saved. Please try again.")
                         .font(.footnote)
@@ -49,6 +46,9 @@ struct HomeView: View {
                         Text("I smoked")
                     }
                     .buttonStyle(WarmSecondaryButtonStyle())
+                    // Below the SOS and slip buttons, which must stay within reach.
+                    milestonesCard
+                        .padding(.top, Theme.Spacing.s)
                 }
             }
             .padding(Theme.Spacing.screen)

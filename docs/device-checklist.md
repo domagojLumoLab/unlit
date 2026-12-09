@@ -120,6 +120,21 @@ Treba iPhone 15 Pro ili noviji. Simulator ovo ne može provjeriti: tamo Appleov 
 - [ ] **10.4 iPhone 14.** Svježa instalacija.
   Prolazi ako: sve kao danas, preuzimanje Gemme i SOS s Gemmom.
 
+## 11. Prekretnice
+
+Na pravom uređaju, s dopuštenim obavijestima. Simulator je provjerio slavlje „1 week" u demo profilu, popis i prekidač.
+
+- [ ] **11.1 Obavijest u trenutku.** Novi profil s datumom prestanka danas u 10:00 (ili u Settings postavi „New quit date" na danas). Zaključaj ekran i čekaj do sutra 10:00.
+  Prolazi ako: sutra u 10:00 stigne obavijest „Your first day without a cigarette!" s tekstom „Open Unlit and take a moment to celebrate it."; dodir otvara app i pokaže slavlje.
+- [ ] **11.2 Noću se čeka jutro.** Profil čiji 24 sata padaju između 22:00 i 08:00.
+  Prolazi ako: obavijest ne stigne noću nego u 08:00.
+- [ ] **11.3 Slavlje jednom.** Nakon slavlja dodirni „Continue", ugasi app (prebaci prstom iz preklopnika) i otvori je opet.
+  Prolazi ako: slavlje se ne pojavi ponovno; „Your milestones" na Home i u Settings pokazuje dosegnute s datumom i sljedeću s preostalim vremenom.
+- [ ] **11.4 Posrtaj s novim početkom.** Relapse mode „Restart", zabilježi „I smoked", pričekaj 24 sata.
+  Prolazi ako: stare obavijesti prekretnica ne stižu; nakon 24 sata stigne nova, a slavlje ima rečenicu „Starting again is part of quitting, and this one counts."
+- [ ] **11.5 Prekidač.** Settings → Reminders → „Milestone notifications" isključi.
+  Prolazi ako: obavijesti prekretnica više ne stižu, a slavlje u appu se i dalje pojavi kad otvoriš app.
+
 ## Rezultati
 
 - Datum:
@@ -167,5 +182,10 @@ Treba iPhone 15 Pro ili noviji. Simulator ovo ne može provjeriti: tamo Appleov 
 | 10.3 Apple Intelligence se priprema | | |
 | 10.4 iPhone 14 | | |
 | 10.5 Appleove zaštite i kriza | | |
+| 11.1 Obavijest u trenutku | | |
+| 11.2 Noću se čeka jutro | | |
+| 11.3 Slavlje jednom | | |
+| 11.4 Posrtaj s novim početkom | | |
+| 11.5 Prekidač | | |
 
 Odluka: (PROLAZI / NE PROLAZI, uz razlog)
