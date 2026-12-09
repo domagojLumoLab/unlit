@@ -124,6 +124,41 @@ struct CoordinatorTests {
         #expect(center.items.isEmpty)
     }
 
+    @Test func start_schedulesMilestones_andLockRemovesThem() async throws {
+        let center = FakeNotificationCenter()
+        let subscriptions = FakeSubscriptionService(status: .active)
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, center: center, subscriptions: subscriptions),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        for _ in 0..<100 where !center.items.contains(where: { $0.id.hasPrefix("milestone-") }) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(center.items.contains { $0.id.hasPrefix("milestone-") })
+
+        subscriptions.setStatus(.inactive)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!center.items.contains { $0.id.hasPrefix("milestone-") })
+    }
+
+    @Test func profileChange_restart_reschedulesMilestones() async throws {
+        let center = FakeNotificationCenter()
+        let environment = AppEnvironment.test(profile: Self.profile, center: center)
+        let coordinator = AppCoordinator(environment: environment, scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        var restarted = Self.profile
+        let newStart = Date(timeIntervalSince1970: (Date().timeIntervalSince1970 - 3600).rounded(.down))
+        restarted.streakStart = newStart
+        restarted.savingsAccrualStart = Self.profile.streakStart
+        environment.publishProfileChange(restarted)
+        let expected = MilestoneSchedule.deliveryDate(of: .day1, from: newStart, calendar: .current)
+        func day1() -> Date? {
+            center.items.first { $0.id == "milestone-0" }.flatMap { Calendar.current.date(from: $0.at) }
+        }
+        for _ in 0..<100 where day1() != expected { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(day1() == expected)
+    }
+
     @Test func renewalWhileLocked_unlocks_andReschedules() async throws {
         let center = FakeNotificationCenter()
         let subscriptions = FakeSubscriptionService(status: .inactive)
@@ -135,7 +170,10 @@ struct CoordinatorTests {
         #expect(coordinator.flow == .locked)
 
         subscriptions.setStatus(.active)
-        for _ in 0..<100 where center.items.count < 8 { try await Task.sleep(for: .milliseconds(10)) }
+        func done() -> Bool {
+            center.items.contains { $0.id.hasPrefix("morning-") } && center.items.contains { $0.id.hasPrefix("evening-") }
+        }
+        for _ in 0..<100 where !done() { try await Task.sleep(for: .milliseconds(10)) }
         #expect(coordinator.flow == .main)
         #expect(center.items.contains { $0.id.hasPrefix("morning-") })
         #expect(center.items.contains { $0.id.hasPrefix("evening-") })

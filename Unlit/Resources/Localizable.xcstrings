@@ -2861,6 +2861,34 @@
         }
       }
     },
+    "Open Unlit and take a moment to celebrate it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Unlit und nimm dir einen Moment, um das zu feiern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Unlit y tómate un momento para celebrarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Unlit et prends un moment pour le fêter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Unlit e prenditi un momento per festeggiarlo."
+          }
+        }
+      }
+    },
     "Open iOS Settings" : {
       "localizations" : {
         "de" : {

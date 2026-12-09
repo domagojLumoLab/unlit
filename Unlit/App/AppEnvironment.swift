@@ -23,6 +23,8 @@ struct AppEnvironment {
     /// Morning and evening reminder times (Settings), and the static evening notification.
     let reminders: ReminderSettings
     let eveningReminder: EveningReminder
+    let milestoneNotifier: MilestoneNotifier
+    let milestoneMemory: MilestoneMemory
 
     /// The download service resumes a wanted download by itself once Wi-Fi is there. With Apple's model
     /// (ready or still preparing) no Gemma download is offered, so it never hears about Wi-Fi.
@@ -80,6 +82,8 @@ struct AppEnvironment {
             return subscriptions.currentStatus != .inactive
         }
         eveningReminder = EveningReminder(notifications: notifications, reminders: reminders, isEnabled: isUnlocked)
+        milestoneNotifier = MilestoneNotifier(notifications: notifications, reminders: reminders, isEnabled: isUnlocked)
+        milestoneMemory = MilestoneMemory(defaults: defaults)
         scheduler = MorningMessageScheduler(
             coach: coachService, profiles: profiles, journal: journal, messages: messages,
             notifications: notifications, catalog: catalog, language: language,

@@ -7,6 +7,7 @@ struct ReminderSettings: Sendable {
     private nonisolated(unsafe) let defaults: UserDefaults
     private static let morningKey = "ReminderSettings.morningMinutes"
     private static let eveningKey = "ReminderSettings.eveningMinutes"
+    private static let milestonesKey = "ReminderSettings.milestonesOn"
 
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
@@ -17,6 +18,11 @@ struct ReminderSettings: Sendable {
     var eveningTime: DateComponents {
         read(Self.eveningKey) ?? MorningMessageScheduler.defaultEveningTime
     }
+
+    /// Milestone notifications; on unless turned off in Settings. The in-app celebration ignores it.
+    var milestonesOn: Bool { defaults.object(forKey: Self.milestonesKey) as? Bool ?? true }
+
+    func setMilestonesOn(_ on: Bool) { defaults.set(on, forKey: Self.milestonesKey) }
 
     /// Returns `false` and stores nothing for an invalid time.
     @discardableResult

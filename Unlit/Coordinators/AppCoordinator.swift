@@ -20,6 +20,8 @@ final class AppCoordinator {
     @ObservationIgnored private let scheduleBackgroundRefresh: () -> Void
     @ObservationIgnored private var warmUp: AnyCancellable?
     @ObservationIgnored private var eveningRefresh: AnyCancellable?
+    @ObservationIgnored private var milestoneRefresh: AnyCancellable?
+    @ObservationIgnored private var milestoneTask: Task<Void, Never>?
     @ObservationIgnored private var subscriptionWatch: AnyCancellable?
     @ObservationIgnored private var lifecycle = Set<AnyCancellable>()
     @ObservationIgnored private var bound = false
@@ -83,6 +85,7 @@ final class AppCoordinator {
             let now = clock()
             Task { await scheduler.refresh(now: now) }
             Task { await evening.schedule() }
+            scheduleMilestones(profile)
         }
     }
 
@@ -93,6 +96,7 @@ final class AppCoordinator {
         environment.scheduler.bindAutoRefresh(foreground: foreground, profileChanges: environment.profileChanges)
         startModelWarmUp()
         bindEveningReminder()
+        bindMilestones()
         bindSubscription()
     }
 
@@ -124,6 +128,7 @@ final class AppCoordinator {
         Task {
             await notifications.removeAll(prefix: MorningMessageScheduler.idPrefix)
             await notifications.removeAll(prefix: EveningReminder.idPrefix)
+            await notifications.removeAll(prefix: MilestoneNotifier.idPrefix)
             await coach.unloadModel()
         }
     }
@@ -143,6 +148,7 @@ final class AppCoordinator {
         let now = clock()
         Task { await scheduler.refresh(now: now) }
         Task { await evening.schedule() }
+        Task { await self.scheduleMilestonesFromStore() }
     }
 
     /// iOS refuses GPU work in the background. On background: every model run, the warm-up and the
@@ -195,8 +201,45 @@ final class AppCoordinator {
             Task { @MainActor in
                 guard let self, self.flow == .main else { return }
                 await self.environment.eveningReminder.schedule()
+                await self.scheduleMilestonesFromStore()
             }
         }
+    }
+
+    /// Milestone notifications follow the milestone start: a restart or a new quit date replaces them.
+    private func bindMilestones() {
+        // Combine ↔ async: profile changes are a long-lived stream; scheduling suspends on the
+        // notification centre, so each change hops into a task. The environment publishes on the main actor.
+        milestoneRefresh = environment.profileChanges.sink { [weak self] profile in
+            MainActor.assumeIsolated {
+                guard let self, self.flow == .main else { return }
+                self.scheduleMilestones(profile)
+            }
+        }
+    }
+
+    /// Each scheduling removes and re-adds every milestone request, so two must never interleave (an
+    /// older start's requests could outlive a restart). They run one after another, the newest last.
+    @discardableResult
+    private func enqueueMilestones(_ profile: @escaping @MainActor () async -> QuitProfile?) -> Task<Void, Never> {
+        let previous = milestoneTask
+        let notifier = environment.milestoneNotifier
+        let clock = clock
+        let task = Task { @MainActor in
+            await previous?.value
+            await notifier.schedule(profile: await profile(), now: clock())
+        }
+        milestoneTask = task
+        return task
+    }
+
+    private func scheduleMilestones(_ profile: QuitProfile?) {
+        enqueueMilestones { profile }
+    }
+
+    private func scheduleMilestonesFromStore() async {
+        let profiles = environment.profiles
+        await enqueueMilestones { (try? await profiles.load()) ?? nil }.value
     }
 
     /// Onboarding's view model, wired to `onboarding` (its `onFinish` calls `finishOnboarding`).
@@ -241,6 +284,7 @@ final class AppCoordinator {
         scheduleBackgroundRefresh()
         await environment.scheduler.refresh(now: clock())
         await environment.eveningReminder.schedule()
+        await enqueueMilestones { profile }.value
         return true
     }
 
