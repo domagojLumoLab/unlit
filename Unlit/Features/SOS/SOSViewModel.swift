@@ -66,7 +66,7 @@ final class SOSViewModel {
         catalog: ContentCatalog,
         regionCode: String?,
         language: AppLanguage = .en,
-        modelState: AnyPublisher<ModelState, Never>,
+        aiAvailable: AnyPublisher<Bool, Never>,
         scheduler: S,
         announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
@@ -78,11 +78,11 @@ final class SOSViewModel {
         self.language = language
         self.onClose = onClose
         debounceInput = { $0.debounce(for: .seconds(0.3), scheduler: scheduler).eraseToAnyPublisher() }
-        // Combine ↔ async: the download state is a long-lived stream, so a subscription keeps
+        // Combine ↔ async: the coach's availability is a long-lived stream, so a subscription keeps
         // `aiAvailable` current for the whole session. The publisher emits on the main queue.
-        stateSubscription = modelState.sink { [weak self] state in
+        stateSubscription = aiAvailable.sink { [weak self] available in
             MainActor.assumeIsolated {
-                if case .ready = state { self?.aiAvailable = true } else { self?.aiAvailable = false }
+                self?.aiAvailable = available
             }
         }
     }
@@ -92,12 +92,12 @@ final class SOSViewModel {
         catalog: ContentCatalog,
         regionCode: String?,
         language: AppLanguage = .en,
-        modelState: AnyPublisher<ModelState, Never>,
+        aiAvailable: AnyPublisher<Bool, Never>,
         announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
         self.init(
-            coach: coach, catalog: catalog, regionCode: regionCode, language: language, modelState: modelState,
+            coach: coach, catalog: catalog, regionCode: regionCode, language: language, aiAvailable: aiAvailable,
             scheduler: DispatchQueue.main, announcer: announcer, onClose: onClose)
     }
 

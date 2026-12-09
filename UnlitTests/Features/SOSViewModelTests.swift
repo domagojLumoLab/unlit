@@ -33,7 +33,7 @@ struct SOSViewModelTests {
         let closed = Closed()
         let announced = Announced()
         let vm = SOSViewModel(
-            coach: service, catalog: catalog, regionCode: regionCode, modelState: subject.eraseToAnyPublisher(),
+            coach: service, catalog: catalog, regionCode: regionCode, aiAvailable: subject.map { if case .ready = $0 { true } else { false } }.eraseToAnyPublisher(),
             scheduler: ImmediateScheduler.shared, announcer: { announced.texts.append($0) },
             onClose: { closed.count += 1 })
         return Harness(vm: vm, model: model, service: service, state: subject, closed: closed, announced: announced)
@@ -317,7 +317,7 @@ struct SOSViewModelTests {
             crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
         let vm = SOSViewModel(
             coach: service, catalog: Self.catalog, regionCode: "DE",
-            modelState: Just(ModelState.notDownloaded).eraseToAnyPublisher(), onClose: {})
+            aiAvailable: Just(false).eraseToAnyPublisher(), onClose: {})
         let input = PassthroughSubject<String, Never>()
         vm.bindInput(input.eraseToAnyPublisher())
         input.send("I")

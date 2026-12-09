@@ -462,6 +462,34 @@ struct CoordinatorTests {
         #expect(downloader.resumeCalls == 0)
     }
 
+    /// SOS and check-in show the "short tips only" note and skip the AI unless the coach's model is there.
+    @Test func appleReady_coachAvailable_withoutAnyDownload() {
+        let environment = AppEnvironment.test(downloader: FakeModelDownloader(.notDownloaded), appleIntelligence: .ready)
+        var values: [Bool] = []
+        let subscription = environment.coachAvailable.sink { values.append($0) }
+        #expect(values == [true])
+        subscription.cancel()
+    }
+
+    @Test func appleUnsupported_coachAvailable_followsTheDownload() {
+        let downloader = FakeModelDownloader(.notDownloaded)
+        let environment = AppEnvironment.test(downloader: downloader, appleIntelligence: .unsupported)
+        var values: [Bool] = []
+        let subscription = environment.coachAvailable.sink { values.append($0) }
+        downloader.subject.send(.ready(URL(filePath: "/tmp/m")))
+        #expect(values == [false, true])
+        subscription.cancel()
+    }
+
+    @Test func applePreparing_coachNotAvailable_evenWithGemmaOnDisk() {
+        let environment = AppEnvironment.test(
+            downloader: FakeModelDownloader(.ready(URL(filePath: "/tmp/m"))), appleIntelligence: .preparing)
+        var values: [Bool] = []
+        let subscription = environment.coachAvailable.sink { values.append($0) }
+        #expect(values == [false])
+        subscription.cancel()
+    }
+
     @Test func appleTurnedOff_launch_behavesAsToday() async throws {
         let downloader = FakeModelDownloader(.waitingForWiFi)
         let coordinator = AppCoordinator(

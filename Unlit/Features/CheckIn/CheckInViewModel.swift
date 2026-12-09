@@ -86,7 +86,7 @@ final class CheckInViewModel {
         catalog: ContentCatalog,
         regionCode: String?,
         language: AppLanguage = .en,
-        modelState: AnyPublisher<ModelState, Never>,
+        aiAvailable: AnyPublisher<Bool, Never>,
         scheduler: S,
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
@@ -102,11 +102,11 @@ final class CheckInViewModel {
         self.calendar = calendar
         self.announcer = announcer
         debounceInput = { $0.debounce(for: .seconds(0.3), scheduler: scheduler).eraseToAnyPublisher() }
-        // Combine ↔ async: the download state is a long-lived stream, so a subscription keeps
+        // Combine ↔ async: the coach's availability is a long-lived stream, so a subscription keeps
         // `aiAvailable` current for the whole session. The publisher emits on the main queue.
-        stateSubscription = modelState.sink { [weak self] state in
+        stateSubscription = aiAvailable.sink { [weak self] available in
             MainActor.assumeIsolated {
-                if case .ready = state { self?.aiAvailable = true } else { self?.aiAvailable = false }
+                self?.aiAvailable = available
             }
         }
     }
@@ -118,14 +118,14 @@ final class CheckInViewModel {
         catalog: ContentCatalog,
         regionCode: String?,
         language: AppLanguage = .en,
-        modelState: AnyPublisher<ModelState, Never>,
+        aiAvailable: AnyPublisher<Bool, Never>,
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
         announcer: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.init(
             coach: coach, profiles: profiles, journal: journal, catalog: catalog, regionCode: regionCode,
-            language: language, modelState: modelState, scheduler: DispatchQueue.main, now: now, calendar: calendar,
+            language: language, aiAvailable: aiAvailable, scheduler: DispatchQueue.main, now: now, calendar: calendar,
             announcer: announcer)
     }
 

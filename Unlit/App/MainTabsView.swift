@@ -16,10 +16,11 @@ struct MainTabsView: View {
         let regionCode = Locale.current.region?.identifier
         // The download state publishes from the main actor; the view models expect the main queue.
         let modelState = environment.modelDownload.state.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+        let coachAvailable = environment.coachAvailable.receive(on: DispatchQueue.main).eraseToAnyPublisher()
         _checkIn = State(initialValue: CheckInViewModel(
             coach: environment.coachService, profiles: environment.profiles, journal: environment.journal,
             catalog: environment.catalog, regionCode: regionCode, language: environment.language,
-            modelState: modelState, announcer: SOSView.announce
+            aiAvailable: coachAvailable, announcer: SOSView.announce
         ))
         let scheduler = environment.scheduler
         _settings = State(initialValue: SettingsViewModel(
@@ -148,7 +149,7 @@ private struct SOSSession: View {
         _viewModel = State(initialValue: SOSViewModel(
             coach: environment.coachService, catalog: environment.catalog,
             regionCode: Locale.current.region?.identifier, language: environment.language,
-            modelState: environment.modelDownload.state.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
+            aiAvailable: environment.coachAvailable.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
             announcer: SOSView.announce, onClose: onClose
         ))
     }

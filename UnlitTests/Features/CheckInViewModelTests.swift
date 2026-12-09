@@ -37,7 +37,7 @@ struct CheckInViewModelTests {
         let announced = Announced()
         let vm = CheckInViewModel(
             coach: service, profiles: store, journal: store, catalog: catalog, regionCode: "DE",
-            modelState: subject.eraseToAnyPublisher(), scheduler: ImmediateScheduler.shared,
+            aiAvailable: subject.map { if case .ready = $0 { true } else { false } }.eraseToAnyPublisher(), scheduler: ImmediateScheduler.shared,
             now: { clock.now }, calendar: calendar, announcer: { announced.texts.append($0) })
         return Harness(vm: vm, store: store, model: model, state: subject, clock: clock, announced: announced)
     }
@@ -151,7 +151,7 @@ struct CheckInViewModelTests {
         // Default scheduler: the real 0.3 s debounce.
         let vm = CheckInViewModel(
             coach: service, profiles: store, journal: store, catalog: Self.catalog, regionCode: "DE",
-            modelState: Just(ModelState.notDownloaded).eraseToAnyPublisher())
+            aiAvailable: Just(false).eraseToAnyPublisher())
         let keystrokes = PassthroughSubject<String, Never>()
         vm.bindInput(keystrokes.eraseToAnyPublisher())
         keystrokes.send("a")
@@ -328,7 +328,7 @@ struct CheckInViewModelTests {
             crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
         let vm = CheckInViewModel(
             coach: service, profiles: store, journal: FailingCheckInJournal(), catalog: Self.catalog, regionCode: "DE",
-            modelState: Just(ModelState.notDownloaded).eraseToAnyPublisher(), scheduler: ImmediateScheduler.shared,
+            aiAvailable: Just(false).eraseToAnyPublisher(), scheduler: ImmediateScheduler.shared,
             now: { Self.now }, calendar: Self.calendar)
         #expect(!(await vm.submit("Hello")))
         #expect(vm.saveFailed)

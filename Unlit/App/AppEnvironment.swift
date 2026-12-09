@@ -24,6 +24,18 @@ struct AppEnvironment {
     let reminders: ReminderSettings
     let eveningReminder: EveningReminder
 
+    /// Whether the coach's model can answer (SOS and check-in show the "short tips only" note without it).
+    /// Apple's model is there from launch; Gemma once its download is complete. `.preparing` stays false
+    /// for this run even with old Gemma files on disk: the coach was built for Apple's model at launch.
+    var coachAvailable: AnyPublisher<Bool, Never> {
+        switch appleIntelligence {
+        case .ready: Just(true).eraseToAnyPublisher()
+        case .preparing: Just(false).eraseToAnyPublisher()
+        case .turnedOff, .unsupported:
+            modelDownload.state.map { if case .ready = $0 { true } else { false } }.eraseToAnyPublisher()
+        }
+    }
+
     /// Profile changes (onboarding, settings, slips) that the scheduler reacts to.
     private let profileChangeSubject = PassthroughSubject<QuitProfile, Never>()
     var profileChanges: AnyPublisher<QuitProfile, Never> { profileChangeSubject.eraseToAnyPublisher() }
