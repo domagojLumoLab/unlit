@@ -105,6 +105,19 @@ Priprema: gumb „I smoked" na Home vidi se tek kad je datum prestanka danas ili
 - [ ] **9.1 Licenca.** Settings → „About".
   Prolazi ako: piše „This app uses the Gemma model by Google, licensed under Apache 2.0" i ispod se vidi cijeli tekst licence.
 
+## 10. Apple Intelligence
+
+Treba iPhone 15 Pro ili noviji. Simulator ovo ne može provjeriti: tamo Appleov sigurnosni model javlja grešku (`promptTemplateNotFound`) i coach uvijek vraća gotove poruke.
+
+- [ ] **10.1 Apple Intelligence uključen.** Svježa instalacija, Apple Intelligence uključen i spreman.
+  Prolazi ako: onboarding pokaže „Your coach is ready" bez preuzimanja, Settings → Coach model kaže „Uses Apple Intelligence on this device.", a SOS poruka dobije pravi odgovor koji se ispisuje postupno (ne gotova poruka iz `FallbackReplies.json`) i nema napomene „Short tips only".
+- [ ] **10.2 Apple Intelligence isključen.** Isti uređaj, Apple Intelligence isključen u Postavkama, svježa instalacija.
+  Prolazi ako: onboarding nudi preuzimanje Gemme (3,5 GB) uz napomenu „Or turn on Apple Intelligence in Settings, and you won't need this download."
+- [ ] **10.3 Apple Intelligence se još priprema.** Odmah nakon uključivanja, dok se Appleov model još skida.
+  Prolazi ako: onboarding ne nudi preuzimanje i ne zapne; SOS daje kratke gotove poruke; Settings kaže „Apple Intelligence is still getting ready."
+- [ ] **10.4 iPhone 14.** Svježa instalacija.
+  Prolazi ako: sve kao danas, preuzimanje Gemme i SOS s Gemmom.
+
 ## Rezultati
 
 - Datum:
@@ -147,5 +160,9 @@ Priprema: gumb „I smoked" na Home vidi se tek kad je datum prestanka danas ili
 | 8.4 ES | | |
 | 8.5 IT | | |
 | 9.1 Licenca | | |
+| 10.1 Apple Intelligence uključen | | |
+| 10.2 Apple Intelligence isključen | | |
+| 10.3 Apple Intelligence se priprema | | |
+| 10.4 iPhone 14 | | |
 
 Odluka: (PROLAZI / NE PROLAZI, uz razlog)
