@@ -72,9 +72,9 @@ struct MainTabsView: View {
         }
         .task { await makeHome() }
         // Over every tab, below the SOS cover: a celebration that comes while SOS is open waits there,
-        // not dismissed, until SOS closes.
+        // not dismissed, until SOS closes. While a slip is being logged it is held back entirely.
         .overlay {
-            if let home, let celebration = home.celebration {
+            if let home, let celebration = home.celebration, coordinator.canCelebrate {
                 MilestoneCelebrationView(
                     celebration: celebration, currencyCode: home.profile.currencyCode,
                     onContinue: { withAnimation { home.dismissCelebration() } })

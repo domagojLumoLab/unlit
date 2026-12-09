@@ -37,6 +37,15 @@ struct MilestoneNotifierTests {
         #expect(center.items.map(\.id).sorted() == ["milestone-3", "milestone-4", "milestone-5", "milestone-6", "milestone-7"])
     }
 
+    /// A milestone already passed (celebrated in the app) gets no notification, even one moved to 08:00.
+    @Test func schedule_passedAtNight_noLateNotification() async {
+        let center = FakeNotificationCenter()
+        let start = MilestoneTests.date(2025, 12, 1, 0)
+        let now = start.addingTimeInterval(8760 * 3600 + 7 * 3600)
+        await Self.notifier(center: center).schedule(profile: Self.profile(start: start), now: now)
+        #expect(center.items.isEmpty)
+    }
+
     @Test func schedule_quitTwoYearsAgo_addsNone() async {
         let center = FakeNotificationCenter()
         let now = Self.start.addingTimeInterval(2 * 365 * 24 * 3600)

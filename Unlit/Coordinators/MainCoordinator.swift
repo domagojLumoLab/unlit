@@ -32,5 +32,10 @@ final class MainCoordinator {
         }
     }
 
+    /// False while a slip is being logged on any tab: a celebration waits until it is closed.
+    var canCelebrate: Bool {
+        ![homePath, checkInPath, settingsPath].contains { $0.contains(.slip) }
+    }
+
     func dismiss() { sheet = nil }
 }

@@ -408,6 +408,17 @@ struct CoordinatorTests {
         #expect(finished == 1)
     }
 
+    @Test func main_slipOpen_holdsCelebration() {
+        let coordinator = MainCoordinator()
+        #expect(coordinator.canCelebrate)
+        coordinator.show(.slip)
+        #expect(!coordinator.canCelebrate)
+        coordinator.tab = .settings
+        #expect(!coordinator.canCelebrate)
+        coordinator.homePath = []
+        #expect(coordinator.canCelebrate)
+    }
+
     @Test func main_showSOS_setsSheet() {
         let coordinator = MainCoordinator()
         coordinator.show(.sos)

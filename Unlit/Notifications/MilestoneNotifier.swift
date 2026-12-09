@@ -27,7 +27,9 @@ struct MilestoneNotifier: Sendable {
         let body = String(localized: "Open Unlit and take a moment to celebrate it.")
         for milestone in Milestone.allCases {
             let delivery = MilestoneSchedule.deliveryDate(of: milestone, from: start, calendar: calendar)
-            guard delivery > now else { continue }
+            // A milestone already passed is celebrated in the app (this runs only while it is open), so a
+            // night one moved to 08:00 must not arrive afterwards.
+            guard MilestoneSchedule.date(of: milestone, from: start) > now, delivery > now else { continue }
             let at = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: delivery)
             do {
                 try await notifications.add(
