@@ -32,7 +32,8 @@ extension AppEnvironment {
         model: ScriptedCoachModel = ScriptedCoachModel(tokens: ["ok"]),
         downloader: FakeModelDownloader = FakeModelDownloader(),
         profiles: (any ProfileStore)? = nil,
-        subscriptions: any Subscribing = FakeSubscriptionService()
+        subscriptions: any Subscribing = FakeSubscriptionService(),
+        appleIntelligence: AppleIntelligenceStatus = .unsupported
     ) -> AppEnvironment {
         let store = InMemoryStore(profile: profile)
         let catalog = ContentCatalog()
@@ -43,7 +44,7 @@ extension AppEnvironment {
         return AppEnvironment(
             profiles: profiles ?? store, journal: store, messages: store, notifications: center,
             catalog: catalog, language: .en, coachService: coach, modelDownload: downloader,
-            subscriptions: subscriptions, defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
+            subscriptions: subscriptions, appleIntelligence: appleIntelligence, defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
             debounceInterval: .milliseconds(10)
         )
     }
@@ -417,6 +418,56 @@ struct CoordinatorTests {
         #expect(model.loadCalls == 0)
         downloader.subject.send(.ready(URL(filePath: "/tmp/m")))
         try await waitUntil { model.loadCalls == 1 }
+    }
+
+    // MARK: Apple Intelligence
+
+    @Test func appleReady_launch_warmsUpWithoutDownloadState() async throws {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let downloader = FakeModelDownloader(.notDownloaded)
+        let foreground = PassthroughSubject<Void, Never>()
+        let coordinator = AppCoordinator(
+            environment: .test(model: model, downloader: downloader, appleIntelligence: .ready),
+            scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
+        await coordinator.start()
+        try await waitUntil { model.loadCalls == 1 }
+        foreground.send()
+        #expect(downloader.resumeCalls == 0)
+    }
+
+    @Test func appleReady_locked_noWarmUp() async throws {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let downloader = FakeModelDownloader()
+        let coordinator = AppCoordinator(
+            environment: .test(
+                profile: Self.profile, model: model, downloader: downloader,
+                subscriptions: FakeSubscriptionService(status: .inactive), appleIntelligence: .ready),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(coordinator.flow == .locked)
+        #expect(model.loadCalls == 0)
+        #expect(downloader.resumeCalls == 0)
+    }
+
+    @Test func applePreparing_launch_noWarmUp_noResume() async throws {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let downloader = FakeModelDownloader(.ready(URL(filePath: "/tmp/m")))
+        let coordinator = AppCoordinator(
+            environment: .test(model: model, downloader: downloader, appleIntelligence: .preparing),
+            scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.loadCalls == 0)
+        #expect(downloader.resumeCalls == 0)
+    }
+
+    @Test func appleTurnedOff_launch_behavesAsToday() async throws {
+        let downloader = FakeModelDownloader(.waitingForWiFi)
+        let coordinator = AppCoordinator(
+            environment: .test(downloader: downloader, appleIntelligence: .turnedOff), scheduleBackgroundRefresh: {})
+        await coordinator.start()
+        #expect(downloader.resumeCalls == 1)
     }
 
     private func waitUntil(_ condition: () -> Bool) async throws {

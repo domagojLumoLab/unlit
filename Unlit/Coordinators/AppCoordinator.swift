@@ -73,7 +73,7 @@ final class AppCoordinator {
             return
         }
         // A download the person started (onboarding, Settings) and did not cancel picks up again.
-        environment.modelDownload.resumeIfNeeded()
+        resumeModelDownload()
         flow = profile == nil ? .onboarding : .main
         // Notification permission and the first refresh wait for the end of onboarding.
         if profile != nil {
@@ -135,7 +135,7 @@ final class AppCoordinator {
         if !isInBackground() {
             environment.coachService.resume()
             startModelWarmUp()
-            environment.modelDownload.resumeIfNeeded()
+            resumeModelDownload()
         }
         scheduleBackgroundRefresh()
         let scheduler = environment.scheduler
@@ -179,7 +179,7 @@ final class AppCoordinator {
                     guard self?.flow != .locked else { return }
                     coach.resume()
                     self?.startModelWarmUp()
-                    self?.environment.modelDownload.resumeIfNeeded()
+                    self?.resumeModelDownload()
                 }
             },
         ]
@@ -243,10 +243,29 @@ final class AppCoordinator {
         return true
     }
 
+    /// Picks up a Gemma download the person started and did not cancel, only where Gemma runs the coach:
+    /// with Apple's model ready or getting ready, an old download is left as it is.
+    private func resumeModelDownload() {
+        guard environment.appleIntelligence.offersGemmaDownload else { return }
+        environment.modelDownload.resumeIfNeeded()
+    }
+
     /// Warms the model up in the background as soon as it is on disk (at launch when it already
     /// is), so the first SOS reply is fast. Without a ready model the app simply works without AI.
     private func startModelWarmUp() {
         let coach = environment.coachService
+        switch environment.appleIntelligence {
+        case .ready:
+            // Apple's model is already on the phone: no download to wait for.
+            guard environment.subscriptions.currentStatus != .inactive else { return }
+            Task(priority: .utility) { await coach.prepare() }
+            return
+        case .preparing:
+            // The coach uses templates until the next launch (`AppEnvironment.live()` picks the model once).
+            return
+        case .turnedOff, .unsupported:
+            break
+        }
         // Combine ↔ async: the download state is a long-lived stream (it replays `.ready` at
         // launch and emits it later when a download finishes); the first `.ready` hops into async
         // because `prepare()` suspends on the model load.
