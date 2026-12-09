@@ -1,0 +1,114 @@
+import Foundation
+import Testing
+@testable import Unlit
+
+struct MilestoneTests {
+    static let calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Zagreb")!
+        return c
+    }()
+
+    static func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    static func profile(phase: QuitPhase = .quit, streakStart: Date?, accrual: Date? = nil) -> QuitProfile {
+        QuitProfile(
+            phase: phase, streakStart: streakStart, cigarettesPerDay: 20, cigarettesPerPack: 20, packPrice: 7,
+            currencyCode: "EUR", savingsAccrualStart: accrual)
+    }
+
+    // MARK: Milestones
+
+    @Test func hours_matchTheSpec() {
+        #expect(Milestone.allCases.map(\.hours) == [24, 72, 168, 336, 720, 2160, 4320, 8760])
+    }
+
+    @Test func start_quit_isStreakStart() {
+        let start = Self.date(2026, 12, 1, 10)
+        #expect(MilestoneSchedule.start(of: Self.profile(streakStart: start)) == start)
+    }
+
+    @Test func start_preparing_isQuitDate() {
+        let quit = Self.date(2026, 12, 20, 0)
+        #expect(MilestoneSchedule.start(of: Self.profile(phase: .preparing(quitDate: quit), streakStart: nil)) == quit)
+    }
+
+    @Test func start_quitWithoutStreak_isNil() {
+        #expect(MilestoneSchedule.start(of: Self.profile(streakStart: nil)) == nil)
+    }
+
+    @Test func reached_after73Hours_isDay1AndDay3() {
+        let start = Self.date(2026, 12, 1, 10)
+        let now = start.addingTimeInterval(73 * 3600)
+        #expect(MilestoneSchedule.reached(from: start, now: now) == [.day1, .day3])
+    }
+
+    @Test func reached_beforeStart_isEmpty() {
+        let start = Self.date(2026, 12, 1, 10)
+        #expect(MilestoneSchedule.reached(from: start, now: start.addingTimeInterval(-3600)).isEmpty)
+    }
+
+    // MARK: Delivery
+
+    @Test func deliveryDate_daytime_isTheMoment() {
+        let start = Self.date(2026, 12, 1, 10)
+        #expect(MilestoneSchedule.deliveryDate(of: .day1, from: start, calendar: Self.calendar) == Self.date(2026, 12, 2, 10))
+    }
+
+    @Test func deliveryDate_lateEvening_movesToNextMorning() {
+        let start = Self.date(2026, 12, 1, 23, 30)
+        #expect(MilestoneSchedule.deliveryDate(of: .day1, from: start, calendar: Self.calendar) == Self.date(2026, 12, 3, 8))
+    }
+
+    @Test func deliveryDate_earlyMorning_movesToSameMorning() {
+        let start = Self.date(2026, 12, 1, 3)
+        #expect(MilestoneSchedule.deliveryDate(of: .day1, from: start, calendar: Self.calendar) == Self.date(2026, 12, 2, 8))
+    }
+
+    @Test func deliveryDate_exactly0800_staysAndExactly2200_moves() {
+        let eight = Self.date(2026, 12, 1, 8)
+        #expect(MilestoneSchedule.deliveryDate(of: .day1, from: eight, calendar: Self.calendar) == Self.date(2026, 12, 2, 8))
+        let ten = Self.date(2026, 12, 1, 22)
+        #expect(MilestoneSchedule.deliveryDate(of: .day1, from: ten, calendar: Self.calendar) == Self.date(2026, 12, 3, 8))
+    }
+
+    // MARK: Celebrating
+
+    @Test func toCelebrate_severalPassed_isNewest() {
+        #expect(MilestoneSchedule.toCelebrate(reached: [.day1, .day3, .week1], last: .day1) == .week1)
+    }
+
+    @Test func toCelebrate_nothingCelebratedYet_isNewest() {
+        #expect(MilestoneSchedule.toCelebrate(reached: [.day1, .day3], last: nil) == .day3)
+    }
+
+    @Test func toCelebrate_nothingNew_isNil() {
+        #expect(MilestoneSchedule.toCelebrate(reached: [.day1, .day3], last: .day3) == nil)
+        #expect(MilestoneSchedule.toCelebrate(reached: [], last: nil) == nil)
+    }
+
+    @Test func memory_otherStart_readsNil() {
+        let memory = MilestoneMemory(defaults: UserDefaults(suiteName: "milestone-tests-\(UUID().uuidString)")!)
+        let a = Self.date(2026, 12, 1, 10)
+        let b = Self.date(2026, 12, 5, 10)
+        memory.markCelebrated(.day3, for: a)
+        #expect(memory.lastCelebrated(for: b) == nil)
+        #expect(memory.lastCelebrated(for: a) == .day3)
+    }
+
+    @Test func isRepeat_afterRestart_true() {
+        let accrual = Self.date(2026, 11, 1, 10)
+        #expect(MilestoneSchedule.isRepeat(Self.profile(streakStart: Self.date(2026, 12, 1, 10), accrual: accrual)))
+    }
+
+    @Test func isRepeat_freshQuit_false() {
+        let start = Self.date(2026, 12, 1, 10)
+        #expect(!MilestoneSchedule.isRepeat(Self.profile(streakStart: start, accrual: start)))
+    }
+
+    @Test func isRepeat_nilAccrual_false() {
+        #expect(!MilestoneSchedule.isRepeat(Self.profile(streakStart: Self.date(2026, 12, 1, 10), accrual: nil)))
+    }
+}

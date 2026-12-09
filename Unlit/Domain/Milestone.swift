@@ -1,0 +1,126 @@
+import Foundation
+
+/// A smoke-free stretch worth celebrating, counted from the milestone start (see `MilestoneSchedule.start`).
+enum Milestone: Int, CaseIterable, Comparable, Sendable {
+    case day1, day3, week1, week2, month1, month3, month6, year1
+
+    static func < (lhs: Milestone, rhs: Milestone) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// Hours from the start: a month is 30 days, three months 90, half a year 180, a year 365.
+    var hours: Double {
+        switch self {
+        case .day1: 24
+        case .day3: 72
+        case .week1: 168
+        case .week2: 336
+        case .month1: 720
+        case .month3: 2160
+        case .month6: 4320
+        case .year1: 8760
+        }
+    }
+
+    /// Short name for the milestones list.
+    var name: String {
+        switch self {
+        case .day1: String(localized: "24 hours")
+        case .day3: String(localized: "3 days")
+        case .week1: String(localized: "1 week")
+        case .week2: String(localized: "2 weeks")
+        case .month1: String(localized: "1 month")
+        case .month3: String(localized: "3 months")
+        case .month6: String(localized: "6 months")
+        case .year1: String(localized: "1 year")
+        }
+    }
+
+    /// Title of the celebration and of the notification.
+    var celebrationTitle: String {
+        switch self {
+        case .day1: String(localized: "Your first day without a cigarette!")
+        case .day3: String(localized: "Three days without a cigarette!")
+        case .week1: String(localized: "A whole week without a cigarette!")
+        case .week2: String(localized: "Two weeks without a cigarette!")
+        case .month1: String(localized: "A month without a cigarette!")
+        case .month3: String(localized: "Three months without a cigarette!")
+        case .month6: String(localized: "Half a year without a cigarette!")
+        case .year1: String(localized: "A whole year without a cigarette!")
+        }
+    }
+}
+
+/// When milestones fall, which are reached, and which one to celebrate. Pure functions.
+enum MilestoneSchedule {
+    /// Notifications are not sent at night: a moment from 22:00 to before 08:00 is notified at 08:00.
+    static let quietFromHour = 22
+    static let quietUntilHour = 8
+
+    /// The streak start once quit; the quit date while preparing (milestones start counting then).
+    static func start(of profile: QuitProfile) -> Date? {
+        switch profile.phase {
+        case .quit: profile.streakStart
+        case .preparing(let quitDate): quitDate
+        }
+    }
+
+    static func date(of milestone: Milestone, from start: Date) -> Date {
+        start.addingTimeInterval(milestone.hours * 3600)
+    }
+
+    /// Reached milestones, smallest first.
+    static func reached(from start: Date, now: Date) -> [Milestone] {
+        Milestone.allCases.filter { date(of: $0, from: start) <= now }
+    }
+
+    /// The milestone's moment, moved to 08:00 when it falls in the quiet night hours.
+    static func deliveryDate(of milestone: Milestone, from start: Date, calendar: Calendar) -> Date {
+        let moment = date(of: milestone, from: start)
+        let hour = calendar.component(.hour, from: moment)
+        let day = calendar.startOfDay(for: moment)
+        if hour >= quietFromHour {
+            let next = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+            return calendar.date(bySettingHour: quietUntilHour, minute: 0, second: 0, of: next) ?? moment
+        }
+        if hour < quietUntilHour {
+            return calendar.date(bySettingHour: quietUntilHour, minute: 0, second: 0, of: day) ?? moment
+        }
+        return moment
+    }
+
+    /// The newest reached milestone not celebrated yet; older ones that passed meanwhile are skipped.
+    static func toCelebrate(reached: [Milestone], last: Milestone?) -> Milestone? {
+        guard let newest = reached.max() else { return nil }
+        if let last, newest <= last { return nil }
+        return newest
+    }
+
+    /// True when the count was restarted after a slip: savings started before the current streak.
+    static func isRepeat(_ profile: QuitProfile) -> Bool {
+        guard let accrual = profile.savingsAccrualStart, let start = profile.streakStart else { return false }
+        return accrual < start
+    }
+}
+
+/// The last milestone celebrated in the app, for one milestone start. A new start (a restart, a new
+/// quit date) reads as nothing celebrated, so its milestones are celebrated again.
+struct MilestoneMemory: Sendable {
+    // UserDefaults is documented as thread-safe but is not declared Sendable.
+    private nonisolated(unsafe) let defaults: UserDefaults
+    private static let startKey = "MilestoneMemory.start"
+    private static let milestoneKey = "MilestoneMemory.milestone"
+
+    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+
+    func lastCelebrated(for start: Date) -> Milestone? {
+        guard let stored = defaults.object(forKey: Self.startKey) as? Double,
+              stored == start.timeIntervalSince1970,
+              let raw = defaults.object(forKey: Self.milestoneKey) as? Int
+        else { return nil }
+        return Milestone(rawValue: raw)
+    }
+
+    func markCelebrated(_ milestone: Milestone, for start: Date) {
+        defaults.set(start.timeIntervalSince1970, forKey: Self.startKey)
+        defaults.set(milestone.rawValue, forKey: Self.milestoneKey)
+    }
+}
