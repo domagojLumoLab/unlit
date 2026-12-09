@@ -985,6 +985,34 @@
         }
       }
     },
+    "Apple Intelligence is still getting ready. Open Unlit again once it's done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird noch vorbereitet. Öffne Unlit erneut, sobald es fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando. Vuelve a abrir Unlit cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence est encore en préparation. Rouvre Unlit une fois que c'est terminé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence si sta ancora preparando. Riapri Unlit quando è pronto."
+          }
+        }
+      }
+    },
     "Between 1 and 100 a day, 1 to 50 in a pack, and a price above zero." : {
       "localizations" : {
         "de" : {
@@ -3837,6 +3865,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usato solo per mostrare i tuoi progressi e i tuoi risparmi. Resta sul tuo dispositivo."
+          }
+        }
+      }
+    },
+    "Uses Apple Intelligence on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzt Apple Intelligence auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Apple Intelligence en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise Apple Intelligence sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Apple Intelligence su questo dispositivo."
           }
         }
       }

@@ -30,7 +30,8 @@ struct MainTabsView: View {
             onRoute: { [coordinator] in coordinator.show($0) },
             onProfileChange: environment.onProfileChange,
             unloadModel: { [coach = environment.coachService] in await coach.unloadModel() },
-            subscriptions: environment.subscriptions
+            subscriptions: environment.subscriptions,
+            appleIntelligence: environment.appleIntelligence
         ))
     }
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()

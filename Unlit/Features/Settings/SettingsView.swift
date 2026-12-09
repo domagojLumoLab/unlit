@@ -168,6 +168,11 @@ struct SettingsView: View {
                         .frame(minHeight: 44, alignment: .leading)
                 }
             }
+            if viewModel.appleIntelligence == .turnedOff {
+                Text("Or turn on Apple Intelligence in Settings, and you won't need this download.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Colors.textSecondary)
+            }
             if viewModel.deleteFailed {
                 Text("The model could not be deleted. Please try again.")
                     .font(.footnote)

@@ -31,7 +31,8 @@ struct SettingsViewModelTests {
         center: FakeNotificationCenter = FakeNotificationCenter(),
         modelState: ModelState = .ready(URL(filePath: "/tmp/model")),
         unloadModel: @escaping @MainActor () async -> Void = {},
-        subscriptions: any Subscribing = FakeSubscriptionService()
+        subscriptions: any Subscribing = FakeSubscriptionService(),
+        appleIntelligence: AppleIntelligenceStatus = .unsupported
     ) async -> Harness {
         let store = InMemoryStore(profile: profile)
         let downloader = FakeModelDownloader(modelState)
@@ -47,7 +48,8 @@ struct SettingsViewModelTests {
             onRoute: { recorder.routes.append($0) },
             onProfileChange: { recorder.profiles.append($0) },
             unloadModel: unloadModel,
-            subscriptions: subscriptions)
+            subscriptions: subscriptions,
+            appleIntelligence: appleIntelligence)
         await vm.load()
         return Harness(vm: vm, store: store, center: center, downloader: downloader, reminders: reminders, recorder: recorder)
     }
@@ -119,6 +121,42 @@ struct SettingsViewModelTests {
         // The warm-up is retryable again: the next prepare loads the model anew.
         await coach.prepare()
         #expect(model.loadCalls == 2)
+    }
+
+    // MARK: Apple Intelligence
+
+    @Test func appleReady_offersNoDownload() async {
+        let h = await Self.harness(modelState: .notDownloaded, appleIntelligence: .ready)
+        #expect(!h.vm.offersDownload)
+        #expect(!h.vm.canDownloadModel)
+        h.vm.downloadModel()
+        #expect(h.downloader.startCalls == 0)
+        #expect(h.vm.modelStatusText == String(localized: "Uses Apple Intelligence on this device."))
+    }
+
+    @Test func applePreparing_offersNoDownload() async {
+        let h = await Self.harness(modelState: .notDownloaded, appleIntelligence: .preparing)
+        #expect(!h.vm.offersDownload)
+        h.vm.downloadModel()
+        #expect(h.downloader.startCalls == 0)
+    }
+
+    @Test func appleTurnedOff_offersDownload() async {
+        let h = await Self.harness(modelState: .notDownloaded, appleIntelligence: .turnedOff)
+        #expect(h.vm.offersDownload)
+        #expect(h.vm.canDownloadModel)
+    }
+
+    /// Review Focus 3: old Gemma files can go, but the coach on Apple's model stays loaded.
+    @Test func appleReady_deleteGemmaFiles_doesNotUnloadCoach() async {
+        var unloads = 0
+        let h = await Self.harness(
+            modelState: .ready(URL(filePath: "/tmp/model")), unloadModel: { unloads += 1 }, appleIntelligence: .ready)
+        #expect(h.vm.canDeleteModel)
+        h.vm.deleteModel()
+        await h.vm.unloadTask?.value
+        #expect(h.downloader.deleteCalls == 1)
+        #expect(unloads == 0)
     }
 
     @Test func deleteModel_setsNotDownloaded() async {

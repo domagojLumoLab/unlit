@@ -34,6 +34,18 @@ final class SettingsViewModel {
 
     /// One line on the state of the model, for the model row.
     var modelStatusText: String {
+        switch appleIntelligence {
+        case .ready: return String(localized: "Uses Apple Intelligence on this device.")
+        case .preparing: return String(localized: "Apple Intelligence is still getting ready. Open Unlit again once it's done.")
+        case .turnedOff, .unsupported: return gemmaStatusText
+        }
+    }
+
+    /// Read once at launch: with Apple's model running the coach (or getting ready) no Gemma download is offered.
+    let appleIntelligence: AppleIntelligenceStatus
+    var offersDownload: Bool { appleIntelligence.offersGemmaDownload }
+
+    private var gemmaStatusText: String {
         switch modelState {
         case .ready:
             String(localized: "Ready on this device (about 3.5 GB).")
@@ -51,7 +63,8 @@ final class SettingsViewModel {
     var canDeleteModel: Bool { if case .ready = modelState { true } else { false } }
     /// "Download again" is offered for every state in which nothing is running or ready.
     var canDownloadModel: Bool {
-        switch modelState {
+        guard offersDownload else { return false }
+        return switch modelState {
         case .notDownloaded, .waitingForWiFi, .failed: true
         case .downloading, .ready: false
         }
@@ -98,8 +111,10 @@ final class SettingsViewModel {
         onRoute: @escaping (MainRoute) -> Void,
         onProfileChange: @escaping (QuitProfile) -> Void,
         unloadModel: @escaping @MainActor () async -> Void = {},
-        subscriptions: any Subscribing = UnlockedSubscriptions()
+        subscriptions: any Subscribing = UnlockedSubscriptions(),
+        appleIntelligence: AppleIntelligenceStatus = .unsupported
     ) {
+        self.appleIntelligence = appleIntelligence
         self.unloadModel = unloadModel
         self.subscriptions = subscriptions
         self.profiles = profiles
@@ -280,8 +295,11 @@ final class SettingsViewModel {
         do {
             try modelDownload.deleteModel()
             deleteFailed = false
-            // The files are gone; also free the ~2.8 GB the loaded model holds (M-1).
-            unloadTask = Task { [unloadModel] in await unloadModel() }
+            // The files are gone; also free the ~2.8 GB the loaded model holds (M-1). Not when the coach runs
+            // on Apple's model: these were old Gemma files and the coach stays loaded.
+            if appleIntelligence != .ready {
+                unloadTask = Task { [unloadModel] in await unloadModel() }
+            }
         } catch {
             Self.log.error("Deleting the model failed: \(String(describing: error))")
             deleteFailed = true
@@ -289,7 +307,10 @@ final class SettingsViewModel {
     }
 
     /// The same Wi-Fi-only service as in onboarding.
-    func downloadModel() { modelDownload.start() }
+    func downloadModel() {
+        guard offersDownload else { return }
+        modelDownload.start()
+    }
 
     // MARK: Store
 
