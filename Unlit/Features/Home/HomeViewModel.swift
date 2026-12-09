@@ -36,6 +36,14 @@ final class HomeViewModel {
     /// A milestone reached and not celebrated yet. It stays until `dismissCelebration()`, so one that
     /// was never on screen (another cover was up) is never marked as celebrated.
     private(set) var celebration: MilestoneCelebration?
+    /// The milestones list, kept current by the clock.
+    private(set) var milestoneRows: [MilestoneRow] = []
+
+    /// The next milestone ahead, for the Home card; nil before the quit date and once all are reached.
+    var nextMilestone: MilestoneRow? {
+        guard !isPreparing else { return nil }
+        return milestoneRows.first { if case .next = $0.state { true } else { false } }
+    }
 
     var isPreparing: Bool {
         if case .preparing = profile.phase { return true }
@@ -192,6 +200,8 @@ final class HomeViewModel {
         } else {
             daysUntilQuit = nil
         }
+        let rows = MilestoneSchedule.rows(from: profile.phase == .quit ? profile.streakStart : nil, now: date)
+        if rows != milestoneRows { milestoneRows = rows }
         updateCelebration(at: date)
     }
 
@@ -248,6 +258,7 @@ final class HomeViewModel {
     func openSOS() { onRoute(.sos) }
     func openSlip() { onRoute(.slip) }
     func openRecoveryTimeline() { onRoute(.recoveryTimeline) }
+    func openMilestones() { onRoute(.milestones) }
 
     // MARK: Slips and smoke log
 

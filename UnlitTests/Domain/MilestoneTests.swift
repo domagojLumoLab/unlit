@@ -111,4 +111,26 @@ struct MilestoneTests {
     @Test func isRepeat_nilAccrual_false() {
         #expect(!MilestoneSchedule.isRepeat(Self.profile(streakStart: Self.date(2026, 12, 1, 10), accrual: nil)))
     }
+
+    // MARK: Rows
+
+    @Test func rows_afterFourDays_twoReachedOneNext() {
+        let start = Self.date(2026, 12, 1, 10)
+        let rows = MilestoneSchedule.rows(from: start, now: start.addingTimeInterval(4 * 24 * 3600))
+        #expect(rows.map(\.milestone) == Milestone.allCases)
+        #expect(rows[0].state == .reached(Self.date(2026, 12, 2, 10)))
+        #expect(rows[1].state == .reached(Self.date(2026, 12, 4, 10)))
+        #expect(rows[2].state == .next(Self.date(2026, 12, 8, 10)))
+        #expect(rows[3...].allSatisfy { $0.state == .later })
+    }
+
+    @Test func rows_noStart_allLater() {
+        #expect(MilestoneSchedule.rows(from: nil, now: Self.date(2026, 12, 1, 10)).allSatisfy { $0.state == .later })
+    }
+
+    @Test func rows_allReached_noNext() {
+        let start = Self.date(2024, 1, 1, 10)
+        let rows = MilestoneSchedule.rows(from: start, now: Self.date(2026, 12, 1, 10))
+        #expect(rows.allSatisfy { if case .reached = $0.state { true } else { false } })
+    }
 }

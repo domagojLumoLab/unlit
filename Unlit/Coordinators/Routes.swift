@@ -21,7 +21,7 @@ enum MainTab: Hashable {
 }
 
 enum MainRoute: Hashable, Identifiable {
-    case sos, slip, recoveryTimeline, about, licenses
+    case sos, slip, recoveryTimeline, milestones, about, licenses
     #if DEBUG
     case modelLab
     #endif

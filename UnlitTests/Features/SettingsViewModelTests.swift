@@ -169,6 +169,31 @@ struct SettingsViewModelTests {
         #expect(!none.vm.canDeleteModel)
     }
 
+    @Test func milestonesToggleOff_removesNotifications() async {
+        let h = await Self.harness()
+        #expect(h.vm.milestonesOn)
+        await h.vm.setMilestonesOn(true)
+        #expect(h.center.items.contains { $0.id.hasPrefix("milestone-") })
+        await h.vm.setMilestonesOn(false)
+        #expect(!h.vm.milestonesOn)
+        #expect(!h.reminders.milestonesOn)
+        #expect(!h.center.items.contains { $0.id.hasPrefix("milestone-") })
+    }
+
+    @Test func milestonesToggleOn_schedules() async {
+        let h = await Self.harness()
+        h.reminders.setMilestonesOn(false)
+        await h.vm.setMilestonesOn(true)
+        #expect(h.reminders.milestonesOn)
+        #expect(h.center.items.contains { $0.id.hasPrefix("milestone-") })
+    }
+
+    @Test func openMilestones_routes() async {
+        let h = await Self.harness()
+        h.vm.openMilestones()
+        #expect(h.recorder.routes == [.milestones])
+    }
+
     @Test func deleteModel_setsNotDownloaded() async {
         let h = await Self.harness(modelState: .ready(URL(filePath: "/tmp/model")))
         #expect(h.vm.modelState == .ready(URL(filePath: "/tmp/model")))

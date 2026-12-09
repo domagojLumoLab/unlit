@@ -32,7 +32,8 @@ struct MainTabsView: View {
             onProfileChange: environment.onProfileChange,
             unloadModel: { [coach = environment.coachService] in await coach.unloadModel() },
             subscriptions: environment.subscriptions,
-            appleIntelligence: environment.appleIntelligence
+            appleIntelligence: environment.appleIntelligence,
+            milestoneNotifier: environment.milestoneNotifier
         ))
     }
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -121,6 +122,8 @@ struct MainTabsView: View {
                     facts: home.catalog.facts, hoursSmokeFree: home.snapshot.hoursSmokeFree, language: home.language
                 )
             }
+        case .milestones:
+            if let home { MilestonesView(rows: home.milestoneRows) }
         case .about:
             AboutView(content: AboutContent.load(), onOpenLicenses: { coordinator.show(.licenses) })
         case .licenses:

@@ -146,6 +146,20 @@ struct HomeViewModelTests {
         #expect(second.vm.celebration?.milestone == .day3)
     }
 
+    @Test func milestoneRows_followTheClock() async {
+        let h = await harness(Self.quitProfile(hoursAgo: 23))
+        #expect(h.vm.milestoneRows.first?.state == .next(Self.now.addingTimeInterval(3600)))
+        h.clock.send(Self.now.addingTimeInterval(3660))
+        #expect(h.vm.milestoneRows.first?.state == .reached(Self.now.addingTimeInterval(3600)))
+        #expect(h.vm.nextMilestone?.milestone == .day3)
+    }
+
+    @Test func openMilestones_routes() async {
+        let h = await harness(Self.quitProfile())
+        h.vm.openMilestones()
+        #expect(h.recorder.routes == [.milestones])
+    }
+
     @Test func tick_updatesSnapshot() async {
         let h = await harness(Self.quitProfile())
         #expect(h.vm.snapshot.daysSmokeFree == 10)

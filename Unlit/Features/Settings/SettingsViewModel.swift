@@ -18,6 +18,8 @@ final class SettingsViewModel {
     private(set) var triggers: [Trigger] = []
     private(set) var morningTime: DateComponents
     private(set) var eveningTime: DateComponents
+    /// Milestone notifications (Reminders section).
+    private(set) var milestonesOn: Bool
     private(set) var modelState: ModelState
     /// DEBUG only: downloaded / total, speed and time left, shown under the progress.
     private(set) var downloadDebugText: String?
@@ -87,6 +89,7 @@ final class SettingsViewModel {
     @ObservationIgnored private let journal: any JournalStore
     @ObservationIgnored private let reminders: ReminderSettings
     @ObservationIgnored private let eveningReminder: EveningReminder
+    @ObservationIgnored private let milestoneNotifier: MilestoneNotifier
     @ObservationIgnored private let notifications: any NotificationCenterClient
     @ObservationIgnored private let modelDownload: any ModelDownloading
     @ObservationIgnored private let now: () -> Date
@@ -120,8 +123,11 @@ final class SettingsViewModel {
         onProfileChange: @escaping (QuitProfile) -> Void,
         unloadModel: @escaping @MainActor () async -> Void = {},
         subscriptions: any Subscribing = UnlockedSubscriptions(),
-        appleIntelligence: AppleIntelligenceStatus = .unsupported
+        appleIntelligence: AppleIntelligenceStatus = .unsupported,
+        milestoneNotifier: MilestoneNotifier? = nil
     ) {
+        self.milestoneNotifier = milestoneNotifier ?? MilestoneNotifier(notifications: notifications, reminders: reminders)
+        milestonesOn = reminders.milestonesOn
         self.appleIntelligence = appleIntelligence
         self.unloadModel = unloadModel
         self.subscriptions = subscriptions
@@ -179,12 +185,23 @@ final class SettingsViewModel {
         let wasDenied = notificationsDenied
         notificationsDenied = await notifications.permission() == .denied
         // Allowed in iOS Settings: the evening request was skipped while denied, so add it back now.
-        if wasDenied, !notificationsDenied { await eveningReminder.schedule() }
+        if wasDenied, !notificationsDenied {
+            await eveningReminder.schedule()
+            await milestoneNotifier.schedule(profile: await currentProfile(), now: now())
+        }
     }
 
     // MARK: Routes
 
     func openAbout() { onRoute(.about) }
+    func openMilestones() { onRoute(.milestones) }
+
+    /// Milestone notifications on or off; the celebration in the app stays either way.
+    func setMilestonesOn(_ on: Bool) async {
+        reminders.setMilestonesOn(on)
+        milestonesOn = on
+        await milestoneNotifier.schedule(profile: await currentProfile(), now: now())
+    }
 
     #if DEBUG
     func openModelLab() { onRoute(.modelLab) }

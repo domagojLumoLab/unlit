@@ -94,6 +94,21 @@ enum MilestoneSchedule {
         return newest
     }
 
+    /// One row per milestone for the list: reached (with its date), the next one, or later.
+    static func rows(from start: Date?, now: Date) -> [MilestoneRow] {
+        guard let start else { return Milestone.allCases.map { MilestoneRow(milestone: $0, state: .later) } }
+        var nextGiven = false
+        return Milestone.allCases.map { milestone in
+            let moment = date(of: milestone, from: start)
+            if moment <= now { return MilestoneRow(milestone: milestone, state: .reached(moment)) }
+            if !nextGiven {
+                nextGiven = true
+                return MilestoneRow(milestone: milestone, state: .next(moment))
+            }
+            return MilestoneRow(milestone: milestone, state: .later)
+        }
+    }
+
     /// True when the count was restarted after a slip: savings started before the current streak.
     static func isRepeat(_ profile: QuitProfile) -> Bool {
         guard let accrual = profile.savingsAccrualStart, let start = profile.streakStart else { return false }
@@ -136,6 +151,20 @@ struct MilestoneCelebration: Identifiable, Equatable {
     let cigarettesNotSmoked: Int
     /// The count was restarted after a slip: the screen adds a gentle line.
     let isRepeat: Bool
+
+    var id: Milestone { milestone }
+}
+
+/// A line in the milestones list.
+struct MilestoneRow: Equatable, Identifiable {
+    enum State: Equatable {
+        case reached(Date)
+        case next(Date)
+        case later
+    }
+
+    let milestone: Milestone
+    let state: State
 
     var id: Milestone { milestone }
 }

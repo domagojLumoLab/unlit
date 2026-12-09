@@ -116,6 +116,13 @@ struct SettingsView: View {
             ) {
                 Text("Evening check-in reminder")
             }
+            Toggle(isOn: Binding(
+                get: { viewModel.milestonesOn },
+                set: { on in Task { await viewModel.setMilestonesOn(on) } }
+            )) {
+                Text("Milestone notifications")
+            }
+            .tint(Theme.Colors.primary)
             if viewModel.notificationsDenied {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Notifications are turned off for this app, so you will not get the reminders.")
@@ -213,6 +220,15 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section {
+            Button { viewModel.openMilestones() } label: {
+                HStack {
+                    Text("Your milestones")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                }
+                .frame(minHeight: 44)
+            }
+            .foregroundStyle(Theme.Colors.textPrimary)
             Button { viewModel.openAbout() } label: {
                 HStack {
                     Text("About")

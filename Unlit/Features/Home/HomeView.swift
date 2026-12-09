@@ -28,6 +28,9 @@ struct HomeView: View {
                 if let fact = viewModel.nextFact, !viewModel.isPreparing {
                     nextMilestone(fact)
                 }
+                if !viewModel.isPreparing {
+                    milestonesCard
+                }
                 if viewModel.saveFailed {
                     Text("Something could not be saved. Please try again.")
                         .font(.footnote)
@@ -98,6 +101,28 @@ struct HomeView: View {
                     ProgressTrack(fraction: progress)
                 }
             }
+            .warmCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var milestonesCard: some View {
+        Button(action: viewModel.openMilestones) {
+            HStack(spacing: Theme.Spacing.m) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    SectionLabel(String(localized: "Your milestones"))
+                    if let next = viewModel.nextMilestone, case .next(let date) = next.state {
+                        Text("Next: \(next.milestone.name), \(date.formatted(.relative(presentation: .named)))")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.Colors.textPrimary)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .warmCard()
         }
         .buttonStyle(.plain)
