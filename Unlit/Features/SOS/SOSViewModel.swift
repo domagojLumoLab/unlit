@@ -46,6 +46,19 @@ final class SOSViewModel {
     var isInputDisabled: Bool { isAILocked }
     var limitReached: Bool { exchanges >= Self.maxExchanges }
 
+    /// One-tap openers, so nobody has to type in a hard moment.
+    static let quickReplyTexts = [
+        String(localized: "I really want a cigarette"),
+        String(localized: "I'm stressed"),
+        String(localized: "I just smoked one"),
+        String(localized: "I'm out and everyone is smoking"),
+    ]
+
+    /// Offered until the first message is sent.
+    var quickReplies: [String] {
+        turns.contains { $0.role == .user } || isStreaming || isInputDisabled ? [] : Self.quickReplyTexts
+    }
+
     @ObservationIgnored private let coach: CoachService
     @ObservationIgnored private let catalog: ContentCatalog
     @ObservationIgnored private let regionCode: String?

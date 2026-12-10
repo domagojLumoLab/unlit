@@ -105,6 +105,7 @@ struct SOSView: View {
                         .accessibilityHidden(true)
                 }
             }
+            if !viewModel.quickReplies.isEmpty { quickReplies }
             if !viewModel.aiAvailable {
                 Text("Short tips only for now. The full coach is not ready yet.")
                     .font(.footnote)
@@ -112,6 +113,28 @@ struct SOSView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One tap sends the line, as if it had been typed.
+    private var quickReplies: some View {
+        VStack(alignment: .trailing, spacing: Theme.Spacing.s) {
+            ForEach(viewModel.quickReplies, id: \.self) { text in
+                Button { viewModel.submit(text) } label: {
+                    Text(text)
+                        .font(.callout)
+                        .foregroundStyle(Theme.Colors.primary)
+                        .padding(.horizontal, Theme.Spacing.m)
+                        .padding(.vertical, Theme.Spacing.s)
+                        .frame(minHeight: 44)
+                        .overlay(Capsule().strokeBorder(Theme.Colors.primary.opacity(0.4)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Suggested messages"))
     }
 
     private func bubble(_ text: String, isCoach: Bool) -> some View {

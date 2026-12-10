@@ -233,6 +233,26 @@ struct SOSViewModelTests {
         #expect(h.vm.limitReached)
     }
 
+    @Test func quickReplies_offeredBeforeTheFirstMessage() {
+        let h = Self.harness(model: nil)
+        #expect(h.vm.quickReplies == SOSViewModel.quickReplyTexts)
+        #expect(h.vm.quickReplies.count == 4)
+    }
+
+    @Test func quickReplies_goneOnceSomethingWasSent() async {
+        let h = Self.harness(model: nil)
+        await h.vm.send(SOSViewModel.quickReplyTexts[0])
+        #expect(h.vm.turns.first == ChatTurn(role: .user, text: SOSViewModel.quickReplyTexts[0]))
+        #expect(h.vm.quickReplies.isEmpty)
+    }
+
+    @Test func quickReplies_goneWhileStreaming() async {
+        let h = Self.harness(model: ScriptedCoachModel(tokens: ["Breathe ", "slowly."], tokenDelay: .milliseconds(40)))
+        h.vm.submit("I want one")
+        #expect(h.vm.quickReplies.isEmpty)
+        await waitUntil { !h.vm.isStreaming }
+    }
+
     @Test func showHelp_showsCrisisCard_withoutLockingChat() {
         let h = Self.harness(model: nil)
         h.vm.showHelp()
