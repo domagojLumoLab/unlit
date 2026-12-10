@@ -64,7 +64,6 @@
 		4C9DB58F2684B34764CF3E15 /* ReminderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B965C0CE72E9A319DF1DD911 /* ReminderSettings.swift */; };
 		4D8323B8FE431DFD4EE667FF /* HuggingFaceBridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FC92DAD91504BE96C668BA /* HuggingFaceBridges.swift */; };
 		4E22EDEB3324F5DB1EBE8B64 /* ModelDownloadServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0EFEC0F29ABC3A0B103D6C /* ModelDownloadServiceTests.swift */; };
-		4F40FEB2FA94A4412308A10D /* LaunchSplash.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA95F5DDFF4CA08B8D84442B /* LaunchSplash.swift */; };
 		4F71D38778D8601CA9D1B86A /* mlx-swift-lm-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0506F547591B6F5B4BBC79D6 /* mlx-swift-lm-LICENSE.txt */; };
 		52A33E7EA81C256F640741A5 /* DailyTipsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04AC5E8546066D9E7902881 /* DailyTipsTests.swift */; };
 		52C16BB66CB34A0B85E04E1B /* Gemma-Apache-2.0.txt in Resources */ = {isa = PBXBuildFile; fileRef = E75C4F6168095A5C9E9FF62D /* Gemma-Apache-2.0.txt */; };
@@ -328,7 +327,6 @@
 		D881AAB05ADF5F35EC00024D /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		D8D66C359898EBBD09F7AACA /* SmokingHabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokingHabitsView.swift; sourceTree = "<group>"; };
 		D9E2F71C30C109FE27FC2535 /* mlx-swift-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "mlx-swift-LICENSE.txt"; sourceTree = "<group>"; };
-		DA95F5DDFF4CA08B8D84442B /* LaunchSplash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchSplash.swift; sourceTree = "<group>"; };
 		DC1CA5BCBAA33313F82CFFD8 /* ReadyGatedCoachModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadyGatedCoachModelTests.swift; sourceTree = "<group>"; };
 		DD8CB28CB4BFF3D690E2BF0F /* MainTabsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabsView.swift; sourceTree = "<group>"; };
 		E0AB413D7036E0F4FA80AB32 /* Stores.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stores.swift; sourceTree = "<group>"; };
@@ -623,7 +621,6 @@
 				7172AE2EE3BA322E8D12886A /* AppEnvironment.swift */,
 				1250B94963D300A791DB69CA /* AppLinks.swift */,
 				3C14EB5AF9E4A1BD193C3FB5 /* KeyboardDoneButton.swift */,
-				DA95F5DDFF4CA08B8D84442B /* LaunchSplash.swift */,
 				DD8CB28CB4BFF3D690E2BF0F /* MainTabsView.swift */,
 				E7FB9110C7FDFE0FF9AB764F /* RootView.swift */,
 				FD62F43607F9C33745478777 /* UnlitApp.swift */,
@@ -967,7 +964,6 @@
 				4D8323B8FE431DFD4EE667FF /* HuggingFaceBridges.swift in Sources */,
 				D370B36569E845AF5B5B3016 /* Journal.swift in Sources */,
 				F2A39DC32F70191E57ADF70A /* KeyboardDoneButton.swift in Sources */,
-				4F40FEB2FA94A4412308A10D /* LaunchSplash.swift in Sources */,
 				65595C04419A09F826EAF3DD /* LazyStore.swift in Sources */,
 				045D263137DE3BE9037B1A3D /* MLXCoachModel.swift in Sources */,
 				0F3AA3562E057DEB2ADB90D1 /* MainCoordinator.swift in Sources */,
