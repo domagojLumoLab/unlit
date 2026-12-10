@@ -112,6 +112,7 @@
 		9EBF54482A7D3D34C162FE37 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B4D40891C7D696E8EA6A6B9 /* SettingsView.swift */; };
 		9FB824BAF060DC867373FBA9 /* QuitProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34379F427521A0CECB060B25 /* QuitProfile.swift */; };
 		A0CDB9B15AB2C3FC5B111C47 /* ModelDownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CB9A16E7124BC1192ECBC2 /* ModelDownloadView.swift */; };
+		A1E7856A20A1BC8B6317AD93 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0A10D86C3FFE4DB9150BB2AD /* Assets.xcassets */; };
 		A273BEEBAC22AD24D8269DC0 /* CheckInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E49CEBC4971B3804D8B200 /* CheckInView.swift */; };
 		A58B29E504A2879579204F80 /* juffa-expm1f-NOTICE.txt in Resources */ = {isa = PBXBuildFile; fileRef = B6B6D359C9970DCB3CEB3783 /* juffa-expm1f-NOTICE.txt */; };
 		A5CC7C17AA4F319AA743A2E8 /* SafetyTerms.json in Resources */ = {isa = PBXBuildFile; fileRef = 9E807EDFA880CE18139727DB /* SafetyTerms.json */; };
@@ -195,6 +196,7 @@
 		0398CBF0AEC6098CFCDCD593 /* HomeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModelTests.swift; sourceTree = "<group>"; };
 		0506F547591B6F5B4BBC79D6 /* mlx-swift-lm-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "mlx-swift-lm-LICENSE.txt"; sourceTree = "<group>"; };
 		0765513260D9C99D05E670EA /* thrust-cexpf-NOTICE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "thrust-cexpf-NOTICE.txt"; sourceTree = "<group>"; };
+		0A10D86C3FFE4DB9150BB2AD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0B6F30FBB9C20FFB9AAA32AB /* MedicalDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicalDetectorTests.swift; sourceTree = "<group>"; };
 		0BB58E0DC4C0B826FC306EF8 /* SafetyFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyFilter.swift; sourceTree = "<group>"; };
 		0D14F483A4694502F195B0BB /* MilestoneNotifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneNotifierTests.swift; sourceTree = "<group>"; };
@@ -442,6 +444,7 @@
 		4ED85917C4FBECB285C89205 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				0A10D86C3FFE4DB9150BB2AD /* Assets.xcassets */,
 				B68B863C6F070E0472E9D48B /* InfoPlist.xcstrings */,
 				506DA9E743B9CD6C75DB17A9 /* Localizable.xcstrings */,
 				E415ACF02FD80FD73D484B0C /* PrivacyInfo.xcprivacy */,
@@ -893,6 +896,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1E7856A20A1BC8B6317AD93 /* Assets.xcassets in Resources */,
 				F372BC5A564D32F8470F48E4 /* CrisisLines.json in Resources */,
 				7B65158845CD9AF730A6EF9E /* DailyTips.json in Resources */,
 				CC73694A864F4AFB00DCD389 /* EventSource-LICENSE.txt in Resources */,
