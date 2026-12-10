@@ -68,6 +68,12 @@ final class MLXCoachModel: CoachModel {
         let tasks = generations.withLock { $0 }
         for task in tasks { await task.value }
         generations.withLock { current in current.removeAll { task in tasks.contains { $0 == task } } }
+        // A generation that has stopped may still have GPU work queued: the token iterator evaluates
+        // the next token ahead with `asyncEval`. Waiting for the GPU stream to drain makes "idle" mean
+        // idle on the GPU too, so nothing is scheduled after the app reaches the background (where
+        // iOS aborts it: kIOGPUCommandBufferCallbackErrorBackgroundExecutionNotPermitted).
+        // Only once weights were loaded: touching MLX before that initializes Metal (see `unload`).
+        if container.withLock({ $0 }) != nil { Stream.gpu.synchronize() }
     }
 
     func stream(system: String, user: String, maxTokens: Int) -> AsyncThrowingStream<String, Error> {
