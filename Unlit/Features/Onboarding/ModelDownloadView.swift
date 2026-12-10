@@ -7,10 +7,9 @@ struct ModelDownloadView: View {
         OnboardingPage(title: title, subtitle: subtitle) {
             switch viewModel.appleIntelligence {
             case .ready:
-                Label(String(localized: "Your coach is ready."), systemImage: "checkmark.circle")
-                    .foregroundStyle(Theme.Colors.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .warmCard()
+                // The title already says it is ready; this shows what the coach does.
+                CoachPreview()
+                    .padding(.top, Theme.Spacing.s)
             case .preparing:
                 EmptyView()
             case .turnedOff, .unsupported:
