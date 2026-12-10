@@ -112,6 +112,41 @@ struct CoachServiceTests {
         #expect(coach.isSuspended)
     }
 
+    /// iOS allows GPU work only until the background handler returns: it waits for a cancelled
+    /// generation to really stop, not just for the run to answer.
+    @Test func suspendAndWait_returnsOnlyOnceTheGenerationStopped() async throws {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "It passes. "], tokenDelay: .milliseconds(200), windDown: .milliseconds(400))
+        let coach = service(model)
+        let run = Task { await collect(coach.run(craving)) }
+        for _ in 0..<400 where model.streamCalls == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(coach.suspendAndWaitUntilIdle(timeout: .seconds(3)))
+        #expect(!model.isBusy)
+        #expect(coach.isSuspended)
+        _ = await run.value
+    }
+
+    @Test func suspendAndWait_waitsForAWarmUpLoad() async throws {
+        let model = ScriptedCoachModel(tokens: ["Hi."], loadDelay: .milliseconds(500), cancellableLoad: false)
+        let coach = service(model)
+        let warm = Task { await coach.prepare() }
+        for _ in 0..<400 where model.loadCalls == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(coach.suspendAndWaitUntilIdle(timeout: .seconds(3)))
+        #expect(!model.isBusy)
+        #expect(model.streamCalls == 0)
+        await warm.value
+    }
+
+    @Test func suspendAndWait_givesUpAfterTheTimeout() async throws {
+        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. "], tokenDelay: .milliseconds(200), windDown: .seconds(5))
+        let coach = service(model)
+        let run = Task { await collect(coach.run(craving)) }
+        for _ in 0..<400 where model.streamCalls == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        let started = ContinuousClock.now
+        #expect(!coach.suspendAndWaitUntilIdle(timeout: .milliseconds(300)))
+        #expect(ContinuousClock.now - started < .seconds(2))
+        _ = await run.value
+    }
+
     @Test func suspended_runsAnswerFromTemplates_andPrepareDoesNothing() async {
         let model = ScriptedCoachModel(tokens: ["Breathe."])
         let coach = service(model)

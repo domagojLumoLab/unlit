@@ -166,9 +166,11 @@ final class AppCoordinator {
         lifecycle = [
             background.sink { [weak self] _ in
                 MainActor.assumeIsolated {
-                    coach.suspend()
                     scheduler.cancelRefresh()
                     self?.warmUp = nil
+                    // Blocks until the model has really stopped: GPU work is allowed only until this
+                    // handler returns. Bounded well below the time iOS gives the handler (about 5 s).
+                    coach.suspendAndWaitUntilIdle(timeout: .seconds(3))
                 }
             },
             // Combine ↔ async: back in the foreground the coach may use the model again; the warm-up

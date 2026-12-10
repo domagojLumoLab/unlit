@@ -287,7 +287,8 @@ struct CoordinatorTests {
     // MARK: - Final review I-5: background
 
     @Test func background_cancelsGeneration_andSuspendsCoach_untilForeground() async throws {
-        let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. ", "It passes. ", "Done."], tokenDelay: .milliseconds(150))
+        let model = ScriptedCoachModel(
+            tokens: ["Breathe ", "slowly. ", "It passes. ", "Done."], tokenDelay: .milliseconds(150), windDown: .milliseconds(300))
         let foreground = PassthroughSubject<Void, Never>()
         let background = PassthroughSubject<Void, Never>()
         let environment = AppEnvironment.test(profile: Self.profile, model: model, downloader: FakeModelDownloader(.notDownloaded))
@@ -306,6 +307,8 @@ struct CoordinatorTests {
         for _ in 0..<400 where model.streamCalls == 0 { try await Task.sleep(for: .milliseconds(5)) }
         background.send()
         #expect(coach.isSuspended)
+        // The background handler returned only once the model stopped: no GPU work after it.
+        #expect(!model.isBusy)
         #expect(await run.value?.source == .fallback)
         let calls = model.streamCalls
 

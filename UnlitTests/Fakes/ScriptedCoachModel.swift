@@ -17,6 +17,7 @@ final class ScriptedCoachModel: CoachModel {
         var lastUser: String?
         var lastMaxTokens: Int?
         var unload = 0
+        var loadsInFlight = 0
     }
 
     let tokens: [String]
@@ -26,6 +27,8 @@ final class ScriptedCoachModel: CoachModel {
     /// False: `load()` runs to the end even when its caller is cancelled (like a real weight load
     /// that ignores cancellation), so a cancel lands after a successful load.
     let cancellableLoad: Bool
+    /// How long a cancelled generation keeps running (a real model finishes its GPU step first).
+    let windDown: Duration
     private let calls = Mutex(Calls())
     private let producers = Mutex<[Task<Void, Never>]>([])
 
@@ -34,8 +37,10 @@ final class ScriptedCoachModel: CoachModel {
         tokenDelay: Duration = .zero,
         loadDelay: Duration = .zero,
         failAfter: Int? = nil,
-        cancellableLoad: Bool = true
+        cancellableLoad: Bool = true,
+        windDown: Duration = .zero
     ) {
+        self.windDown = windDown
         self.tokens = tokens
         self.tokenDelay = tokenDelay
         self.loadDelay = loadDelay
@@ -44,6 +49,8 @@ final class ScriptedCoachModel: CoachModel {
     }
 
     var loadCalls: Int { calls.withLock { $0.load } }
+    /// A load or a generation is still running (on a real device: work on the GPU).
+    var isBusy: Bool { calls.withLock { $0.activeStreams > 0 || $0.loadsInFlight > 0 } }
     var unloadCalls: Int { calls.withLock { $0.unload } }
     var streamCalls: Int { calls.withLock { $0.stream } }
     var maxConcurrentStreams: Int { calls.withLock { $0.maxConcurrentStreams } }
@@ -51,7 +58,8 @@ final class ScriptedCoachModel: CoachModel {
     var lastSystem: String? { calls.withLock { $0.lastSystem } }
 
     func load() async throws {
-        calls.withLock { $0.load += 1 }
+        calls.withLock { $0.load += 1; $0.loadsInFlight += 1 }
+        defer { calls.withLock { $0.loadsInFlight -= 1 } }
         if cancellableLoad {
             try await Task.sleep(for: loadDelay)
         } else {
@@ -72,6 +80,7 @@ final class ScriptedCoachModel: CoachModel {
         let tokens = Array(tokens.prefix(maxTokens))
         let tokenDelay = tokenDelay
         let failAfter = failAfter
+        let windDown = windDown
         return AsyncThrowingStream { continuation in
             let task = Task {
                 defer { self.calls.withLock { $0.activeStreams -= 1 } }
@@ -84,6 +93,7 @@ final class ScriptedCoachModel: CoachModel {
                     if let failAfter, failAfter >= tokens.count { throw ScriptedError() }
                     continuation.finish()
                 } catch {
+                    if windDown > .zero { await Task { try? await Task.sleep(for: windDown) }.value }
                     continuation.finish(throwing: error)
                 }
             }

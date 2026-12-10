@@ -224,6 +224,38 @@ final class CoachService: Sendable {
         warming?.cancel()
     }
 
+    /// For the move to the background. iOS lets the app submit GPU work only until its background
+    /// handler returns; work still running after that kills the app (MLX: "Insufficient Permission
+    /// (to submit GPU work from background)"). `suspend()` only asks the work to stop, and the model
+    /// finishes its current step later, so this blocks the caller until the warm-up (its load
+    /// included) and every generation have really stopped, at most `timeout`. The work runs off the
+    /// main thread, so blocking it here cannot deadlock. Returns false when the time ran out.
+    @discardableResult
+    func suspendAndWaitUntilIdle(timeout: Duration) -> Bool {
+        suspend()
+        guard let model else { return true }
+        let warming: Task<Void, Never>? = warmup.withLock { state in
+            if case .running(let task) = state { return task }
+            return nil
+        }
+        let done = DispatchSemaphore(value: 0)
+        let waiter = Task.detached { [gate] in
+            await warming?.value
+            // The gate is held by a run until its model producer has stopped (`releaseWhenIdle`);
+            // runs still queued see `isSuspended` and hand it on at once.
+            if (try? await gate.acquire()) != nil { gate.release() }
+            await model.waitUntilIdle()
+            done.signal()
+        }
+        let seconds = Double(timeout.components.seconds) + Double(timeout.components.attoseconds) / 1e18
+        let stopped = done.wait(timeout: .now() + seconds) == .success
+        if !stopped {
+            waiter.cancel()
+            Self.log.error("Model still busy after \(String(describing: timeout)) on the way to the background")
+        }
+        return stopped
+    }
+
     /// Back in the foreground: the model may be used again.
     func resume() {
         suspended.withLock { $0 = false }
