@@ -49,6 +49,7 @@ targets:
           - com.lumolab.unlit.refresh
         UIBackgroundModes:
           - fetch
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchMark
