@@ -17,31 +17,30 @@ struct BreathingView: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            ZStack {
-                Circle()
-                    .fill(Theme.Colors.primary.opacity(0.18))
-                    .overlay(Circle().strokeBorder(Theme.Colors.primary.opacity(0.5), lineWidth: 2))
-                    .scaleEffect(reduceMotion ? 0.8 : scale)
-                    .animation(
-                        reduceMotion ? nil : .easeInOut(duration: Double(BreathingViewModel.phaseSeconds)),
-                        value: viewModel.phase
-                    )
-                    .accessibilityHidden(true)
-                if labelInsideCircle { labelStack }
+        // The circle itself starts the breathing, so there is no extra button under it.
+        // Not disabled while running: a disabled button would grey out the phase and the seconds.
+        Button { if !viewModel.isRunning { viewModel.start() } } label: {
+            VStack(spacing: Theme.Spacing.m) {
+                ZStack {
+                    Circle()
+                        .fill(Theme.Colors.primary.opacity(0.18))
+                        .overlay(Circle().strokeBorder(Theme.Colors.primary.opacity(0.5), lineWidth: 2))
+                        .scaleEffect(reduceMotion ? 0.8 : scale)
+                        .animation(
+                            reduceMotion ? nil : .easeInOut(duration: Double(BreathingViewModel.phaseSeconds)),
+                            value: viewModel.phase
+                        )
+                        .accessibilityHidden(true)
+                    if labelInsideCircle { labelStack }
+                }
+                .frame(width: 220, height: 220)
+                if !labelInsideCircle { labelStack }
             }
-            .frame(width: 220, height: 220)
-            if !labelInsideCircle { labelStack }
-
-            Button(action: viewModel.start) {
-                Text(buttonTitle)
-            }
-            .buttonStyle(WarmSecondaryButtonStyle())
-            // Wraps instead of running off screen at large text sizes.
-            .frame(maxWidth: 320)
-            .disabled(viewModel.isRunning)
+            .frame(maxWidth: .infinity)
+            .contentShape(.rect)
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
+        .accessibilityHint(viewModel.isRunning ? Text(verbatim: "") : Text(hint))
     }
 
     private var labelStack: some View {
@@ -55,6 +54,11 @@ struct BreathingView: View {
                 Text(viewModel.secondsLeft, format: .number)
                     .font(.serifNumber(.title).monospacedDigit())
                     .foregroundStyle(Theme.Colors.textSecondary)
+            } else {
+                Text(hint)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Theme.Colors.primary)
+                    .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -66,9 +70,7 @@ struct BreathingView: View {
         return viewModel.isFinished ? String(localized: "Well done") : String(localized: "Ready when you are")
     }
 
-    private var buttonTitle: String {
-        if viewModel.isRunning { String(localized: "Breathing…") }
-        else if viewModel.isFinished { String(localized: "Breathe again") }
-        else { String(localized: "Start breathing") }
+    private var hint: String {
+        viewModel.isFinished ? String(localized: "Tap to breathe again") : String(localized: "Tap to start")
     }
 }

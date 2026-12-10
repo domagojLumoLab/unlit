@@ -818,34 +818,6 @@
         }
       }
     },
-    "%lld of 7 days into the next week" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld von 7 Tagen der nächsten Woche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld de 7 días de la próxima semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semaine suivante : %lld sur 7 jours"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld di 7 giorni della prossima settimana"
-          }
-        }
-      }
-    },
     "%lld weeks in a row" : {
       "localizations" : {
         "de" : {
@@ -2142,34 +2114,6 @@
         }
       }
     },
-    "Breathe again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch einmal atmen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respirar otra vez"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respirer à nouveau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respira di nuovo"
-          }
-        }
-      }
-    },
     "Breathe in" : {
       "localizations" : {
         "de" : {
@@ -2250,34 +2194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respira con me"
-          }
-        }
-      }
-    },
-    "Breathing…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atmen …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respirando…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respiration…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respirazione…"
           }
         }
       }
@@ -4167,6 +4083,34 @@
         }
       }
     },
+    "Medals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medaillen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medallas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médailles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medaglie"
+          }
+        }
+      }
+    },
     "Milestone notifications" : {
       "localizations" : {
         "de" : {
@@ -4389,34 +4333,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prossimo"
-          }
-        }
-      }
-    },
-    "Next milestone" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächster Meilenstein"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próximo hito"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prochaine étape"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prossimo traguardo"
           }
         }
       }
@@ -5715,6 +5631,62 @@
         }
       }
     },
+    "Tap to breathe again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, um noch einmal zu atmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para respirar otra vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche pour respirer encore"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca per respirare di nuovo"
+          }
+        }
+      }
+    },
+    "Tap to start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Starten tippen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para empezar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche pour commencer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca per iniziare"
+          }
+        }
+      }
+    },
     "That urge will pass, usually within a few minutes. Let's breathe together: in for four, hold, and slowly out. I'm right here." : {
       "comment" : "Example coach reply in onboarding.",
       "localizations" : {
@@ -5880,6 +5852,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlit ti aiuta a superare la voglia e tiene tutto sul tuo iPhone."
+          }
+        }
+      }
+    },
+    "Your body" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Körper"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton corps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo corpo"
           }
         }
       }
@@ -6357,34 +6357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aiuto SOS e un esercizio di respirazione contro la voglia"
-          }
-        }
-      }
-    },
-    "Start breathing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atmung starten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar a respirar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer à respirer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia a respirare"
           }
         }
       }

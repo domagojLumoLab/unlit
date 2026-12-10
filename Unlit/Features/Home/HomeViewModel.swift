@@ -61,6 +61,15 @@ final class HomeViewModel {
         return WeekStreak(hoursSmokeFree: snapshot.hoursSmokeFree)
     }
 
+    /// Share of the way from the last medal (or the start) to the next one, for the ring on Home;
+    /// nil while preparing and once every medal is earned.
+    var medalProgress: Double? {
+        guard let next = nextMilestone?.milestone else { return nil }
+        let from = next.previous?.hours ?? 0
+        let share = (snapshot.hoursSmokeFree - from) / (next.hours - from)
+        return min(max(share, 0), 1)
+    }
+
     var isPreparing: Bool {
         if case .preparing = profile.phase { return true }
         return false

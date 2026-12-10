@@ -1,7 +1,7 @@
 import Combine
 import SwiftUI
 
-/// SOS: calm breathing first, a short chat with the coach below it.
+/// SOS: calm breathing first, the puzzle as another way through, and a short chat with the coach.
 struct SOSView: View {
     let viewModel: SOSViewModel
     let breathing: BreathingViewModel
@@ -12,10 +12,9 @@ struct SOSView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            if viewModel.crisisLine == nil { urgentHelpLink }
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(spacing: 24) {
+                    VStack(spacing: Theme.Spacing.xl) {
                         BreathingView(viewModel: breathing)
                         puzzleButton
                         chat
@@ -66,23 +65,27 @@ struct SOSView: View {
                     .foregroundStyle(Theme.Colors.accentWarm)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Theme.Spacing.l)
-            .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.card))
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.m)
+            .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.mini))
         }
         .buttonStyle(.plain)
         .foregroundStyle(Theme.Colors.textPrimary)
     }
 
-    /// Pinned under the header, so it stays reachable until the crisis card is open.
+    /// In the header, so it stays reachable until the crisis card is open.
     private var urgentHelpLink: some View {
         Button(action: viewModel.showHelp) {
             Text("Need urgent help?")
-                .font(.footnote)
+                .font(.footnote.weight(.medium))
+                .padding(.horizontal, Theme.Spacing.m)
+                .frame(minHeight: 32)
+                .overlay(Capsule().strokeBorder(Theme.Colors.urgent.opacity(0.45)))
+                .frame(minHeight: 44)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Theme.Colors.textSecondary)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 44)
+        .foregroundStyle(Theme.Colors.urgent)
     }
 
     /// Default priority: an ordinary turn must not cut off other speech. Several turns from one
@@ -92,21 +95,23 @@ struct SOSView: View {
     }
 
     private var header: some View {
-        // Side by side when it fits; at large text sizes the title would break mid-word, so stacked.
+        // In one row when it fits; at large text sizes stacked, so nothing breaks mid-word.
         ViewThatFits(in: .horizontal) {
-            HStack {
-                headerTitle.fixedSize()
-                Spacer()
-                closeButton.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                headerTitle
+            HStack(spacing: Theme.Spacing.m) {
                 closeButton
+                headerTitle.fixedSize()
+                Spacer(minLength: 0)
+                if viewModel.crisisLine == nil { urgentHelpLink.fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                closeButton
+                headerTitle
+                if viewModel.crisisLine == nil { urgentHelpLink }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Theme.Spacing.screen)
+        .padding(.vertical, Theme.Spacing.s)
     }
 
     private var headerTitle: some View {
@@ -117,10 +122,14 @@ struct SOSView: View {
 
     private var closeButton: some View {
         Button(action: viewModel.close) {
-            Text("Close")
+            Image(systemName: "xmark")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.Colors.primary)
+                .frame(width: 44, height: 44)
+                .background(Theme.Colors.card, in: .circle)
         }
-        .buttonStyle(.bordered)
-        .tint(Theme.Colors.primary)
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Close"))
     }
 
     private var chat: some View {
@@ -137,7 +146,6 @@ struct SOSView: View {
                         .accessibilityHidden(true)
                 }
             }
-            if !viewModel.quickReplies.isEmpty { quickReplies }
             if !viewModel.aiAvailable {
                 Text("Short tips only for now. The full coach is not ready yet.")
                     .font(.footnote)
@@ -147,24 +155,29 @@ struct SOSView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// One tap sends the line, as if it had been typed.
+    /// One tap sends the line, as if it had been typed. A strip over the text field, so the
+    /// suggestions sit where the answer goes.
     private var quickReplies: some View {
-        VStack(alignment: .trailing, spacing: Theme.Spacing.s) {
-            ForEach(viewModel.quickReplies, id: \.self) { text in
-                Button { viewModel.submit(text) } label: {
-                    Text(text)
-                        .font(.callout)
-                        .foregroundStyle(Theme.Colors.primary)
-                        .padding(.horizontal, Theme.Spacing.m)
-                        .padding(.vertical, Theme.Spacing.s)
-                        .frame(minHeight: 44)
-                        .overlay(Capsule().strokeBorder(Theme.Colors.primary.opacity(0.4)))
-                        .contentShape(Capsule())
+        ScrollView(.horizontal) {
+            HStack(spacing: Theme.Spacing.s) {
+                ForEach(viewModel.quickReplies, id: \.self) { text in
+                    Button { viewModel.submit(text) } label: {
+                        Text(text)
+                            .font(.callout)
+                            .foregroundStyle(Theme.Colors.primary)
+                            .padding(.horizontal, Theme.Spacing.m)
+                            .frame(minHeight: 40)
+                            .background(Theme.Colors.card, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Theme.Colors.primary.opacity(0.3)))
+                            .frame(minHeight: 44)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.horizontal, Theme.Spacing.screen)
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .scrollIndicators(.hidden)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Suggested messages"))
     }
@@ -184,6 +197,9 @@ struct SOSView: View {
 
     private var inputBar: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if !viewModel.quickReplies.isEmpty {
+                quickReplies.padding(.horizontal, -Theme.Spacing.screen)
+            }
             if viewModel.coachReady {
                 Text("Coach is ready")
                     .font(.footnote)

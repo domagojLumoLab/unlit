@@ -180,6 +180,22 @@ struct HomeViewModelTests {
         #expect(h.vm.weekStreak?.daysIntoNextWeek == 1)
     }
 
+    @Test func medalProgress_isTheShareFromTheLastMedalToTheNext() async {
+        // 12 days: past 1 week (168 h), on the way to 2 weeks (336 h).
+        let h = await harness(Self.quitProfile(hoursAgo: 12 * 24))
+        let progress = try? #require(h.vm.medalProgress)
+        #expect(abs((progress ?? 0) - 120.0 / 168.0) < 0.001)
+        let first = await harness(Self.quitProfile(hoursAgo: 12))
+        #expect(abs((first.vm.medalProgress ?? 0) - 0.5) < 0.001)
+    }
+
+    @Test func medalProgress_nilWhilePreparing() async {
+        let h = await harness(QuitProfile(
+            phase: .preparing(quitDate: Self.now.addingTimeInterval(3 * 86_400)), streakStart: nil,
+            cigarettesPerDay: 20, cigarettesPerPack: 20, packPrice: 7, currencyCode: "EUR"))
+        #expect(h.vm.medalProgress == nil)
+    }
+
     @Test func weekStreak_nilWhilePreparing() async {
         let h = await harness(QuitProfile(
             phase: .preparing(quitDate: Self.now.addingTimeInterval(3 * 86_400)), streakStart: nil,
