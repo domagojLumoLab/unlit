@@ -2736,6 +2736,34 @@
         }
       }
     },
+    "Get started" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht's"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia"
+          }
+        }
+      }
+    },
     "Getting your coach ready" : {
       "localizations" : {
         "de" : {
@@ -3241,6 +3269,34 @@
         }
       }
     },
+    "It answers right on your phone, not in the cloud. What you tell it never leaves your iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er antwortet direkt auf deinem Handy, nicht in der Cloud. Was du ihm sagst, verlässt nie dein iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responde en tu teléfono, no en la nube. Lo que le cuentas nunca sale de tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il répond directement sur ton téléphone, pas dans le cloud. Ce que tu lui dis ne quitte jamais ton iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risponde direttamente sul telefono, non nel cloud. Ciò che gli dici non lascia mai il tuo iPhone."
+          }
+        }
+      }
+    },
     "Keep counting and log it" : {
       "localizations" : {
         "de" : {
@@ -3637,6 +3693,34 @@
         }
       }
     },
+    "No account, no tracking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Konto, kein Tracking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cuenta, sin seguimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de compte, pas de suivi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun account, nessun tracciamento"
+          }
+        }
+      }
+    },
     "No active subscription was found for this Apple ID." : {
       "comment" : "Paywall",
       "localizations" : {
@@ -3690,6 +3774,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna app di posta configurata. Scrivici a %@."
+          }
+        }
+      }
+    },
+    "No sign-up, no ads, and nothing is sent to us." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Anmeldung, keine Werbung, und nichts wird an uns gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin registro, sin anuncios y no se nos envía nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d'inscription, pas de pub, et rien ne nous est envoyé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna registrazione, nessuna pubblicità e nulla viene inviato a noi."
           }
         }
       }
@@ -3886,6 +3998,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le notifiche sono disattivate per questa app, quindi non riceverai i promemoria."
+          }
+        }
+      }
+    },
+    "Only you can see them. They stay on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur du siehst sie. Sie bleiben auf diesem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tú puedes verlos. Se quedan en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles ne sont visibles que par toi et restent sur cet iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tu puoi vederli. Restano su questo iPhone."
           }
         }
       }
@@ -4286,6 +4426,34 @@
         }
       }
     },
+    "Quit smoking. Privately." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rauchfrei. Ganz privat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja de fumar. En privado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête de fumer. En toute discrétion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smetti di fumare. In privato."
+          }
+        }
+      }
+    },
     "Reached" : {
       "localizations" : {
         "de" : {
@@ -4648,6 +4816,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questa voglia passerà, di solito in pochi minuti. Respiriamo insieme: inspira contando fino a quattro, trattieni ed espira piano. Sono qui."
+          }
+        }
+      }
+    },
+    "Unlit helps you through cravings and keeps everything on your iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit hilft dir durch das Verlangen und behält alles auf deinem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit te ayuda a superar las ganas y lo guarda todo en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit t'aide à traverser les envies et garde tout sur ton iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit ti aiuta a superare la voglia e tiene tutto sul tuo iPhone."
+          }
+        }
+      }
+    },
+    "Your coach lives on your iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Coach wohnt auf deinem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu coach vive en tu iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton coach vit sur ton iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo coach vive sul tuo iPhone"
+          }
+        }
+      }
+    },
+    "Your data stays yours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten bleiben deine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos son solo tuyos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données restent à toi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati restano tuoi"
+          }
+        }
+      }
+    },
+    "Your progress, reasons and check-ins are saved only on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Fortschritt, deine Gründe und Check-ins werden nur auf diesem iPhone gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progreso, tus motivos y tus registros se guardan solo en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta progression, tes raisons et tes bilans sont enregistrés uniquement sur cet iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi progressi, i tuoi motivi e i check-in restano salvati solo su questo iPhone."
           }
         }
       }

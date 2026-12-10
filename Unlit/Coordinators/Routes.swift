@@ -7,7 +7,7 @@ enum AppFlow: Equatable {
 }
 
 enum OnboardingStep: Hashable {
-    case phase, quitDate, smokingHabits, reasons, triggers, paywall, notifications, modelDownload
+    case welcome, phase, quitDate, smokingHabits, reasons, triggers, paywall, notifications, modelDownload
 }
 
 /// What the person chose on the first onboarding step.

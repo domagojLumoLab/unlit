@@ -8,9 +8,10 @@ struct OnboardingFlowView: View {
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
-            PhaseView(viewModel: viewModel)
+            WelcomeView(viewModel: viewModel)
                 .navigationDestination(for: OnboardingStep.self) { step in
                     switch step {
+                    case .welcome: WelcomeView(viewModel: viewModel)
                     case .phase: PhaseView(viewModel: viewModel)
                     case .quitDate: QuitDateView(viewModel: viewModel)
                     case .smokingHabits: SmokingHabitsView(viewModel: viewModel)

@@ -30,6 +30,10 @@ struct ReasonsView: View {
                     .submitLabel(index + 1 < Self.fieldCount ? .next : .done)
                 }
                 HintText(String(localized: "Each reason needs 3 to 120 characters."))
+                Label(String(localized: "Only you can see them. They stay on this iPhone."), systemImage: "lock.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Colors.primary)
+                    .padding(.top, Theme.Spacing.xs)
             }
         } footer: {
             PrimaryButton(title: String(localized: "Continue"), enabled: viewModel.canContinue(from: .reasons)) {

@@ -377,6 +377,12 @@ struct CoordinatorTests {
         #expect(await coordinator.finishOnboarding(Self.profile))
     }
 
+    @Test func onboarding_welcome_leadsToPhase() {
+        let coordinator = OnboardingCoordinator()
+        coordinator.next(from: .welcome, choice: nil)
+        #expect(coordinator.path == [.phase])
+    }
+
     @Test func onboarding_alreadyQuit_skipsQuitDate() {
         let coordinator = OnboardingCoordinator()
         coordinator.next(from: .phase, choice: .alreadyQuit(since: .now))

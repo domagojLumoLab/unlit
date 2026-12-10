@@ -239,6 +239,7 @@ final class OnboardingViewModel {
 
     func canContinue(from step: OnboardingStep) -> Bool {
         switch step {
+        case .welcome: true
         case .phase: phaseIsValid
         case .quitDate: isValidQuitDate(quitDate)
         case .smokingHabits: habitsAreValid

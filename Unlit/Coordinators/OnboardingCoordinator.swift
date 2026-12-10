@@ -13,6 +13,7 @@ final class OnboardingCoordinator {
     /// reinstall) skips the paywall.
     func next(from step: OnboardingStep, choice: PhaseChoice?, subscribed: Bool = false) {
         switch step {
+        case .welcome: path.append(.phase)
         case .phase:
             if case .alreadyQuit = choice { path.append(.smokingHabits) } else { path.append(.quitDate) }
         case .quitDate: path.append(.smokingHabits)

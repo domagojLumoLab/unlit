@@ -40,6 +40,13 @@ struct OnboardingViewModelTests {
 
     private func validReasons(_ vm: OnboardingViewModel) { vm.setReasons(["More energy", "My family"]) }
 
+    @Test func welcome_canAlwaysContinue_toPhase() {
+        let h = harness()
+        #expect(h.viewModel.canContinue(from: .welcome))
+        h.viewModel.next(from: .welcome)
+        #expect(h.app.onboarding.path == [.phase])
+    }
+
     @Test func invalidHabits_disableNext() {
         let vm = harness().viewModel
         vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")

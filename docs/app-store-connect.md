@@ -97,12 +97,13 @@ Napomena: „nicotine“ je u keywordima u redu. U samoj aplikaciji se ne spomin
 | Copyright | `2026 Lumo Lab` |
 | Version | `1.0` |
 
-**Screenshots.** Obavezni su 6.9" (1320×2868 ili 1290×2796). Prijedlog za 5 ekrana:
-1. Home: 12 dana, ušteda, savjet dana
-2. SOS: disanje i gotove poruke
-3. SOS: razgovor s coachem
-4. Proslava prekretnice („A whole week without a cigarette!“)
-5. Postavke: „Everything stays on this iPhone“
+**Screenshots.** Obavezni su 6.9" (1320×2868 ili 1290×2796). Prijedlog za 6 ekrana:
+1. Uvodni ekran „Quit smoking. Privately.“ (glavna poruka: sve ostaje na iPhoneu)
+2. Home: 12 dana, ušteda, savjet dana
+3. SOS: disanje i gotove poruke
+4. SOS: razgovor s coachem
+5. Proslava prekretnice („A whole week without a cigarette!“)
+6. Postavke: „Everything stays on this iPhone“
 
 Mogu ih snimiti sa simulatora iPhone 17 Pro Max uz demo podatke (`-UnlitDemo`).
 
