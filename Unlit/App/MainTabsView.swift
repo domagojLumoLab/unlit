@@ -105,6 +105,8 @@ struct MainTabsView: View {
                 viewModel.bind(clock: clock.eraseToAnyPublisher())
                 // Relapse mode, currency and quit date changed in Settings reach Home through this stream.
                 viewModel.bind(profileChanges: environment.profileChanges)
+                // A message saved for today after Home loaded (refresh, AI text) shows without a restart.
+                viewModel.bind(messagesSaved: scheduler.messagesSaved)
                 return viewModel
             }
         }

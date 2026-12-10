@@ -66,6 +66,7 @@ final class HomeViewModel {
     @ObservationIgnored private var slips: [Slip] = []
     @ObservationIgnored private var clockSubscription: AnyCancellable?
     @ObservationIgnored private var profileSubscription: AnyCancellable?
+    @ObservationIgnored private var savedSubscription: AnyCancellable?
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     @ObservationIgnored private var messageTask: Task<Void, Never>?
     @ObservationIgnored private var currentDay: Date
@@ -156,6 +157,17 @@ final class HomeViewModel {
         // assignment, so the sink needs no async hop. It never announces the change again.
         profileSubscription = profileChanges.sink { [weak self] changed in
             MainActor.assumeIsolated { self?.receive(changed) }
+        }
+    }
+
+    /// Days whose morning message was just saved (the refresh runs after Home loaded, and the AI text
+    /// replaces the template later): today's reloads the card, so it never needs a restart.
+    func bind(messagesSaved: AnyPublisher<Date, Never>) {
+        savedSubscription = messagesSaved.sink { [weak self] day in
+            MainActor.assumeIsolated {
+                guard let self, day == self.currentDay else { return }
+                self.reloadMessage(useStored: true)
+            }
         }
     }
 

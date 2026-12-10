@@ -56,6 +56,9 @@ final class MorningMessageScheduler {
     private let debounceScheduler: DispatchQueue
     private let debounceInterval: DispatchQueue.SchedulerTimeType.Stride
     private var cancellables = Set<AnyCancellable>()
+    private let savedSubject = PassthroughSubject<Date, Never>()
+    /// The day of each message saved, so a screen already showing that day's message can reload it.
+    var messagesSaved: AnyPublisher<Date, Never> { savedSubject.eraseToAnyPublisher() }
     private var inFlight: Task<Void, Never>?
     /// Every refresh not yet finished (queued ones included), for `cancelRefresh()`.
     private var running: [UUID: Task<Void, Never>] = [:]
@@ -155,6 +158,7 @@ final class MorningMessageScheduler {
             do {
                 try await messages.replaceMessages(templates)
                 defaults.set(fingerprint, forKey: Self.fingerprintKey)
+                templates.forEach { savedSubject.send($0.date) }
                 storedByDay = Dictionary(templates.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
                 changed = false
             } catch {
@@ -189,6 +193,7 @@ final class MorningMessageScheduler {
             // Stored at once, so a refresh cut short by the background keeps every finished day.
             do {
                 try await messages.replaceMessages([message])
+                savedSubject.send(message.date)
             } catch {
                 Self.log.error("Saving a morning message failed: \(String(describing: error))")
             }

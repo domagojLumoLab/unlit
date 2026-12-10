@@ -322,6 +322,15 @@ struct MorningMessageSchedulerTests {
         #expect(!text.contains("seventy two"), "\(text)")
     }
 
+    @Test func refresh_announcesSavedDays() async {
+        let h = harness(profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)), model: ScriptedCoachModel(tokens: aiTokens))
+        var days: [Date] = []
+        let subscription = h.scheduler.messagesSaved.sink { days.append($0) }
+        await h.scheduler.refresh(now: Self.now)
+        #expect(days.contains(Self.calendar.startOfDay(for: Self.now)))
+        subscription.cancel()
+    }
+
     @Test func projection_eachDayUsesThatDaysSnapshot() async {
         let model = ScriptedCoachModel(tokens: aiTokens)
         // streak started exactly 3 days before today's start: today = day 3.

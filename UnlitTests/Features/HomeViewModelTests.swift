@@ -176,6 +176,28 @@ struct HomeViewModelTests {
         #expect(h.recorder.routes == [.milestones])
     }
 
+    /// The morning refresh saved a new message for today after Home loaded: Home shows it without a restart.
+    @Test func messageSavedForToday_reloadsTheCard() async {
+        let h = await harness(Self.quitProfile())
+        let saved = PassthroughSubject<Date, Never>()
+        h.vm.bind(messagesSaved: saved.eraseToAnyPublisher())
+        h.messages.text = "A fresh message from the coach."
+        saved.send(Self.calendar.startOfDay(for: Self.now))
+        await h.vm.waitForMessage()
+        #expect(h.vm.todayMessage?.text == "A fresh message from the coach.")
+        #expect(h.messages.calls.last?.1 == true)
+    }
+
+    @Test func messageSavedForAnotherDay_isIgnored() async {
+        let h = await harness(Self.quitProfile())
+        let saved = PassthroughSubject<Date, Never>()
+        h.vm.bind(messagesSaved: saved.eraseToAnyPublisher())
+        let before = h.messages.calls.count
+        saved.send(Self.calendar.startOfDay(for: Self.now.addingTimeInterval(Self.day)))
+        await h.vm.waitForMessage()
+        #expect(h.messages.calls.count == before)
+    }
+
     @Test func tick_updatesSnapshot() async {
         let h = await harness(Self.quitProfile())
         #expect(h.vm.snapshot.daysSmokeFree == 10)
