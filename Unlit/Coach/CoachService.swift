@@ -239,7 +239,10 @@ final class CoachService: Sendable {
             return nil
         }
         let done = DispatchSemaphore(value: 0)
-        let waiter = Task.detached { [gate] in
+        // At the caller's priority (the main thread: user-interactive), so the blocked caller never
+        // waits behind lower-priority work; awaiting the warm-up and the generations raises theirs too.
+        let callerPriority = TaskPriority(rawValue: UInt8(truncatingIfNeeded: qos_class_self().rawValue))
+        let waiter = Task.detached(priority: callerPriority) { [gate] in
             await warming?.value
             // The gate is held by a run until its model producer has stopped (`releaseWhenIdle`);
             // runs still queued see `isSuspended` and hand it on at once.

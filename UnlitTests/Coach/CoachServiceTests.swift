@@ -136,6 +136,20 @@ struct CoachServiceTests {
         await warm.value
     }
 
+    /// The main thread (user-interactive) blocks on the wait: the work it waits on must run at the
+    /// same priority, or it waits behind lower-priority work (a priority inversion).
+    @Test func suspendAndWait_waitsAtTheCallersPriority() async {
+        let model = ScriptedCoachModel(tokens: ["Hi."])
+        let coach = service(model)
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global(qos: .userInteractive).async {
+                coach.suspendAndWaitUntilIdle(timeout: .seconds(2))
+                done.resume()
+            }
+        }
+        #expect((model.idleWaitPriority?.rawValue ?? 0) >= UInt8(QOS_CLASS_USER_INTERACTIVE.rawValue))
+    }
+
     @Test func suspendAndWait_givesUpAfterTheTimeout() async throws {
         let model = ScriptedCoachModel(tokens: ["Breathe ", "slowly. "], tokenDelay: .milliseconds(200), windDown: .seconds(5))
         let coach = service(model)

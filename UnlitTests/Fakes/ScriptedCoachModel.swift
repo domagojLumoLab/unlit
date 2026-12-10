@@ -18,6 +18,7 @@ final class ScriptedCoachModel: CoachModel {
         var lastMaxTokens: Int?
         var unload = 0
         var loadsInFlight = 0
+        var idleWaitPriority: TaskPriority?
     }
 
     let tokens: [String]
@@ -102,7 +103,12 @@ final class ScriptedCoachModel: CoachModel {
         }
     }
 
+    /// The priority of the last `waitUntilIdle()` caller.
+    var idleWaitPriority: TaskPriority? { calls.withLock { $0.idleWaitPriority } }
+
     func waitUntilIdle() async {
+        let priority = Task.currentPriority
+        calls.withLock { $0.idleWaitPriority = priority }
         let tasks = producers.withLock { $0 }
         for task in tasks { await task.value }
     }
