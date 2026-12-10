@@ -32,6 +32,9 @@ final class MorningMessageScheduler {
     nonisolated static let idPrefix = "morning-"
     private static let days = 7
     private static let fingerprintKey = "MorningMessageScheduler.fingerprint"
+    /// Raise when the rules for what a message says change, so messages saved under the old rules are
+    /// made again. 2: a recovery fact only on the first morning after it is reached.
+    static let rulesVersion = 2
     private nonisolated static let log = Logger(subsystem: "com.lumolab.unlit", category: "morning")
 
     /// Read from `ReminderSettings` at launch and set by Settings; applies from the next `refresh`.
@@ -246,7 +249,7 @@ final class MorningMessageScheduler {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let data = (try? encoder.encode(profile)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        return "\(data)|slips:\(slips.count):\(slips.map(\.date).max()?.timeIntervalSince1970 ?? 0)|triggers:\(triggers.map(\.rawValue).joined(separator: ","))|\(language.rawValue)"
+        return "\(data)|slips:\(slips.count):\(slips.map(\.date).max()?.timeIntervalSince1970 ?? 0)|triggers:\(triggers.map(\.rawValue).joined(separator: ","))|\(language.rawValue)|rules:\(rulesVersion)"
     }
 
     // MARK: - Today

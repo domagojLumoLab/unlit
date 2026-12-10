@@ -28,6 +28,7 @@ struct MorningMessageSchedulerTests {
         let store: InMemoryStore
         let model: ScriptedCoachModel?
         let coach: CoachService
+        let defaults: UserDefaults
     }
 
     func harness(
@@ -48,7 +49,7 @@ struct MorningMessageSchedulerTests {
             catalog: Self.catalog, language: .en, calendar: Self.calendar, defaults: defaults,
             clock: { Self.now }, debounceScheduler: DispatchQueue.main, debounceInterval: debounceInterval
         )
-        return Harness(scheduler: scheduler, center: center, store: store, model: model, coach: coach)
+        return Harness(scheduler: scheduler, center: center, store: store, model: model, coach: coach, defaults: defaults)
     }
 
     let aiTokens = ["Good morning. ", "Keep going today."]
@@ -302,6 +303,23 @@ struct MorningMessageSchedulerTests {
         let text = await stale.scheduler.todayMessage(now: Self.now).text
         #expect(!text.contains("bronchial"), "\(text)")
         #expect(!text.contains("{"), "\(text)")
+    }
+
+    /// Messages saved under older message rules (here: a fact repeated for days) are made again, even
+    /// though the profile did not change.
+    @Test func olderRules_storedMessagesAreRemade() async throws {
+        let profile = Self.quitProfile(streakStart: Self.now.addingTimeInterval(-10 * 86400))
+        let h = harness(profile: profile, model: ScriptedCoachModel(tokens: aiTokens))
+        await h.scheduler.refresh(now: Self.now)
+        let today = Self.calendar.startOfDay(for: Self.now)
+        try await h.store.replaceMessages([MorningMessage(
+            date: today, text: "After seventy two hours your breathing becomes easier.", isAIGenerated: true)])
+        let current = try #require(h.defaults.string(forKey: "MorningMessageScheduler.fingerprint"))
+        h.defaults.set(String(current.split(separator: "|rules:").first ?? ""), forKey: "MorningMessageScheduler.fingerprint")
+
+        await h.scheduler.refresh(now: Self.now)
+        let text = await h.scheduler.todayMessage(now: Self.now).text
+        #expect(!text.contains("seventy two"), "\(text)")
     }
 
     @Test func projection_eachDayUsesThatDaysSnapshot() async {
