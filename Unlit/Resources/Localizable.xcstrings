@@ -1573,6 +1573,34 @@
         }
       }
     },
+    "Check in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in machen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire le check-in"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai il check-in"
+          }
+        }
+      }
+    },
     "Check-in" : {
       "localizations" : {
         "de" : {
@@ -2269,6 +2297,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Home"
+          }
+        }
+      }
+    },
+    "How did today go? A minute to check in helps you see what got you through." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie war dein Tag? Eine Minute für den Check-in zeigt dir, was dir geholfen hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal ha ido hoy? Un minuto de check-in te ayuda a ver qué te ha sostenido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment s'est passée ta journée ? Une minute de check-in t'aide à voir ce qui t'a porté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com'è andata oggi? Un minuto di check-in ti aiuta a vedere cosa ti ha sostenuto."
           }
         }
       }
@@ -4093,6 +4149,34 @@
         }
       }
     },
+    "This evening" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Abend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce soir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa sera"
+          }
+        }
+      }
+    },
     "This frees about 3.5 GB on your phone. The app keeps working with short tips, and you can download the model again on Wi-Fi." : {
       "localizations" : {
         "de" : {
@@ -4173,6 +4257,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tre mesi senza sigarette!"
+          }
+        }
+      }
+    },
+    "Today's tip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipp für heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consejo de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseil du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consiglio di oggi"
           }
         }
       }

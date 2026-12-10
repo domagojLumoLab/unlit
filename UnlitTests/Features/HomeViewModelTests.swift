@@ -18,6 +18,7 @@ struct HomeViewModelTests {
     @MainActor final class Recorder {
         var routes: [MainRoute] = []
         var profiles: [QuitProfile] = []
+        var checkInsOpened = 0
     }
 
     @MainActor final class MessageLog {
@@ -71,7 +72,8 @@ struct HomeViewModelTests {
             now: { nowProvider?() ?? Self.now }, calendar: Self.calendar,
             onRoute: { recorder.routes.append($0) },
             onProfileChange: { recorder.profiles.append($0) },
-            milestones: memory
+            milestones: memory,
+            onOpenCheckIn: { recorder.checkInsOpened += 1 }
         )
         await vm.load()
         vm.bind(clock: clock.eraseToAnyPublisher())
@@ -174,6 +176,82 @@ struct HomeViewModelTests {
         let h = await harness(Self.quitProfile())
         h.vm.openMilestones()
         #expect(h.recorder.routes == [.milestones])
+    }
+
+    // MARK: - The card by time of day
+
+    /// `now` is 12:00 UTC; these are hours of the same day.
+    static func at(_ hour: Double) -> Date { calendar.startOfDay(for: now).addingTimeInterval(hour * 3600) }
+
+    @Test func dayCard_morning_showsTheMessage() async {
+        let h = await harness(Self.quitProfile(), nowProvider: { Self.at(9) })
+        #expect(h.vm.dayCard == .message)
+    }
+
+    @Test func dayCard_afterMidnight_stillTheMessage() async {
+        let h = await harness(Self.quitProfile(), nowProvider: { Self.at(1) })
+        #expect(h.vm.dayCard == .message)
+    }
+
+    @Test func dayCard_afternoon_showsTodaysTip() async {
+        let profile = Self.quitProfile()
+        let h = await harness(profile, nowProvider: { Self.at(14) })
+        let dayNumber = Self.calendar.ordinality(of: .day, in: .era, for: Self.now) ?? 0
+        let triggers = Trigger.top(chosen: profile.triggers, smokeLog: [], slips: [])
+        let tip = Self.catalog.dailyTip(dayNumber: dayNumber, triggers: triggers, beforeQuit: false, language: .en)
+        #expect(tip != nil)
+        #expect(h.vm.dayCard == .tip(tip ?? ""))
+    }
+
+    @Test func dayCard_evening_withoutCheckIn_asksForOne() async {
+        let h = await harness(Self.quitProfile(), nowProvider: { Self.at(20) })
+        #expect(h.vm.dayCard == .checkIn)
+        h.vm.openCheckIn()
+        #expect(h.recorder.checkInsOpened == 1)
+    }
+
+    @Test func dayCard_evening_afterCheckIn_closesTheDay() async {
+        let store = InMemoryStore(profile: Self.quitProfile())
+        await store.add(CheckIn(id: UUID(), date: Self.at(19), text: "Good day", reply: nil))
+        let h = await harness(Self.quitProfile(), store: store, nowProvider: { Self.at(20) })
+        guard case .checkedIn(let text) = h.vm.dayCard else {
+            Issue.record("Expected the closing line, got \(h.vm.dayCard)")
+            return
+        }
+        #expect((0..<Self.catalog.fallbackCount(.eveningGood, language: .en))
+            .map { Self.catalog.fallback(.eveningGood, language: .en, index: $0) }.contains(text))
+    }
+
+    @Test func dayCard_yesterdaysCheckIn_doesNotCount() async {
+        let store = InMemoryStore(profile: Self.quitProfile())
+        await store.add(CheckIn(id: UUID(), date: Self.at(19 - 24), text: "Yesterday", reply: nil))
+        let h = await harness(Self.quitProfile(), store: store, nowProvider: { Self.at(20) })
+        #expect(h.vm.dayCard == .checkIn)
+    }
+
+    @Test func dayCard_checkInSavedLater_isPickedUpOnRefresh() async {
+        let store = InMemoryStore(profile: Self.quitProfile())
+        let h = await harness(Self.quitProfile(), store: store, nowProvider: { Self.at(20) })
+        #expect(h.vm.dayCard == .checkIn)
+        await store.add(CheckIn(id: UUID(), date: Self.at(20), text: "Done", reply: nil))
+        await h.vm.refreshCheckIns()
+        if case .checkedIn = h.vm.dayCard {} else { Issue.record("Expected the closing line, got \(h.vm.dayCard)") }
+    }
+
+    @Test func dayCard_followsTheClock() async {
+        let h = await harness(Self.quitProfile(), nowProvider: { Self.at(11.5) })
+        #expect(h.vm.dayCard == .message)
+        h.clock.send(Self.at(12))
+        if case .tip = h.vm.dayCard {} else { Issue.record("Expected the tip, got \(h.vm.dayCard)") }
+        h.clock.send(Self.at(18))
+        #expect(h.vm.dayCard == .checkIn)
+    }
+
+    @Test func dayCard_beforeTheQuitDate_tipsFitThePreparation() async {
+        let h = await harness(Self.preparingProfile(quitIn: 5), nowProvider: { Self.at(14) })
+        let dayNumber = Self.calendar.ordinality(of: .day, in: .era, for: Self.now) ?? 0
+        let tip = Self.catalog.dailyTip(dayNumber: dayNumber, triggers: [], beforeQuit: true, language: .en)
+        #expect(h.vm.dayCard == .tip(tip ?? ""))
     }
 
     /// The morning refresh saved a new message for today after Home loaded: Home shows it without a restart.

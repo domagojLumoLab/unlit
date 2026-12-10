@@ -14,6 +14,15 @@ final class HomeViewModel {
         let count: Int
     }
 
+    /// What the "today" card shows; it follows the time of day.
+    enum DayCard: Equatable {
+        /// Today's morning message (`todayMessage`).
+        case message
+        case tip(String)
+        case checkIn
+        case checkedIn(String)
+    }
+
     static let cigarettesRange = 1...20
     static let topTriggerCount = 3
 
@@ -38,6 +47,7 @@ final class HomeViewModel {
     private(set) var celebration: MilestoneCelebration?
     /// The milestones list, kept current by the clock.
     private(set) var milestoneRows: [MilestoneRow] = []
+    private(set) var dayCard: DayCard = .message
 
     /// The next milestone ahead, for the Home card; nil before the quit date and once all are reached.
     var nextMilestone: MilestoneRow? {
@@ -64,6 +74,11 @@ final class HomeViewModel {
     @ObservationIgnored private let onProfileChange: (QuitProfile) -> Void
     @ObservationIgnored private let milestones: MilestoneMemory
     @ObservationIgnored private var slips: [Slip] = []
+    @ObservationIgnored private var checkInDates: [Date] = []
+    @ObservationIgnored private var smokeLog: [SmokeLogEntry] = []
+    @ObservationIgnored private let onOpenCheckIn: () -> Void
+    /// The triggers the morning message's tip is chosen by (same rule as the scheduler's).
+    private var tipTriggers: [Trigger] { Trigger.top(chosen: profile.triggers, smokeLog: smokeLog, slips: slips) }
     @ObservationIgnored private var clockSubscription: AnyCancellable?
     @ObservationIgnored private var profileSubscription: AnyCancellable?
     @ObservationIgnored private var savedSubscription: AnyCancellable?
@@ -89,7 +104,8 @@ final class HomeViewModel {
         calendar: Calendar = .current,
         onRoute: @escaping (MainRoute) -> Void,
         onProfileChange: @escaping (QuitProfile) -> Void,
-        milestones: MilestoneMemory
+        milestones: MilestoneMemory,
+        onOpenCheckIn: @escaping () -> Void = {}
     ) {
         self.profile = profile
         self.profiles = profiles
@@ -102,6 +118,7 @@ final class HomeViewModel {
         self.onRoute = onRoute
         self.onProfileChange = onProfileChange
         self.milestones = milestones
+        self.onOpenCheckIn = onOpenCheckIn
         currentDay = calendar.startOfDay(for: now())
         snapshot = ProgressCalculator.snapshot(profile: profile, slips: [], now: now(), calendar: calendar)
         recompute(at: now())
@@ -113,7 +130,9 @@ final class HomeViewModel {
     func load() async {
         do {
             slips = try await journal.slips()
-            updateTopTriggers(try await journal.smokeLog())
+            smokeLog = try await journal.smokeLog()
+            updateTopTriggers(smokeLog)
+            checkInDates = try await journal.checkIns().map(\.date)
         } catch {
             Self.log.error("Loading the journal failed: \(String(describing: error))")
             saveFailed = true
@@ -215,6 +234,7 @@ final class HomeViewModel {
         let rows = MilestoneSchedule.rows(from: profile.phase == .quit ? profile.streakStart : nil, now: date)
         if rows != milestoneRows { milestoneRows = rows }
         updateCelebration(at: date)
+        updateDayCard(at: date)
     }
 
     // MARK: Milestones
@@ -279,6 +299,42 @@ final class HomeViewModel {
     func openSlip() { onRoute(.slip) }
     func openRecoveryTimeline() { onRoute(.recoveryTimeline) }
     func openMilestones() { onRoute(.milestones) }
+    func openCheckIn() { onOpenCheckIn() }
+
+    /// Rereads the check-ins (one may have been saved on the Check-in tab), for the evening card.
+    func refreshCheckIns() async {
+        if let entries = try? await journal.checkIns() { checkInDates = entries.map(\.date) }
+        recompute(at: now())
+    }
+
+    /// Morning (until noon): the morning message. Afternoon: the day's tip, the same curated one the
+    /// morning message is built around, as a reminder. From 18:00: a nudge to check in, and once done,
+    /// a line that closes the day.
+    private func updateDayCard(at date: Date) {
+        let hour = calendar.component(.hour, from: date)
+        let card: DayCard
+        if hour < 12 {
+            card = .message
+        } else if hour < 18 {
+            card = tipForToday(at: date).map(DayCard.tip) ?? .message
+        } else if !checkInDates.contains(where: { calendar.isDate($0, inSameDayAs: date) }) {
+            card = .checkIn
+        } else if isPreparing {
+            card = tipForToday(at: date).map(DayCard.tip) ?? .message
+        } else {
+            let slipped = slips.contains { calendar.isDate($0.date, inSameDayAs: date) }
+            let kind: FallbackKind = slipped ? .eveningSlip : .eveningGood
+            let count = catalog.fallbackCount(kind, language: language)
+            card = count > 0 ? .checkedIn(catalog.fallback(kind, language: language, index: dayNumber(of: date) % count)) : .message
+        }
+        if card != dayCard { dayCard = card }
+    }
+
+    private func dayNumber(of date: Date) -> Int { calendar.ordinality(of: .day, in: .era, for: date) ?? 0 }
+
+    private func tipForToday(at date: Date) -> String? {
+        catalog.dailyTip(dayNumber: dayNumber(of: date), triggers: tipTriggers, beforeQuit: isPreparing, language: language)
+    }
 
     // MARK: Slips and smoke log
 
@@ -339,7 +395,8 @@ final class HomeViewModel {
     func logSmoke(trigger: Trigger) async {
         do {
             try await journal.add(SmokeLogEntry(id: UUID(), date: now(), trigger: trigger))
-            updateTopTriggers(try await journal.smokeLog())
+            smokeLog = try await journal.smokeLog()
+            updateTopTriggers(smokeLog)
         } catch {
             Self.log.error("Saving the smoke log failed: \(String(describing: error))")
             saveFailed = true

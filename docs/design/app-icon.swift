@@ -1,4 +1,5 @@
-// The app icon (C2: two leaves as lungs). Run: swift docs/design/app-icon.swift Unlit/Resources/Assets.xcassets/AppIcon.appiconset
+// The app icon (C2: two leaves as lungs) and the launch screen's mark.
+// Run: swift docs/design/app-icon.swift Unlit/Resources/Assets.xcassets
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -10,8 +11,7 @@ func color(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
 
 struct Style { let bg: CGColor?; let leaf: CGColor; let warm: CGColor; let vein: CGColor? }
 
-func render(_ style: Style, to path: String) {
-    let size = 1024
+func render(_ style: Style, size: Int = 1024, to path: String) {
     let info = style.bg == nil ? CGImageAlphaInfo.premultipliedLast.rawValue : CGImageAlphaInfo.noneSkipLast.rawValue
     let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: info)!
@@ -49,7 +49,13 @@ func render(_ style: Style, to path: String) {
     CGImageDestinationAddImage(dest, image, nil); CGImageDestinationFinalize(dest)
 }
 
-let out = CommandLine.arguments[1]
-render(Style(bg: color(0x2F5D50), leaf: color(0xF6F1E9), warm: color(0xA8653A), vein: color(0x2F5D50)), to: "\(out)/AppIcon.png")
-render(Style(bg: nil, leaf: color(0xEFE8DC), warm: color(0xC98A5B), vein: nil), to: "\(out)/AppIcon-dark.png")
-render(Style(bg: nil, leaf: color(0xFFFFFF), warm: color(0xB8B8B8), vein: nil), to: "\(out)/AppIcon-tinted.png")
+let assets = CommandLine.arguments[1]
+let icon = "\(assets)/AppIcon.appiconset"
+render(Style(bg: color(0x2F5D50), leaf: color(0xF6F1E9), warm: color(0xA8653A), vein: color(0x2F5D50)), to: "\(icon)/AppIcon.png")
+render(Style(bg: nil, leaf: color(0xEFE8DC), warm: color(0xC98A5B), vein: nil), to: "\(icon)/AppIcon-dark.png")
+render(Style(bg: nil, leaf: color(0xFFFFFF), warm: color(0xB8B8B8), vein: nil), to: "\(icon)/AppIcon-tinted.png")
+// Launch mark: the icon's drawing on a clear background (165 pt square, mark about 110 pt) over
+// the LaunchBackground colour, the icon's green.
+let mark = Style(bg: nil, leaf: color(0xF6F1E9), warm: color(0xA8653A), vein: nil)
+render(mark, size: 330, to: "\(assets)/LaunchMark.imageset/LaunchMark@2x.png")
+render(mark, size: 495, to: "\(assets)/LaunchMark.imageset/LaunchMark@3x.png")

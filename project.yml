@@ -49,6 +49,10 @@ targets:
           - com.lumolab.unlit.refresh
         UIBackgroundModes:
           - fetch
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchMark
+          UIImageRespectsSafeAreaInsets: false
     entitlements:
       path: Unlit/Unlit.entitlements
       properties:
@@ -57,7 +61,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lumolab.unlit
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"

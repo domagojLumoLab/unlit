@@ -99,7 +99,8 @@ struct MainTabsView: View {
                     todayMessage: { await scheduler.todayMessage(now: $0, allowAI: false, useStored: $1) },
                     onRoute: { coordinator.show($0) },
                     onProfileChange: environment.onProfileChange,
-                    milestones: environment.milestoneMemory
+                    milestones: environment.milestoneMemory,
+                    onOpenCheckIn: { coordinator.tab = .checkIn }
                 )
                 // Combine ↔ async: the real clock is a 1 Hz timer; tests drive the view model with a subject.
                 viewModel.bind(clock: clock.eraseToAnyPublisher())

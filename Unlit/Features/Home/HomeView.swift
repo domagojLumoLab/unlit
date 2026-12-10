@@ -14,17 +14,7 @@ struct HomeView: View {
                 } else {
                     progress
                 }
-                Group {
-                    if let message = viewModel.todayMessage {
-                        Text(message.text)
-                            .font(.quote)
-                            .foregroundStyle(Theme.Colors.textPrimary)
-                            .multilineTextAlignment(.leading)
-                    } else {
-                        ProgressView().controlSize(.small)
-                    }
-                }
-                .warmCard()
+                dayCard
                 if let fact = viewModel.nextFact, !viewModel.isPreparing {
                     nextMilestone(fact)
                 }
@@ -55,6 +45,8 @@ struct HomeView: View {
         }
         .warmScreenBackground()
         .navigationTitle(Text("Home"))
+        // A check-in saved on the other tab closes the evening card when Home is back on screen.
+        .task { await viewModel.refreshCheckIns() }
     }
 
     private var progress: some View {
@@ -87,6 +79,53 @@ struct HomeView: View {
             }
         }
         .padding(.bottom, Theme.Spacing.s)
+    }
+
+    /// Changes with the time of day: morning message, then the day's tip, then the evening check-in.
+    @ViewBuilder
+    private var dayCard: some View {
+        switch viewModel.dayCard {
+        case .message:
+            Group {
+                if let message = viewModel.todayMessage {
+                    quote(message.text)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
+            }
+            .warmCard()
+        case .tip(let tip):
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                SectionLabel(String(localized: "Today's tip"))
+                quote(tip)
+            }
+            .warmCard()
+        case .checkIn:
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                SectionLabel(String(localized: "This evening"))
+                quote(String(localized: "How did today go? A minute to check in helps you see what got you through."))
+                Button(action: viewModel.openCheckIn) {
+                    Text("Check in").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(WarmSecondaryButtonStyle())
+                .padding(.top, Theme.Spacing.xs)
+            }
+            .warmCard()
+        case .checkedIn(let line):
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                SectionLabel(String(localized: "This evening"))
+                quote(line)
+            }
+            .warmCard()
+        }
+    }
+
+    private func quote(_ text: String) -> some View {
+        Text(text)
+            .font(.quote)
+            .foregroundStyle(Theme.Colors.textPrimary)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func nextMilestone(_ fact: RecoveryFact) -> some View {

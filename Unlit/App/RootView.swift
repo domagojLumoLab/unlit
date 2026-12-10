@@ -6,7 +6,9 @@ struct RootView: View {
     let coordinator: AppCoordinator
 
     var body: some View {
-        content.tint(Theme.Colors.primary)
+        content
+            .tint(Theme.Colors.primary)
+            .overlay { LaunchSplash(ready: coordinator.flow != .loading) }
     }
 
     @ViewBuilder private var content: some View {
