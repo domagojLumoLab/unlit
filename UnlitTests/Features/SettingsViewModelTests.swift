@@ -32,7 +32,8 @@ struct SettingsViewModelTests {
         modelState: ModelState = .ready(URL(filePath: "/tmp/model")),
         unloadModel: @escaping @MainActor () async -> Void = {},
         subscriptions: any Subscribing = FakeSubscriptionService(),
-        appleIntelligence: AppleIntelligenceStatus = .unsupported
+        appleIntelligence: AppleIntelligenceStatus = .unsupported,
+        offersPro: Bool = true
     ) async -> Harness {
         let store = InMemoryStore(profile: profile)
         let downloader = FakeModelDownloader(modelState)
@@ -49,6 +50,7 @@ struct SettingsViewModelTests {
             onProfileChange: { recorder.profiles.append($0) },
             unloadModel: unloadModel,
             subscriptions: subscriptions,
+            offersPro: offersPro,
             appleIntelligence: appleIntelligence)
         await vm.load()
         return Harness(vm: vm, store: store, center: center, downloader: downloader, reminders: reminders, recorder: recorder)
@@ -78,6 +80,41 @@ struct SettingsViewModelTests {
         subscriptions.statusAfterRestore = .active
         await h.vm.restorePurchases()
         #expect(!h.vm.restoreFoundNothing)
+    }
+
+    @Test func proOffer_followsTheStatus() async {
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        let h = await Self.harness(subscriptions: subscriptions)
+        #expect(h.vm.showsProOffer)
+        #expect(!h.vm.isSubscribed)
+        subscriptions.setStatus(.active)
+        #expect(!h.vm.showsProOffer)
+        #expect(h.vm.isSubscribed)
+    }
+
+    /// Where the AI coach cannot run, Pro is never offered.
+    @Test func proOffer_hiddenWhenTheModelDoesNotFit() async {
+        let h = await Self.harness(subscriptions: FakeSubscriptionService(status: .inactive), offersPro: false)
+        #expect(!h.vm.showsProOffer)
+    }
+
+    /// The coach's model is part of Pro: without it, nothing to download (a model on disk can still be deleted).
+    @Test func modelDownload_needsPro() async {
+        let h = await Self.harness(modelState: .notDownloaded, subscriptions: FakeSubscriptionService(status: .inactive))
+        #expect(!h.vm.canDownloadModel)
+        let ready = await Self.harness(subscriptions: FakeSubscriptionService(status: .inactive))
+        #expect(ready.vm.canDeleteModel)
+    }
+
+    @Test func paywall_fromSettings_canBeLeft_andClosesOnPurchase() async {
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        let h = await Self.harness(subscriptions: subscriptions)
+        var closed = 0
+        let paywall = h.vm.makePaywall { closed += 1 }
+        #expect(paywall.canSkip)
+        await paywall.load()
+        await paywall.purchase()
+        #expect(closed == 1)
     }
 
     // MARK: - Triggers

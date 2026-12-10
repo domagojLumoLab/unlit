@@ -6,9 +6,8 @@ import Foundation
 struct PaywallViewModelTests {
     final class Counter { var value = 0 }
 
-    func make(_ subscriptions: FakeSubscriptionService, showsAICoach: Bool = true, counter: Counter = Counter()) -> PaywallViewModel {
-        PaywallViewModel(
-            subscriptions: subscriptions, showsAICoach: showsAICoach, onUnlocked: { counter.value += 1 })
+    func make(_ subscriptions: FakeSubscriptionService, counter: Counter = Counter(), onNotNow: (@MainActor () -> Void)? = nil) -> PaywallViewModel {
+        PaywallViewModel(subscriptions: subscriptions, onUnlocked: { counter.value += 1 }, onNotNow: onNotNow)
     }
 
     @Test func load_yearlyFirst_selected_trialLineWhenEligible() async {
@@ -99,8 +98,12 @@ struct PaywallViewModelTests {
         #expect(!vm.restoreFoundNothing)
     }
 
-    @Test func aiCoachLine_onlyWhenTheModelFits() {
-        #expect(make(FakeSubscriptionService(), showsAICoach: true).features.count
-            == make(FakeSubscriptionService(), showsAICoach: false).features.count + 1)
+    @Test func notNow_onlyWhereOffered() {
+        let counter = Counter()
+        let skippable = make(FakeSubscriptionService(status: .inactive), onNotNow: { counter.value += 1 })
+        #expect(skippable.canSkip)
+        skippable.notNow()
+        #expect(counter.value == 1)
+        #expect(!make(FakeSubscriptionService(status: .inactive)).canSkip)
     }
 }

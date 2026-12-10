@@ -13,9 +13,10 @@ struct AppEnvironment {
     let language: AppLanguage
     let coachService: CoachService
     let modelDownload: any ModelDownloading
-    /// Unlit Pro: without an active trial or subscription the app is locked (`AppCoordinator`).
+    /// Unlit Pro is the AI coach; without it the coach uses short tips and templates (`AppCoordinator`).
     let subscriptions: any Subscribing
-    /// The device has room for the AI model (`MemoryGatedCoachModel`); the paywall only promises it then.
+    /// The device has room for the AI model (`MemoryGatedCoachModel`). Pro is only offered then:
+    /// elsewhere it would add nothing.
     let deviceFitsModel: Bool
     /// Read once at launch: `.ready` means the coach runs on Apple's model and Gemma is never downloaded.
     let appleIntelligence: AppleIntelligenceStatus
@@ -35,13 +36,26 @@ struct AppEnvironment {
     /// Whether the coach's model can answer (SOS and check-in show the "short tips only" note without it).
     /// Apple's model is there from launch; Gemma once its download is complete. `.preparing` stays false
     /// for this run even with old Gemma files on disk: the coach was built for Apple's model at launch.
+    /// Without Unlit Pro it is false as well.
     var coachAvailable: AnyPublisher<Bool, Never> {
-        switch appleIntelligence {
+        let model: AnyPublisher<Bool, Never> = switch appleIntelligence {
         case .ready: Just(true).eraseToAnyPublisher()
         case .preparing: Just(false).eraseToAnyPublisher()
         case .turnedOff, .unsupported:
             modelDownload.state.map { if case .ready = $0 { true } else { false } }.eraseToAnyPublisher()
         }
+        return model.combineLatest(hasPro) { $0 && $1 }.removeDuplicates().eraseToAnyPublisher()
+    }
+
+    /// The phone could run the AI coach but Unlit Pro is not active (SOS and check-in say where to get it).
+    var proMissing: AnyPublisher<Bool, Never> {
+        guard deviceFitsModel else { return Just(false).eraseToAnyPublisher() }
+        return hasPro.map { !$0 }.eraseToAnyPublisher()
+    }
+
+    /// Unlit Pro is active. `unknown` (before the first check) counts as Pro, as in `AppCoordinator`.
+    var hasPro: AnyPublisher<Bool, Never> {
+        subscriptions.status.map { $0 != .inactive }.removeDuplicates().eraseToAnyPublisher()
     }
 
     /// Profile changes (onboarding, settings, slips) that the scheduler reacts to.
@@ -75,14 +89,8 @@ struct AppEnvironment {
         self.deviceFitsModel = deviceFitsModel
         self.appleIntelligence = appleIntelligence
         reminders = ReminderSettings(defaults: defaults)
-        // Locked (no active subscription): no reminders. `unknown` (before the first check) is not locked.
-        // A background launch may schedule before anyone checked: then the status is read first.
-        let isUnlocked: @Sendable @MainActor () async -> Bool = { [subscriptions] in
-            if subscriptions.currentStatus == .unknown { await subscriptions.refresh() }
-            return subscriptions.currentStatus != .inactive
-        }
-        eveningReminder = EveningReminder(notifications: notifications, reminders: reminders, isEnabled: isUnlocked)
-        milestoneNotifier = MilestoneNotifier(notifications: notifications, reminders: reminders, isEnabled: isUnlocked)
+        eveningReminder = EveningReminder(notifications: notifications, reminders: reminders)
+        milestoneNotifier = MilestoneNotifier(notifications: notifications, reminders: reminders)
         milestoneMemory = MilestoneMemory(defaults: defaults)
         scheduler = MorningMessageScheduler(
             coach: coachService, profiles: profiles, journal: journal, messages: messages,
@@ -90,7 +98,6 @@ struct AppEnvironment {
             morningTime: reminders.morningTime, defaults: defaults,
             debounceInterval: debounceInterval
         )
-        scheduler.isEnabled = isUnlocked
     }
 
     func publishProfileChange(_ profile: QuitProfile) { profileChangeSubject.send(profile) }

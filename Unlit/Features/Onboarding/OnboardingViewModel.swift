@@ -57,6 +57,8 @@ final class OnboardingViewModel {
     @ObservationIgnored private let finisher: Finisher
     @ObservationIgnored private let subscriptions: any Subscribing
     @ObservationIgnored private let makePaywall: ((@escaping @MainActor () -> Void) -> PaywallViewModel)?
+    /// The phone can run the AI coach, so Unlit Pro is offered (`AppEnvironment.deviceFitsModel`).
+    @ObservationIgnored private let offersPro: Bool
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private var downloadStarted = false
@@ -72,6 +74,7 @@ final class OnboardingViewModel {
         finishOnboarding: @escaping Finisher,
         subscriptions: any Subscribing = UnlockedSubscriptions(),
         makePaywall: ((@escaping @MainActor () -> Void) -> PaywallViewModel)? = nil,
+        offersPro: Bool = true,
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
         currencyCode: String = Locale.current.currency?.identifier ?? "EUR",
         now: @escaping () -> Date = { Date() },
@@ -83,6 +86,7 @@ final class OnboardingViewModel {
         self.finisher = finishOnboarding
         self.subscriptions = subscriptions
         self.makePaywall = makePaywall
+        self.offersPro = offersPro
         self.appleIntelligence = appleIntelligence
         self.now = now
         self.calendar = calendar
@@ -246,8 +250,8 @@ final class OnboardingViewModel {
         case .reasons: reasonsAreValid
         // Optional: no pick is fine.
         case .triggers: true
-        // Only with an active trial or subscription.
-        case .paywall: subscriptions.currentStatus == .active
+        // Pro is optional: "Not now" goes on as well.
+        case .paywall: true
         // Neither a denied permission nor a slow download may block the flow.
         case .notifications, .modelDownload: true
         }
@@ -258,20 +262,24 @@ final class OnboardingViewModel {
     func next(from step: OnboardingStep) {
         guard canContinue(from: step) else { return }
         let subscribed = subscriptions.currentStatus == .active
-        // The model download starts in the background as soon as the notifications step opens, i.e.
-        // only once a trial or subscription is active.
+        // The model download starts in the background as soon as the notifications step opens, and
+        // only with Pro (`startDownloadIfNeeded`).
         if step == .paywall || (step == .triggers && subscribed) { startDownloadIfNeeded() }
-        coordinator.next(from: step, choice: choice, subscribed: subscribed)
+        coordinator.next(from: step, choice: choice, skipsPaywall: subscribed || !offersPro)
     }
 
     // MARK: Paywall
 
-    /// The paywall step; a purchase (or an approval, or a restore) moves on to notifications.
+    /// The paywall step; a purchase (or an approval, or a restore) and "Not now" both move on to
+    /// notifications.
     @ObservationIgnored private(set) lazy var paywall: PaywallViewModel = {
         let unlocked: @MainActor () -> Void = { [weak self] in self?.next(from: .paywall) }
         return makePaywall?(unlocked) ?? PaywallViewModel(
-            subscriptions: subscriptions, showsAICoach: true, onUnlocked: unlocked)
+            subscriptions: subscriptions, onUnlocked: unlocked, onNotNow: unlocked)
     }()
+
+    /// Unlit Pro is active, so the AI coach (and its download) is part of the setup.
+    var hasPro: Bool { subscriptions.currentStatus != .inactive }
 
     // MARK: Notifications
 
@@ -291,14 +299,14 @@ final class OnboardingViewModel {
     // MARK: Download
 
     private func startDownloadIfNeeded() {
-        guard appleIntelligence.offersGemmaDownload, !downloadStarted else { return }
+        guard hasPro, appleIntelligence.offersGemmaDownload, !downloadStarted else { return }
         downloadStarted = true
         download.start()
     }
 
     /// `start()` is a no-op while downloading or when ready, so this is safe to call again.
     func retryDownload() {
-        guard appleIntelligence.offersGemmaDownload else { return }
+        guard hasPro, appleIntelligence.offersGemmaDownload else { return }
         download.start()
     }
 

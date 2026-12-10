@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Unlit Pro: the onboarding step after the triggers, and the whole screen while the app is locked.
+/// Unlit Pro: the onboarding step after the triggers, and a sheet from Settings.
 struct PaywallView: View {
     let viewModel: PaywallViewModel
     @Environment(\.openURL) private var openURL
@@ -9,8 +9,8 @@ struct PaywallView: View {
 
     var body: some View {
         OnboardingPage(
-            title: String(localized: "Keep going with Unlit"),
-            subtitle: String(localized: "Everything you need for the weeks ahead, in one place.")
+            title: String(localized: "Unlit Pro"),
+            subtitle: String(localized: "Unlit stays free. Pro adds a coach who talks with you, privately on your iPhone.")
         ) {
             VStack(alignment: .leading, spacing: 20) {
                 features
@@ -95,7 +95,7 @@ struct PaywallView: View {
 
     @ViewBuilder private var statusNotes: some View {
         if viewModel.state == .pending {
-            HintText(String(localized: "Your purchase is waiting for approval. Unlit opens as soon as it's approved."))
+            HintText(String(localized: "Your purchase is waiting for approval. Pro turns on as soon as it's approved."))
         }
         if viewModel.purchaseFailed {
             HintText(String(localized: "The purchase didn't go through. Please try again."))
@@ -118,6 +118,18 @@ struct PaywallView: View {
     }
 
     @ViewBuilder private var footer: some View {
+        purchaseFooter
+        if viewModel.canSkip, !viewModel.isUnlocked {
+            Button { viewModel.notNow() } label: {
+                Text("Not now")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.Colors.textSecondary)
+        }
+    }
+
+    @ViewBuilder private var purchaseFooter: some View {
         if viewModel.isUnlocked {
             PrimaryButton(title: String(localized: "Continue")) { viewModel.continueUnlocked() }
         } else if let offer = viewModel.selectedOffer {

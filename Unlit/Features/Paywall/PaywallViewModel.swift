@@ -2,8 +2,8 @@ import Combine
 import Foundation
 import Observation
 
-/// The paywall, used as an onboarding step and as the locked screen. Prices and the free week come
-/// from the store; crisis and emergency help never depend on it.
+/// Unlit Pro, the AI coach: an onboarding step and a sheet from Settings. Everything else in the app
+/// is free. Prices and the free week come from the store.
 @MainActor
 @Observable
 final class PaywallViewModel {
@@ -31,19 +31,20 @@ final class PaywallViewModel {
     /// A trial or subscription is active (e.g. the person came back to this step after buying): the
     /// screen offers Continue instead of another purchase.
     private(set) var isUnlocked = false
-    let showsAICoach: Bool
 
     @ObservationIgnored private let subscriptions: any Subscribing
     @ObservationIgnored private let onUnlocked: @MainActor () -> Void
+    @ObservationIgnored private let onNotNow: (@MainActor () -> Void)?
     @ObservationIgnored private var unlockedNotified = false
     @ObservationIgnored private var statusWatch: AnyCancellable?
 
     init(
-        subscriptions: any Subscribing, showsAICoach: Bool, onUnlocked: @escaping @MainActor () -> Void
+        subscriptions: any Subscribing, onUnlocked: @escaping @MainActor () -> Void,
+        onNotNow: (@MainActor () -> Void)? = nil
     ) {
         self.subscriptions = subscriptions
-        self.showsAICoach = showsAICoach
         self.onUnlocked = onUnlocked
+        self.onNotNow = onNotNow
         // Combine ↔ async: the status is a long-lived stream; an approval that was pending (Ask to Buy)
         // or a purchase on another device can arrive at any time and must unlock without a tap.
         statusWatch = subscriptions.status.sink { [weak self] status in
@@ -57,18 +58,20 @@ final class PaywallViewModel {
     var selectedOffer: SubscriptionOffer? { offers.first { $0.id == selectedID } }
     var selectedHasFreeTrial: Bool { selectedOffer?.hasFreeTrial ?? false }
 
+    /// What Pro adds. The rest of the app is free and not listed here.
     var features: [Feature] {
-        var list = [
-            Feature(symbol: "chart.line.uptrend.xyaxis", text: String(localized: "Your smoke-free days, savings and recovery timeline")),
-            Feature(symbol: "sun.max", text: String(localized: "Morning messages with tips for your own triggers")),
-            Feature(symbol: "wind", text: String(localized: "SOS help and a breathing exercise for cravings")),
-            Feature(symbol: "moon.stars", text: String(localized: "A short evening check-in")),
+        [
+            Feature(symbol: "lock.shield", text: String(localized: "A private AI coach that runs only on your iPhone")),
+            Feature(symbol: "bubble.left.and.text.bubble.right", text: String(localized: "Talk a craving through in SOS, in your own words")),
+            Feature(symbol: "moon.stars", text: String(localized: "A personal reply to every evening check-in")),
+            Feature(symbol: "sun.max", text: String(localized: "Morning messages written for your day and your triggers")),
         ]
-        if showsAICoach {
-            list.insert(Feature(symbol: "lock.shield", text: String(localized: "A private AI coach that runs only on your iPhone")), at: 0)
-        }
-        return list
     }
+
+    /// The offer can be left for later (onboarding, the sheet in Settings).
+    var canSkip: Bool { onNotNow != nil }
+
+    func notNow() { onNotNow?() }
 
     func load() async {
         state = .loading
@@ -113,3 +116,6 @@ final class PaywallViewModel {
         onUnlocked()
     }
 }
+
+/// One sheet per offer (Settings shows it with `sheet(item:)`).
+extension PaywallViewModel: Identifiable {}

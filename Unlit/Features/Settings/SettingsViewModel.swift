@@ -72,8 +72,9 @@ final class SettingsViewModel {
         }
     }
     /// "Download again" is offered for every state in which nothing is running or ready.
+    /// The model is the AI coach, so it is only downloaded with Pro.
     var canDownloadModel: Bool {
-        guard offersDownload else { return false }
+        guard offersDownload, isSubscribed else { return false }
         return switch modelState {
         case .notDownloaded, .waitingForWiFi, .failed: true
         case .downloading, .ready: false
@@ -102,6 +103,7 @@ final class SettingsViewModel {
     @ObservationIgnored private(set) var unloadTask: Task<Void, Never>?
     @ObservationIgnored private let subscriptions: any Subscribing
     @ObservationIgnored private var stateSubscription: AnyCancellable?
+    @ObservationIgnored private var proSubscription: AnyCancellable?
     @ObservationIgnored private var bytesSubscription: AnyCancellable?
     @ObservationIgnored private var speedometer = DownloadSpeedometer()
     private nonisolated static let log = Logger(subsystem: "com.lumolab.unlit", category: "settings")
@@ -123,9 +125,11 @@ final class SettingsViewModel {
         onProfileChange: @escaping (QuitProfile) -> Void,
         unloadModel: @escaping @MainActor () async -> Void = {},
         subscriptions: any Subscribing = UnlockedSubscriptions(),
+        offersPro: Bool = true,
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
         milestoneNotifier: MilestoneNotifier? = nil
     ) {
+        self.offersPro = offersPro
         self.milestoneNotifier = milestoneNotifier ?? MilestoneNotifier(notifications: notifications, reminders: reminders)
         milestonesOn = reminders.milestonesOn
         self.appleIntelligence = appleIntelligence
@@ -145,6 +149,11 @@ final class SettingsViewModel {
         morningTime = reminders.morningTime
         eveningTime = reminders.eveningTime
         self.modelState = .notDownloaded
+        // Combine ↔ async: the subscription status is a long-lived stream; a purchase in the Pro sheet
+        // (or an expiry) updates this screen without a reload. The services publish on the main actor.
+        proSubscription = subscriptions.status.sink { [weak self] status in
+            MainActor.assumeIsolated { self?.isSubscribed = status == .active }
+        }
         // Combine ↔ async: the download state is a long-lived stream (it replays the current value
         // on subscribe and keeps publishing while a download runs), so a subscription keeps
         // `modelState` current for as long as the screen lives.
@@ -221,8 +230,15 @@ final class SettingsViewModel {
 
     // MARK: Subscription
 
-    /// Read when Settings is drawn; Settings is only reachable while unlocked, so this is rarely false.
-    var isSubscribed: Bool { subscriptions.currentStatus == .active }
+    private(set) var isSubscribed = false
+    /// The phone can run the AI coach (`AppEnvironment.deviceFitsModel`); Pro is only offered then.
+    let offersPro: Bool
+    var showsProOffer: Bool { offersPro && !isSubscribed }
+
+    /// The Pro sheet; `onDone` closes it after a purchase or "Not now".
+    func makePaywall(onDone: @escaping @MainActor () -> Void) -> PaywallViewModel {
+        PaywallViewModel(subscriptions: subscriptions, onUnlocked: onDone, onNotNow: onDone)
+    }
 
     func restorePurchases() async {
         await subscriptions.restore()

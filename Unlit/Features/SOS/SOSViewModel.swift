@@ -17,6 +17,8 @@ final class SOSViewModel {
     /// the reply was not AI), so no half-streamed text rejected by the safety filter stays around.
     private(set) var streamingText = ""
     private(set) var aiAvailable = false
+    /// The phone could run the AI coach but Unlit Pro is not active: the short-tips note says where to get it.
+    private(set) var proMissing = false
     private(set) var crisisLine: CrisisLine?
     /// Set by an urgent-symptom reply: the emergency number card. Does not lock the chat.
     private(set) var emergencyLine: EmergencyLine?
@@ -69,6 +71,7 @@ final class SOSViewModel {
     /// Posts a VoiceOver announcement. Called once per update, since a second call would interrupt the first.
     @ObservationIgnored private let announcer: @MainActor (String) -> Void
     @ObservationIgnored private var stateSubscription: AnyCancellable?
+    @ObservationIgnored private var proSubscription: AnyCancellable?
     @ObservationIgnored private var inputSubscription: AnyCancellable?
     @ObservationIgnored private var sendTask: Task<Void, Never>?
     @ObservationIgnored private var warmupTask: Task<Void, Never>?
@@ -80,6 +83,7 @@ final class SOSViewModel {
         regionCode: String?,
         language: AppLanguage = .en,
         aiAvailable: AnyPublisher<Bool, Never>,
+        proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         scheduler: S,
         announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
@@ -98,6 +102,9 @@ final class SOSViewModel {
                 self?.aiAvailable = available
             }
         }
+        proSubscription = proMissing.sink { [weak self] missing in
+            MainActor.assumeIsolated { self?.proMissing = missing }
+        }
     }
 
     convenience init(
@@ -106,11 +113,12 @@ final class SOSViewModel {
         regionCode: String?,
         language: AppLanguage = .en,
         aiAvailable: AnyPublisher<Bool, Never>,
+        proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         announcer: @escaping @MainActor (String) -> Void = { _ in },
         onClose: @escaping () -> Void
     ) {
         self.init(
-            coach: coach, catalog: catalog, regionCode: regionCode, language: language, aiAvailable: aiAvailable,
+            coach: coach, catalog: catalog, regionCode: regionCode, language: language, aiAvailable: aiAvailable, proMissing: proMissing,
             scheduler: DispatchQueue.main, announcer: announcer, onClose: onClose)
     }
 

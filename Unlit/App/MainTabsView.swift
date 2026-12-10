@@ -20,7 +20,9 @@ struct MainTabsView: View {
         _checkIn = State(initialValue: CheckInViewModel(
             coach: environment.coachService, profiles: environment.profiles, journal: environment.journal,
             catalog: environment.catalog, regionCode: regionCode, language: environment.language,
-            aiAvailable: coachAvailable, announcer: SOSView.announce
+            aiAvailable: coachAvailable,
+            proMissing: environment.proMissing.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
+            announcer: SOSView.announce
         ))
         let scheduler = environment.scheduler
         _settings = State(initialValue: SettingsViewModel(
@@ -32,6 +34,7 @@ struct MainTabsView: View {
             onProfileChange: environment.onProfileChange,
             unloadModel: { [coach = environment.coachService] in await coach.unloadModel() },
             subscriptions: environment.subscriptions,
+            offersPro: environment.deviceFitsModel,
             appleIntelligence: environment.appleIntelligence,
             milestoneNotifier: environment.milestoneNotifier
         ))
@@ -167,6 +170,7 @@ private struct SOSSession: View {
             coach: environment.coachService, catalog: environment.catalog,
             regionCode: Locale.current.region?.identifier, language: environment.language,
             aiAvailable: environment.coachAvailable.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
+            proMissing: environment.proMissing.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
             announcer: SOSView.announce, onClose: onClose
         ))
     }

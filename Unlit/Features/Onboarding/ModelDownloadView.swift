@@ -5,6 +5,26 @@ struct ModelDownloadView: View {
 
     var body: some View {
         OnboardingPage(title: title, subtitle: subtitle) {
+            if !viewModel.hasPro {
+                // Without Pro there is no coach to set up: this is the last page before Home.
+                EmptyView()
+            } else {
+                coachSetup
+            }
+        } footer: {
+            footer
+        }
+        .onChange(of: viewModel.finishState) { _, state in
+            if state == .failed {
+                AccessibilityNotification.Announcement(
+                    String(localized: "We couldn't save your details. Please try again.")
+                ).post()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var coachSetup: some View {
             switch viewModel.appleIntelligence {
             case .ready:
                 // The title already says it is ready; this shows what the coach does.
@@ -21,7 +41,10 @@ struct ModelDownloadView: View {
                 }
                 .warmCard()
             }
-        } footer: {
+    }
+
+    @ViewBuilder
+    private var footer: some View {
             if viewModel.finishState == .failed {
                 // Next to the action, so it is visible at any text size, and announced.
                 VStack(spacing: 8) {
@@ -44,14 +67,6 @@ struct ModelDownloadView: View {
                 title: continueTitle,
                 enabled: viewModel.finishState != .saving
             ) { viewModel.startFinish() }
-        }
-        .onChange(of: viewModel.finishState) { _, state in
-            if state == .failed {
-                AccessibilityNotification.Announcement(
-                    String(localized: "We couldn't save your details. Please try again.")
-                ).post()
-            }
-        }
     }
 
     @ViewBuilder
@@ -89,12 +104,16 @@ struct ModelDownloadView: View {
     }
 
     private var title: String {
-        viewModel.appleIntelligence == .ready
+        if !viewModel.hasPro { return String(localized: "You're all set") }
+        return viewModel.appleIntelligence == .ready
             ? String(localized: "Your coach is ready") : String(localized: "Getting your coach ready")
     }
 
     private var subtitle: String {
-        switch viewModel.appleIntelligence {
+        if !viewModel.hasPro {
+            return String(localized: "Your progress, savings, SOS breathing, the puzzle and your check-ins are all here, free. You can add the AI coach anytime in Settings.")
+        }
+        return switch viewModel.appleIntelligence {
         case .ready:
             String(localized: "Your coach uses Apple Intelligence, which is already on your iPhone. Nothing to download, and everything stays on your phone.")
         case .preparing:
@@ -105,7 +124,7 @@ struct ModelDownloadView: View {
     }
 
     private var continueTitle: String {
-        if !viewModel.appleIntelligence.offersGemmaDownload { return String(localized: "Continue") }
+        if !viewModel.hasPro || !viewModel.appleIntelligence.offersGemmaDownload { return String(localized: "Continue") }
         if case .ready = viewModel.downloadState { return String(localized: "Continue") }
         return String(localized: "Continue without waiting")
     }

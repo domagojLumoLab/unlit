@@ -33,7 +33,8 @@ extension AppEnvironment {
         downloader: FakeModelDownloader = FakeModelDownloader(),
         profiles: (any ProfileStore)? = nil,
         subscriptions: any Subscribing = FakeSubscriptionService(),
-        appleIntelligence: AppleIntelligenceStatus = .unsupported
+        appleIntelligence: AppleIntelligenceStatus = .unsupported,
+        deviceFitsModel: Bool = true
     ) -> AppEnvironment {
         let store = InMemoryStore(profile: profile)
         let catalog = ContentCatalog()
@@ -44,7 +45,7 @@ extension AppEnvironment {
         return AppEnvironment(
             profiles: profiles ?? store, journal: store, messages: store, notifications: center,
             catalog: catalog, language: .en, coachService: coach, modelDownload: downloader,
-            subscriptions: subscriptions, appleIntelligence: appleIntelligence, defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
+            subscriptions: subscriptions, deviceFitsModel: deviceFitsModel, appleIntelligence: appleIntelligence, defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
             debounceInterval: .milliseconds(10)
         )
     }
@@ -77,29 +78,35 @@ struct CoordinatorTests {
         #expect(coordinator.flow == .onboarding)
     }
 
-    // MARK: - Subscription lock
+    // MARK: - Unlit Pro (the AI coach)
 
-    @Test func start_profileAndInactive_isLocked_noNotifications() async throws {
+    /// Without Pro the app is fully usable: reminders and milestones are scheduled, only the coach's
+    /// model stays off (short tips and templates).
+    @Test func start_profileWithoutPro_isMain_withReminders_coachOff() async throws {
         let center = FakeNotificationCenter()
         let subscriptions = FakeSubscriptionService(status: .inactive)
         let downloader = FakeModelDownloader()
-        let coordinator = AppCoordinator(
-            environment: .test(profile: Self.profile, center: center, downloader: downloader, subscriptions: subscriptions),
-            scheduleBackgroundRefresh: {})
+        let environment = AppEnvironment.test(profile: Self.profile, center: center, downloader: downloader, subscriptions: subscriptions)
+        let coordinator = AppCoordinator(environment: environment, scheduleBackgroundRefresh: {})
         await coordinator.start()
-        try await Task.sleep(for: .milliseconds(200))
+        func done() -> Bool {
+            center.items.contains { $0.id.hasPrefix("morning-") } && center.items.contains { $0.id.hasPrefix("evening-") }
+                && center.items.contains { $0.id.hasPrefix("milestone-") }
+        }
+        for _ in 0..<100 where !done() { try await Task.sleep(for: .milliseconds(10)) }
         #expect(subscriptions.refreshCalls >= 1)
-        #expect(coordinator.flow == .locked)
-        #expect(center.items.isEmpty)
+        #expect(coordinator.flow == .main)
+        #expect(done())
+        #expect(environment.coachService.isSuspended)
         #expect(downloader.resumeCalls == 0)
     }
 
     @Test func start_profileAndActive_isMain() async {
-        let coordinator = AppCoordinator(
-            environment: .test(profile: Self.profile, subscriptions: FakeSubscriptionService(status: .active)),
-            scheduleBackgroundRefresh: {})
+        let environment = AppEnvironment.test(profile: Self.profile, subscriptions: FakeSubscriptionService(status: .active))
+        let coordinator = AppCoordinator(environment: environment, scheduleBackgroundRefresh: {})
         await coordinator.start()
         #expect(coordinator.flow == .main)
+        #expect(!environment.coachService.isSuspended)
     }
 
     @Test func noProfile_inactive_stillOnboarding() async {
@@ -108,37 +115,23 @@ struct CoordinatorTests {
         #expect(coordinator.flow == .onboarding)
     }
 
-    @Test func expiryWhileOpen_locks_andRemovesPendingNotifications() async throws {
+    @Test func expiryWhileOpen_staysMain_keepsReminders_turnsCoachOff() async throws {
         let center = FakeNotificationCenter()
         let subscriptions = FakeSubscriptionService(status: .active)
-        let coordinator = AppCoordinator(
-            environment: .test(profile: Self.profile, center: center, subscriptions: subscriptions),
-            scheduleBackgroundRefresh: {})
-        await coordinator.start()
-        for _ in 0..<100 where center.items.count < 8 { try await Task.sleep(for: .milliseconds(10)) }
-        #expect(!center.items.isEmpty)
-
-        subscriptions.setStatus(.inactive)
-        try await Task.sleep(for: .milliseconds(200))
-        #expect(coordinator.flow == .locked)
-        #expect(center.items.isEmpty)
-    }
-
-    @Test func start_schedulesMilestones_andLockRemovesThem() async throws {
-        let center = FakeNotificationCenter()
-        let subscriptions = FakeSubscriptionService(status: .active)
-        let coordinator = AppCoordinator(
-            environment: .test(profile: Self.profile, center: center, subscriptions: subscriptions),
-            scheduleBackgroundRefresh: {})
+        let environment = AppEnvironment.test(profile: Self.profile, center: center, subscriptions: subscriptions)
+        let coordinator = AppCoordinator(environment: environment, scheduleBackgroundRefresh: {})
         await coordinator.start()
         for _ in 0..<100 where !center.items.contains(where: { $0.id.hasPrefix("milestone-") }) {
             try await Task.sleep(for: .milliseconds(10))
         }
-        #expect(center.items.contains { $0.id.hasPrefix("milestone-") })
+        let before = center.items.count
+        #expect(before > 0)
 
         subscriptions.setStatus(.inactive)
         try await Task.sleep(for: .milliseconds(200))
-        #expect(!center.items.contains { $0.id.hasPrefix("milestone-") })
+        #expect(coordinator.flow == .main)
+        #expect(environment.coachService.isSuspended)
+        #expect(center.items.count == before)
     }
 
     @Test func profileChange_restart_reschedulesMilestones() async throws {
@@ -159,38 +152,34 @@ struct CoordinatorTests {
         #expect(day1() == expected)
     }
 
-    @Test func renewalWhileLocked_unlocks_andReschedules() async throws {
-        let center = FakeNotificationCenter()
+    @Test func purchaseWhileOpen_turnsCoachOn_andResumesTheDownload() async throws {
         let subscriptions = FakeSubscriptionService(status: .inactive)
         let downloader = FakeModelDownloader()
-        let coordinator = AppCoordinator(
-            environment: .test(profile: Self.profile, center: center, downloader: downloader, subscriptions: subscriptions),
-            scheduleBackgroundRefresh: {})
+        let environment = AppEnvironment.test(profile: Self.profile, downloader: downloader, subscriptions: subscriptions)
+        let coordinator = AppCoordinator(environment: environment, scheduleBackgroundRefresh: {})
         await coordinator.start()
-        #expect(coordinator.flow == .locked)
+        #expect(environment.coachService.isSuspended)
 
         subscriptions.setStatus(.active)
-        func done() -> Bool {
-            center.items.contains { $0.id.hasPrefix("morning-") } && center.items.contains { $0.id.hasPrefix("evening-") }
-        }
-        for _ in 0..<100 where !done() { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(50))
         #expect(coordinator.flow == .main)
-        #expect(center.items.contains { $0.id.hasPrefix("morning-") })
-        #expect(center.items.contains { $0.id.hasPrefix("evening-") })
+        #expect(!environment.coachService.isSuspended)
         #expect(downloader.resumeCalls >= 1)
     }
 
-    @Test func lockedForegroundRefresh_schedulesNothing() async throws {
-        let center = FakeNotificationCenter()
+    @Test func foregroundWithoutPro_keepsTheCoachOff() async throws {
         let foreground = PassthroughSubject<Void, Never>()
+        let downloader = FakeModelDownloader()
+        let environment = AppEnvironment.test(
+            profile: Self.profile, downloader: downloader, subscriptions: FakeSubscriptionService(status: .inactive))
         let coordinator = AppCoordinator(
-            environment: .test(profile: Self.profile, center: center, subscriptions: FakeSubscriptionService(status: .inactive)),
-            scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
+            environment: environment, scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
         await coordinator.start()
         foreground.send()
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(coordinator.flow == .locked)
-        #expect(center.items.isEmpty)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(coordinator.flow == .main)
+        #expect(environment.coachService.isSuspended)
+        #expect(downloader.resumeCalls == 0)
     }
 
     @Test func foregroundAndProfileChange_withoutProfile_neverAsksPermissionOrUsesModel() async throws {
@@ -397,7 +386,7 @@ struct CoordinatorTests {
 
     @Test func onboarding_alreadySubscribed_skipsPaywall() {
         let coordinator = OnboardingCoordinator()
-        coordinator.next(from: .triggers, choice: nil, subscribed: true)
+        coordinator.next(from: .triggers, choice: nil, skipsPaywall: true)
         #expect(coordinator.path == [.notifications])
     }
 
@@ -493,7 +482,7 @@ struct CoordinatorTests {
         #expect(downloader.resumeCalls == 0)
     }
 
-    @Test func appleReady_locked_noWarmUp() async throws {
+    @Test func appleReady_withoutPro_noWarmUp() async throws {
         let model = ScriptedCoachModel(tokens: ["ok"])
         let downloader = FakeModelDownloader()
         let coordinator = AppCoordinator(
@@ -503,7 +492,7 @@ struct CoordinatorTests {
             scheduleBackgroundRefresh: {})
         await coordinator.start()
         try await Task.sleep(for: .milliseconds(200))
-        #expect(coordinator.flow == .locked)
+        #expect(coordinator.flow == .main)
         #expect(model.loadCalls == 0)
         #expect(downloader.resumeCalls == 0)
     }
@@ -518,6 +507,29 @@ struct CoordinatorTests {
         try await Task.sleep(for: .milliseconds(200))
         #expect(model.loadCalls == 0)
         #expect(downloader.resumeCalls == 0)
+    }
+
+    /// Without Pro the coach counts as unavailable, so SOS and check-in use short tips.
+    @Test func coachAvailable_withoutPro_isFalse() {
+        let environment = AppEnvironment.test(
+            subscriptions: FakeSubscriptionService(status: .inactive), appleIntelligence: .ready)
+        var values: [Bool] = []
+        let subscription = environment.coachAvailable.sink { values.append($0) }
+        #expect(values.last == false)
+        subscription.cancel()
+    }
+
+    /// SOS and check-in point to Pro only where the coach could run.
+    @Test func proMissing_onlyWhereTheModelFits() {
+        let subscriptions = FakeSubscriptionService(status: .inactive)
+        var fits: [Bool] = []
+        var tooSmall: [Bool] = []
+        let a = AppEnvironment.test(subscriptions: subscriptions).proMissing.sink { fits.append($0) }
+        let b = AppEnvironment.test(subscriptions: subscriptions, deviceFitsModel: false).proMissing.sink { tooSmall.append($0) }
+        subscriptions.setStatus(.active)
+        #expect(fits == [true, false])
+        #expect(tooSmall == [false])
+        a.cancel(); b.cancel()
     }
 
     /// SOS and check-in show the "short tips only" note and skip the AI unless the coach's model is there.

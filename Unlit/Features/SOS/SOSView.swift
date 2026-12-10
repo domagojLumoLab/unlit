@@ -147,7 +147,9 @@ struct SOSView: View {
                 }
             }
             if !viewModel.aiAvailable {
-                Text("Short tips only for now. The full coach is not ready yet.")
+                Text(viewModel.proMissing
+                     ? String(localized: "Short tips for now. To talk it through with the AI coach, get Unlit Pro in Settings.")
+                     : String(localized: "Short tips only for now. The full coach is not ready yet."))
                     .font(.footnote)
                     .foregroundStyle(Theme.Colors.textSecondary)
             }

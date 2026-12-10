@@ -22,6 +22,8 @@ final class CheckInViewModel {
     /// True once the input has settled on text the coach can answer.
     private(set) var coachReady = false
     private(set) var aiAvailable = false
+    /// The phone could run the AI coach but Unlit Pro is not active: the short-tips note says where to get it.
+    private(set) var proMissing = false
     private(set) var isStreaming = false
     /// The coach's reply: validated sentences while streaming, then the final text (the template when
     /// the reply was not AI), so no half-streamed text rejected by the safety filter stays around.
@@ -75,6 +77,7 @@ final class CheckInViewModel {
     @ObservationIgnored private let announcer: @MainActor (String) -> Void
     @ObservationIgnored private let debounceInput: (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
     @ObservationIgnored private var stateSubscription: AnyCancellable?
+    @ObservationIgnored private var proSubscription: AnyCancellable?
     @ObservationIgnored private var inputSubscription: AnyCancellable?
     @ObservationIgnored private var runTask: Task<Bool, Never>?
     @ObservationIgnored private var warmupTask: Task<Void, Never>?
@@ -89,6 +92,7 @@ final class CheckInViewModel {
         regionCode: String?,
         language: AppLanguage = .en,
         aiAvailable: AnyPublisher<Bool, Never>,
+        proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         scheduler: S,
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
@@ -111,6 +115,9 @@ final class CheckInViewModel {
                 self?.aiAvailable = available
             }
         }
+        proSubscription = proMissing.sink { [weak self] missing in
+            MainActor.assumeIsolated { self?.proMissing = missing }
+        }
     }
 
     convenience init(
@@ -121,13 +128,14 @@ final class CheckInViewModel {
         regionCode: String?,
         language: AppLanguage = .en,
         aiAvailable: AnyPublisher<Bool, Never>,
+        proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
         announcer: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.init(
             coach: coach, profiles: profiles, journal: journal, catalog: catalog, regionCode: regionCode,
-            language: language, aiAvailable: aiAvailable, scheduler: DispatchQueue.main, now: now, calendar: calendar,
+            language: language, aiAvailable: aiAvailable, proMissing: proMissing, scheduler: DispatchQueue.main, now: now, calendar: calendar,
             announcer: announcer)
     }
 

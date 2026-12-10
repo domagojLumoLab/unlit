@@ -134,7 +134,9 @@ struct CheckInView: View {
                 .accessibilityLabel(Text("Coach: \(viewModel.replyText)"))
         }
         if !viewModel.aiAvailable {
-            Text("Short replies only for now. The full coach is not ready yet.")
+            Text(viewModel.proMissing
+                 ? String(localized: "Short replies for now. A personal reply comes with Unlit Pro, in Settings.")
+                 : String(localized: "Short replies only for now. The full coach is not ready yet."))
                 .font(.footnote)
                 .foregroundStyle(Theme.Colors.textSecondary)
         }

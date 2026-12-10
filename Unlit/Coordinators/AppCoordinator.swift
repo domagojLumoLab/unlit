@@ -67,15 +67,12 @@ final class AppCoordinator {
             return
         }
         // Read from the device's StoreKit cache, so this works offline and is quick. Before the launch
-        // services, so a locked launch never starts the model warm-up.
+        // services, so a launch without Pro never starts the model warm-up.
         await environment.subscriptions.refresh()
+        if !hasPro { environment.coachService.suspend() }
         bindLaunchServicesOnce()
-        if profile != nil, environment.subscriptions.currentStatus == .inactive {
-            lock()
-            return
-        }
         // A download the person started (onboarding, Settings) and did not cancel picks up again.
-        resumeModelDownload()
+        if hasPro { resumeModelDownload() }
         flow = profile == nil ? .onboarding : .main
         // Notification permission and the first refresh wait for the end of onboarding.
         if profile != nil {
@@ -100,55 +97,41 @@ final class AppCoordinator {
         bindSubscription()
     }
 
-    // MARK: - Subscription lock
+    // MARK: - Unlit Pro
+
+    /// Pro is the AI coach. Everything else (reminders, milestones, SOS, check-in) is free.
+    /// `unknown` (before the first check) counts as Pro, so nothing is switched off by mistake.
+    private var hasPro: Bool { environment.subscriptions.currentStatus != .inactive }
 
     /// Combine ↔ async: the subscription status is a long-lived stream (expiry, renewal, a purchase on
-    /// another device can come at any time); each change switches the flow synchronously.
+    /// another device can come at any time); each change turns the coach's model off or on at once.
     /// The services publish on the main actor.
     private func bindSubscription() {
         subscriptionWatch = environment.subscriptions.status.sink { [weak self] status in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                if status == .inactive, self.flow == .main { self.lock() }
-                if status == .active, self.flow == .locked { self.unlock() }
+                if status == .inactive { self.turnCoachOff() }
+                if status == .active { self.turnCoachOn() }
             }
         }
     }
 
-    /// Everything stops except the paywall and its crisis help; the data stays. The model is unloaded,
-    /// and a fresh paywall is shown (no state left over from an earlier purchase).
-    private func lock() {
-        paywallViewModel = makePaywallViewModel(onUnlocked: {})
-        flow = .locked
+    /// Without Pro: the coach answers with short tips and templates, and the model is unloaded.
+    /// Reminders, milestones and the person's data are untouched.
+    private func turnCoachOff() {
         warmUp = nil
         let coach = environment.coachService
         coach.suspend()
-        environment.scheduler.cancelRefresh()
-        let notifications = environment.notifications
-        Task {
-            await notifications.removeAll(prefix: MorningMessageScheduler.idPrefix)
-            await notifications.removeAll(prefix: EveningReminder.idPrefix)
-            await notifications.removeAll(prefix: MilestoneNotifier.idPrefix)
-            await coach.unloadModel()
-        }
+        Task { await coach.unloadModel() }
     }
 
-    private func unlock() {
-        flow = .main
+    private func turnCoachOn() {
         // In the background (a renewal delivered to a background launch): no GPU work and no download
         // now; the foreground handler starts them.
-        if !isInBackground() {
-            environment.coachService.resume()
-            startModelWarmUp()
-            resumeModelDownload()
-        }
-        scheduleBackgroundRefresh()
-        let scheduler = environment.scheduler
-        let evening = environment.eveningReminder
-        let now = clock()
-        Task { await scheduler.refresh(now: now) }
-        Task { await evening.schedule() }
-        Task { await self.scheduleMilestonesFromStore() }
+        guard !isInBackground(), flow == .main || flow == .onboarding else { return }
+        environment.coachService.resume()
+        startModelWarmUp()
+        resumeModelDownload()
     }
 
     /// iOS refuses GPU work in the background. On background: every model run, the warm-up and the
@@ -179,12 +162,12 @@ final class AppCoordinator {
             foreground.sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     // An expiry creates no transaction update, so the status is re-read on every
-                    // foreground; a change locks or unlocks through `bindSubscription`.
+                    // foreground; a change turns the coach off or on through `bindSubscription`.
                     if let subscriptions = self?.environment.subscriptions {
                         Task { await subscriptions.refresh() }
                     }
-                    // Locked: the coach stays off and nothing is downloaded.
-                    guard self?.flow != .locked else { return }
+                    // Without Pro the coach stays off and nothing is downloaded.
+                    guard self?.hasPro == true else { return }
                     coach.resume()
                     self?.startModelWarmUp()
                     self?.resumeModelDownload()
@@ -253,19 +236,12 @@ final class AppCoordinator {
         finishOnboarding: { [weak self] profile in await self?.finishOnboarding(profile) ?? false },
         subscriptions: environment.subscriptions,
         // The coordinator owns this view model, so it always outlives it.
-        makePaywall: { [unowned self] onUnlocked in self.makePaywallViewModel(onUnlocked: onUnlocked) },
+        makePaywall: { [unowned self] onUnlocked in
+            PaywallViewModel(subscriptions: self.environment.subscriptions, onUnlocked: onUnlocked, onNotNow: onUnlocked)
+        },
+        offersPro: environment.deviceFitsModel,
         appleIntelligence: environment.appleIntelligence
     )
-
-    /// The locked screen's paywall, made fresh on every `lock()`. Unlocking needs no callback:
-    /// `bindSubscription` switches the flow.
-    private(set) var paywallViewModel: PaywallViewModel?
-
-    private func makePaywallViewModel(onUnlocked: @escaping @MainActor () -> Void) -> PaywallViewModel {
-        PaywallViewModel(
-            subscriptions: environment.subscriptions, showsAICoach: environment.deviceFitsModel,
-            onUnlocked: onUnlocked)
-    }
 
     /// Returns `false` when the profile could not be saved; the flow then stays on onboarding.
     @discardableResult
@@ -277,11 +253,6 @@ final class AppCoordinator {
             return false
         }
         environment.publishProfileChange(profile)
-        // The trial can end (or be refunded) during onboarding; the status stream would not repeat it.
-        if environment.subscriptions.currentStatus == .inactive {
-            lock()
-            return true
-        }
         flow = .main
         scheduleBackgroundRefresh()
         await environment.scheduler.refresh(now: clock())
@@ -304,7 +275,7 @@ final class AppCoordinator {
         switch environment.appleIntelligence {
         case .ready:
             // Apple's model is already on the phone: no download to wait for.
-            guard environment.subscriptions.currentStatus != .inactive else { return }
+            guard hasPro else { return }
             Task(priority: .utility) { await coach.prepare() }
             return
         case .preparing:
@@ -320,8 +291,8 @@ final class AppCoordinator {
             .filter { if case .ready = $0 { true } else { false } }
             .first()
             .sink { [weak self] _ in
-                // Locked meanwhile: no model load.
-                guard self?.environment.subscriptions.currentStatus != .inactive else { return }
+                // Pro ended meanwhile: no model load.
+                guard self?.hasPro == true else { return }
                 Task(priority: .utility) { await coach.prepare() }
             }
     }

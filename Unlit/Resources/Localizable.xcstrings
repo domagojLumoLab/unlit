@@ -1437,6 +1437,34 @@
         }
       }
     },
+    "A personal reply to every evening check-in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine persönliche Antwort auf jeden Abend-Check-in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una respuesta personal a cada repaso de la noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une réponse personnelle à chaque bilan du soir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una risposta personale a ogni check-in serale"
+          }
+        }
+      }
+    },
     "A private AI coach that runs only on your iPhone" : {
       "comment" : "Paywall",
       "localizations" : {
@@ -1462,35 +1490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un coach IA privato che funziona solo sul tuo iPhone"
-          }
-        }
-      }
-    },
-    "A short evening check-in" : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein kurzer Check-in am Abend"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un breve repaso por la noche"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un petit bilan du soir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un breve check-in serale"
           }
         }
       }
@@ -1659,6 +1658,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi da uno a tre motivi. Te li ricorderemo nei giorni più difficili."
+          }
+        }
+      }
+    },
+    "Add the AI coach: talk a craving through in SOS, and get a personal reply to your check-ins. Everything else stays free." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol dir den KI-Coach: Sprich in SOS über dein Verlangen und bekomm eine persönliche Antwort auf deine Check-ins. Alles andere bleibt kostenlos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade el coach de IA: habla de las ganas en SOS y recibe una respuesta personal a tus repasos. Todo lo demás sigue siendo gratis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute le coach IA : parle de ton envie dans SOS et reçois une réponse personnelle à tes bilans. Tout le reste reste gratuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il coach IA: parla della voglia in SOS e ricevi una risposta personale ai tuoi check-in. Tutto il resto resta gratis."
           }
         }
       }
@@ -3127,35 +3154,6 @@
         }
       }
     },
-    "Everything you need for the weeks ahead, in one place." : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles, was du für die nächsten Wochen brauchst, an einem Ort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo que necesitas para las próximas semanas, en un solo lugar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout ce qu'il te faut pour les semaines à venir, au même endroit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto ciò che ti serve per le prossime settimane, in un unico posto."
-          }
-        }
-      }
-    },
     "Example: you write %@ The coach answers: %@" : {
       "localizations" : {
         "de" : {
@@ -3264,6 +3262,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trova una linea di aiuto nel tuo paese"
+          }
+        }
+      }
+    },
+    "Get Unlit Pro" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit Pro holen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener Unlit Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à Unlit Pro"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa a Unlit Pro"
           }
         }
       }
@@ -3969,35 +3995,6 @@
         }
       }
     },
-    "Keep going with Unlit" : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach weiter mit Unlit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sigue adelante con Unlit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue avec Unlit"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vai avanti con Unlit"
-          }
-        }
-      }
-    },
     "Keep playing" : {
       "localizations" : {
         "de" : {
@@ -4196,31 +4193,30 @@
         }
       }
     },
-    "Morning messages with tips for your own triggers" : {
-      "comment" : "Paywall",
+    "Morning messages written for your day and your triggers" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgennachrichten mit Tipps für deine eigenen Auslöser"
+            "value" : "Morgennachrichten, geschrieben für deinen Tag und deine Auslöser"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mensajes por la mañana con consejos para tus propios desencadenantes"
+            "value" : "Mensajes de la mañana escritos para tu día y tus desencadenantes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des messages du matin avec des conseils pour tes propres déclencheurs"
+            "value" : "Des messages du matin écrits pour ta journée et tes déclencheurs"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messaggi del mattino con consigli per i tuoi fattori scatenanti"
+            "value" : "Messaggi del mattino scritti per la tua giornata e i tuoi fattori scatenanti"
           }
         }
       }
@@ -5519,6 +5515,62 @@
         }
       }
     },
+    "Short replies for now. A personal reply comes with Unlit Pro, in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorerst kurze Antworten. Eine persönliche Antwort gibt es mit Unlit Pro, in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora, respuestas breves. Una respuesta personal viene con Unlit Pro, en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des réponses courtes pour l'instant. Une réponse personnelle vient avec Unlit Pro, dans les Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per ora risposte brevi. Una risposta personale arriva con Unlit Pro, nelle Impostazioni."
+          }
+        }
+      }
+    },
+    "Short tips for now. To talk it through with the AI coach, get Unlit Pro in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorerst kurze Tipps. Um mit dem KI-Coach darüber zu reden, hol dir Unlit Pro in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora, consejos breves. Para hablarlo con el coach de IA, obtén Unlit Pro en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des conseils courts pour l'instant. Pour en parler avec le coach IA, passe à Unlit Pro dans les Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per ora consigli brevi. Per parlarne con il coach IA, passa a Unlit Pro nelle Impostazioni."
+          }
+        }
+      }
+    },
     "Stressed" : {
       "localizations" : {
         "de" : {
@@ -5599,6 +5651,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Messaggi suggeriti"
+          }
+        }
+      }
+    },
+    "Talk a craving through in SOS, in your own words" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In SOS mit eigenen Worten über dein Verlangen reden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habla de las ganas en SOS, con tus propias palabras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parle de ton envie dans SOS, avec tes propres mots"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parla della voglia in SOS, con parole tue"
           }
         }
       }
@@ -5856,6 +5936,62 @@
         }
       }
     },
+    "Unlit stays free. Pro adds a coach who talks with you, privately on your iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit bleibt kostenlos. Pro bringt einen Coach, der mit dir redet, privat auf deinem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit sigue siendo gratis. Pro añade un coach que habla contigo, en privado en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit reste gratuit. Pro ajoute un coach qui te parle, en privé sur ton iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlit resta gratis. Pro aggiunge un coach che parla con te, in privato sul tuo iPhone."
+          }
+        }
+      }
+    },
+    "You're all set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles bereit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est prêt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto pronto"
+          }
+        }
+      }
+    },
     "Your body" : {
       "localizations" : {
         "de" : {
@@ -5964,6 +6100,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I tuoi progressi, i tuoi motivi e i check-in restano salvati solo su questo iPhone."
+          }
+        }
+      }
+    },
+    "Your progress, savings, SOS breathing, the puzzle and your check-ins are all here, free. You can add the AI coach anytime in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Fortschritt, deine Ersparnisse, das SOS-Atmen, das Puzzle und deine Check-ins sind alle da, kostenlos. Den KI-Coach kannst du jederzeit in den Einstellungen dazuholen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progreso, tus ahorros, la respiración de SOS, el puzle y tus repasos están aquí, gratis. Puedes añadir el coach de IA cuando quieras en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes progrès, tes économies, la respiration SOS, le puzzle et tes bilans sont tous là, gratuitement. Tu peux ajouter le coach IA à tout moment dans les Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi progressi, i risparmi, la respirazione SOS, il puzzle e i tuoi check-in sono tutti qui, gratis. Puoi aggiungere il coach IA quando vuoi nelle Impostazioni."
+          }
+        }
+      }
+    },
+    "Your purchase is waiting for approval. Pro turns on as soon as it's approved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kauf wartet auf Freigabe. Pro wird aktiv, sobald er freigegeben ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compra está pendiente de aprobación. Pro se activa en cuanto se apruebe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton achat attend une validation. Pro s'active dès qu'il est validé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo acquisto è in attesa di approvazione. Pro si attiva appena viene approvato."
           }
         }
       }
@@ -6328,35 +6520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SOS"
-          }
-        }
-      }
-    },
-    "SOS help and a breathing exercise for cravings" : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SOS-Hilfe und eine Atemübung gegen das Verlangen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayuda SOS y un ejercicio de respiración para los antojos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une aide SOS et un exercice de respiration contre les envies"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aiuto SOS e un esercizio di respirazione contro la voglia"
           }
         }
       }
@@ -8022,35 +8185,6 @@
         }
       }
     },
-    "Your purchase is waiting for approval. Unlit opens as soon as it's approved." : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Kauf wartet auf Freigabe. Unlit öffnet sich, sobald er freigegeben ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu compra está pendiente de aprobación. Unlit se abrirá en cuanto se apruebe."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton achat attend une validation. Unlit s'ouvrira dès qu'il sera validé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo acquisto è in attesa di approvazione. Unlit si aprirà appena verrà approvato."
-          }
-        }
-      }
-    },
     "Your savings so far are kept. Your smoke-free time starts again on the new date." : {
       "localizations" : {
         "de" : {
@@ -8075,35 +8209,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I tuoi risparmi finora vengono conservati. Il tuo tempo senza fumare ricomincia dalla nuova data."
-          }
-        }
-      }
-    },
-    "Your smoke-free days, savings and recovery timeline" : {
-      "comment" : "Paywall",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine rauchfreien Tage, deine Ersparnis und deine Erholung im Zeitverlauf"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus días sin fumar, tus ahorros y la línea de tu recuperación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes jours sans tabac, tes économies et la chronologie de ta récupération"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I tuoi giorni senza fumo, i risparmi e la tabella del recupero"
           }
         }
       }

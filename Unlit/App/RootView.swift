@@ -19,10 +19,6 @@ struct RootView: View {
             }
         case .onboarding:
             OnboardingFlowView(coordinator: coordinator.onboarding, viewModel: coordinator.onboardingViewModel)
-        case .locked:
-            if let paywall = coordinator.paywallViewModel {
-                NavigationStack { PaywallView(viewModel: paywall) }
-            }
         case .main: MainTabsView(coordinator: coordinator.main, environment: coordinator.environment)
         }
     }

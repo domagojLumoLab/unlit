@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var confirmingQuitDate = false
     @State private var confirmingDelete = false
     @State private var managingSubscription = false
+    @State private var paywall: PaywallViewModel?
     @State private var noMailApp = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -20,8 +21,9 @@ struct SettingsView: View {
                 triggersSection
                 remindersSection
                 quitDateSection
-                modelSection
                 subscriptionSection
+                // The model is the AI coach (Pro); one already on the phone can still be deleted.
+                if viewModel.isSubscribed || viewModel.canDeleteModel { modelSection }
                 privacySection
                 feedbackSection
                 aboutSection
@@ -36,6 +38,9 @@ struct SettingsView: View {
             if scenePhase == .active { Task { await viewModel.refreshNotificationPermission() } }
         }
         .manageSubscriptionsSheet(isPresented: $managingSubscription)
+        .sheet(item: $paywall) { paywall in
+            NavigationStack { PaywallView(viewModel: paywall) }
+        }
         .alert(Text("Delete the coach model?"), isPresented: $confirmingDelete) {
             Button("Delete", role: .destructive) { viewModel.deleteModel() }
             Button("Cancel", role: .cancel) {}
@@ -200,10 +205,23 @@ struct SettingsView: View {
                 Label("Unlit Pro is active.", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(Theme.Colors.primary)
                     .frame(minHeight: 44, alignment: .leading)
+                Button { managingSubscription = true } label: {
+                    Text("Manage subscription")
+                        .frame(minHeight: 44, alignment: .leading)
+                }
             }
-            Button { managingSubscription = true } label: {
-                Text("Manage subscription")
-                    .frame(minHeight: 44, alignment: .leading)
+            if viewModel.showsProOffer {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    Text("Add the AI coach: talk a craving through in SOS, and get a personal reply to your check-ins. Everything else stays free.")
+                        .font(.subheadline)
+                    Button {
+                        paywall = viewModel.makePaywall { paywall = nil }
+                    } label: {
+                        Text("Get Unlit Pro")
+                    }
+                    .buttonStyle(WarmPrimaryButtonStyle())
+                }
+                .padding(.vertical, Theme.Spacing.xs)
             }
             Button { Task { await viewModel.restorePurchases() } } label: {
                 Text("Restore purchases")
@@ -217,8 +235,10 @@ struct SettingsView: View {
         } header: {
             SectionLabel(String(localized: "Unlit Pro"))
         } footer: {
-            Text("Cancel or change your plan in your Apple ID settings. Deleting the app does not cancel it.")
-                .foregroundStyle(Theme.Colors.textSecondary)
+            if viewModel.isSubscribed {
+                Text("Cancel or change your plan in your Apple ID settings. Deleting the app does not cancel it.")
+                    .foregroundStyle(Theme.Colors.textSecondary)
+            }
         }
     }
 

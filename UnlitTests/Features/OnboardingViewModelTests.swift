@@ -185,31 +185,48 @@ struct OnboardingViewModelTests {
         #expect(h.downloader.startCalls == 1)
     }
 
-    @Test func paywallStep_blocksUntilActive_downloadStartsAfter() async throws {
-        let subscriptions = FakeSubscriptionService(status: .inactive)
-        let downloader = FakeModelDownloader()
-        let center = FakeNotificationCenter()
-        let environment = AppEnvironment.test(center: center, downloader: downloader, subscriptions: subscriptions)
-        let app = AppCoordinator(environment: environment)
-        let vm = app.onboardingViewModel
+    private func walkToPaywall(_ vm: OnboardingViewModel) {
         vm.choosePhase(.quitOn(Date().addingTimeInterval(Self.day)))
         vm.setHabits(perDay: 10, perPack: 20, packPrice: 6, currency: "EUR")
         validReasons(vm)
-        vm.next(from: .phase)
-        vm.next(from: .quitDate)
-        vm.next(from: .smokingHabits)
-        vm.next(from: .reasons)
-        vm.next(from: .triggers)
-        #expect(app.onboarding.path.last == .paywall)
-        #expect(!vm.canContinue(from: .paywall))
-        vm.next(from: .paywall)
-        #expect(app.onboarding.path.last == .paywall)
-        #expect(downloader.startCalls == 0)
+        for step: OnboardingStep in [.phase, .quitDate, .smokingHabits, .reasons, .triggers] { vm.next(from: step) }
+    }
 
+    /// Pro is optional: "Not now" goes on, and without Pro the model is never downloaded.
+    @Test func paywallStep_notNow_continuesWithoutDownload() async {
+        let downloader = FakeModelDownloader()
+        let environment = AppEnvironment.test(downloader: downloader, subscriptions: FakeSubscriptionService(status: .inactive))
+        let app = AppCoordinator(environment: environment)
+        let vm = app.onboardingViewModel
+        walkToPaywall(vm)
+        #expect(app.onboarding.path.last == .paywall)
+        #expect(vm.canContinue(from: .paywall))
+        #expect(vm.paywall.canSkip)
+        vm.paywall.notNow()
+        #expect(app.onboarding.path.last == .notifications)
+        await vm.requestNotifications()
+        vm.retryDownload()
+        #expect(downloader.startCalls == 0)
+    }
+
+    @Test func paywallStep_purchase_continues_andStartsTheDownload() async {
+        let downloader = FakeModelDownloader()
+        let environment = AppEnvironment.test(downloader: downloader, subscriptions: FakeSubscriptionService(status: .inactive))
+        let app = AppCoordinator(environment: environment)
+        let vm = app.onboardingViewModel
+        walkToPaywall(vm)
         await vm.paywall.load()
         await vm.paywall.purchase()
         #expect(app.onboarding.path.last == .notifications)
         #expect(downloader.startCalls == 1)
+    }
+
+    /// Where the AI coach cannot run, Pro would add nothing: no paywall at all.
+    @Test func noPaywall_whenTheModelDoesNotFit() {
+        let environment = AppEnvironment.test(subscriptions: FakeSubscriptionService(status: .inactive), deviceFitsModel: false)
+        let app = AppCoordinator(environment: environment)
+        walkToPaywall(app.onboardingViewModel)
+        #expect(app.onboarding.path.last == .notifications)
     }
 
     @Test func triggers_optional_multiSelect_savedInProfile() async throws {
