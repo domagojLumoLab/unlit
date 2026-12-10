@@ -22,7 +22,7 @@ struct MilestoneTests {
     // MARK: Milestones
 
     @Test func hours_matchTheSpec() {
-        #expect(Milestone.allCases.map(\.hours) == [24, 72, 168, 336, 720, 2160, 4320, 8760])
+        #expect(Milestone.allCases.map(\.hours) == [24, 72, 168, 336, 504, 720, 2160, 4320, 8760])
     }
 
     @Test func start_quit_isStreakStart() {
@@ -132,5 +132,49 @@ struct MilestoneTests {
         let start = Self.date(2024, 1, 1, 10)
         let rows = MilestoneSchedule.rows(from: start, now: Self.date(2026, 12, 1, 10))
         #expect(rows.allSatisfy { if case .reached = $0.state { true } else { false } })
+    }
+
+    // MARK: Medals and the week streak
+
+    @Test func threeWeeks_sitsBetweenTwoWeeksAndAMonth() {
+        #expect(Milestone.week2 < .week3)
+        #expect(Milestone.week3 < .month1)
+        #expect(Milestone.week3.previous == .week2)
+        #expect(Milestone.month1.previous == .week3)
+        #expect(Milestone.day1.previous == nil)
+    }
+
+    /// Stored values (last celebrated milestone, notification ids) keep meaning what they meant.
+    @Test func rawValues_ofExistingMilestones_neverChange() {
+        #expect([Milestone.day1, .day3, .week1, .week2, .month1, .month3, .month6, .year1].map(\.rawValue)
+            == [0, 1, 2, 3, 4, 5, 6, 7])
+        #expect(Set(Milestone.allCases.map(\.rawValue)).count == Milestone.allCases.count)
+    }
+
+    @Test func toCelebrate_threeWeeksAfterTwo() {
+        #expect(MilestoneSchedule.toCelebrate(reached: [.day1, .day3, .week1, .week2, .week3], last: .week2) == .week3)
+        #expect(MilestoneSchedule.toCelebrate(reached: [.day1, .day3, .week1, .week2, .week3], last: .week3) == nil)
+    }
+
+    @Test func medalTiers_growWithTime() {
+        #expect([Milestone.day1, .day3, .week1].allSatisfy { $0.tier == .bronze })
+        #expect([Milestone.week2, .week3, .month1].allSatisfy { $0.tier == .silver })
+        #expect([Milestone.month3, .month6, .year1].allSatisfy { $0.tier == .gold })
+    }
+
+    @Test func weekStreak_beforeAWeek_isNil() {
+        #expect(WeekStreak(hoursSmokeFree: 167.9) == nil)
+    }
+
+    @Test func weekStreak_countsWholeWeeksAndDaysIntoTheNext() {
+        let streak = WeekStreak(hoursSmokeFree: 2 * 168 + 3 * 24 + 5)
+        #expect(streak?.weeks == 2)
+        #expect(streak?.daysIntoNextWeek == 3)
+    }
+
+    @Test func weekStreak_exactlyThreeWeeks() {
+        let streak = WeekStreak(hoursSmokeFree: 3 * 168)
+        #expect(streak?.weeks == 3)
+        #expect(streak?.daysIntoNextWeek == 0)
     }
 }

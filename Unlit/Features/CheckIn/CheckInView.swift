@@ -12,6 +12,9 @@ struct CheckInView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     prompt
+                    MoodChips(
+                        selected: viewModel.selectedMoods, isDisabled: viewModel.isInputDisabled,
+                        toggle: viewModel.toggle)
                     input
                     reply
                     if viewModel.showsCrisisCard, let line = viewModel.crisisLine {
@@ -52,7 +55,7 @@ struct CheckInView: View {
             Text("How was your day?")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.Colors.textPrimary)
-            Text("A few words are enough. Writing a new note today replaces the one before it.")
+            Text("Tap how you felt, add a few words if you like. A new note today replaces the one before it.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.Colors.textSecondary)
         }

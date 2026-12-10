@@ -148,8 +148,14 @@ struct HomeView: View {
     private var milestonesCard: some View {
         Button(action: viewModel.openMilestones) {
             HStack(spacing: Theme.Spacing.m) {
+                if let medal = latestMedal {
+                    MedalView(milestone: medal, earned: true, size: 52)
+                }
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     SectionLabel(String(localized: "Your milestones"))
+                    if let streak = viewModel.weekStreak {
+                        weekStreak(streak)
+                    }
                     if let next = viewModel.nextMilestone, case .next(let date) = next.state {
                         Text("Next: \(next.milestone.name), \(date.formatted(.relative(presentation: .named)))")
                             .font(.subheadline)
@@ -165,6 +171,30 @@ struct HomeView: View {
             .warmCard()
         }
         .buttonStyle(.plain)
+    }
+
+    /// The newest medal earned, shown on the card.
+    private var latestMedal: Milestone? {
+        viewModel.milestoneRows.last { if case .reached = $0.state { true } else { false } }?.milestone
+    }
+
+    /// "2 weeks in a row" with seven dots for the week under way.
+    private func weekStreak(_ streak: WeekStreak) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            Text("\(streak.weeks) weeks in a row")
+                .font(.headline)
+                .foregroundStyle(Theme.Colors.primary)
+            HStack(spacing: 5) {
+                ForEach(0..<7, id: \.self) { day in
+                    Circle()
+                        .fill(day < streak.daysIntoNextWeek ? Theme.Colors.accentWarm : Theme.Colors.track)
+                        .frame(width: 8, height: 8)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text("\(streak.daysIntoNextWeek) of 7 days into the next week"))
     }
 
     private func stat(value: String, label: String) -> some View {

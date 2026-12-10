@@ -5,6 +5,8 @@ struct CheckIn: Codable, Equatable, Sendable {
     var date: Date
     var text: String
     var reply: String?
+    /// Tags tapped instead of (or with) the text, in catalog order.
+    var moods: [Mood] = []
 }
 
 struct SmokeLogEntry: Codable, Equatable, Sendable {

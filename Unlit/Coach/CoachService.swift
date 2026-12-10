@@ -521,7 +521,7 @@ final class CoachService: Sendable {
             ]) + (tip.map { " " + $0 } ?? "")
         case .craving:
             text = catalog.fallback(.craving, language: language, index: nextIndex())
-        case .evening(_, _, let slippedToday):
+        case .evening(_, _, let slippedToday, _):
             text = catalog.fallback(slippedToday ? .eveningSlip : .eveningGood, language: language, index: nextIndex())
         }
         return CoachReply(text: text, source: .fallback)
@@ -561,7 +561,7 @@ private extension CoachTask {
     var userText: String? {
         switch self {
         case .morning: nil
-        case .craving(let text, _), .evening(let text, _, _): text
+        case .craving(let text, _), .evening(let text, _, _, _): text
         }
     }
 

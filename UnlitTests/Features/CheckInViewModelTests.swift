@@ -69,6 +69,43 @@ struct CheckInViewModelTests {
         #expect(try await h.store.checkIns().map(\.text) == ["Second thoughts", "Next day"])
     }
 
+    @Test func moods_letYouSaveWithoutText() async throws {
+        let h = Self.harness(model: nil)
+        #expect(!h.vm.canSubmit(""))
+        h.vm.toggle(.stressed)
+        h.vm.toggle(.cravings)
+        #expect(h.vm.canSubmit("  "))
+        #expect(await h.vm.submit(""))
+        let saved = try #require(try await h.store.checkIns().first)
+        #expect(saved.text == "")
+        #expect(saved.moods == [.stressed, .cravings])
+        #expect(!h.vm.replyText.isEmpty)
+    }
+
+    @Test func moods_toggleOffAgain_andKeepCatalogOrder() {
+        let h = Self.harness(model: nil)
+        h.vm.toggle(.tired)
+        h.vm.toggle(.calm)
+        #expect(h.vm.selectedMoods == [.calm, .tired])
+        h.vm.toggle(.tired)
+        #expect(h.vm.selectedMoods == [.calm])
+    }
+
+    @Test func moods_reachTheCoachPrompt() async throws {
+        let model = ScriptedCoachModel(tokens: ["You did well today."])
+        let h = Self.harness(model: model)
+        h.vm.toggle(.anxious)
+        #expect(await h.vm.submit("Meh"))
+        #expect(model.lastUser?.contains("They tagged their day: anxious.") == true)
+    }
+
+    @Test func moods_loadFromTodaysEntry() async {
+        let h = Self.harness(model: nil)
+        await h.store.add(CheckIn(id: UUID(), date: Self.now, text: "x", reply: nil, moods: [.bored]))
+        await h.vm.load()
+        #expect(h.vm.selectedMoods == [.bored])
+    }
+
     @Test func checkIn_over280_rejected() async throws {
         let model = ScriptedCoachModel(tokens: ["Well done."])
         let h = Self.harness(model: model)

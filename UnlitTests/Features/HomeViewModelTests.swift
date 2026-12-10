@@ -172,6 +172,21 @@ struct HomeViewModelTests {
         #expect(h.vm.nextMilestone?.milestone == .day3)
     }
 
+    @Test func weekStreak_showsAfterTheFirstWeek() async {
+        let early = await harness(Self.quitProfile(hoursAgo: 100))
+        #expect(early.vm.weekStreak == nil)
+        let h = await harness(Self.quitProfile(hoursAgo: 15 * 24 + 1))
+        #expect(h.vm.weekStreak?.weeks == 2)
+        #expect(h.vm.weekStreak?.daysIntoNextWeek == 1)
+    }
+
+    @Test func weekStreak_nilWhilePreparing() async {
+        let h = await harness(QuitProfile(
+            phase: .preparing(quitDate: Self.now.addingTimeInterval(3 * 86_400)), streakStart: nil,
+            cigarettesPerDay: 20, cigarettesPerPack: 20, packPrice: 7, currencyCode: "EUR"))
+        #expect(h.vm.weekStreak == nil)
+    }
+
     @Test func openMilestones_routes() async {
         let h = await harness(Self.quitProfile())
         h.vm.openMilestones()

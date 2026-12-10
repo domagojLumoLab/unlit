@@ -10,17 +10,15 @@ struct MilestoneCelebrationView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var titleFocused: Bool
     @State private var appeared = false
+    @State private var medalIn = false
+    @State private var burst = 0
 
     var body: some View {
         ZStack {
             Theme.Colors.background.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: Theme.Spacing.xl) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 56, weight: .regular))
-                        .foregroundStyle(Theme.Colors.accentWarm)
-                        .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
-                        .accessibilityHidden(true)
+                    medal
                     Text(celebration.milestone.celebrationTitle)
                         .font(.largeTitle.weight(.bold))
                         .foregroundStyle(Theme.Colors.textPrimary)
@@ -59,12 +57,43 @@ struct MilestoneCelebrationView: View {
                 .buttonStyle(WarmPrimaryButtonStyle())
                 .padding(Theme.Spacing.screen)
             }
+            if !reduceMotion && burst > 0 {
+                ConfettiBurst(colors: [Theme.Colors.accentWarm, Theme.Colors.primary, .yellow, .orange, Theme.Colors.miniCard])
+                    .id(burst)
+                    .ignoresSafeArea()
+            }
         }
         .accessibilityAddTraits(.isModal)
+        .sensoryFeedback(.success, trigger: burst)
         .onAppear {
-            if !reduceMotion { withAnimation(.spring(duration: 0.6, bounce: 0.3)) { appeared = true } }
+            if !reduceMotion {
+                withAnimation(.easeOut(duration: 0.4)) { appeared = true }
+                withAnimation(.spring(duration: 0.9, bounce: 0.45).delay(0.15)) { medalIn = true }
+            }
             titleFocused = true
+            Task {
+                try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 450))
+                burst += 1
+            }
         }
+    }
+
+    /// The new medal: it flips in and lands over turning rays; tap it for another burst.
+    private var medal: some View {
+        ZStack {
+            if !reduceMotion {
+                CelebrationRays(color: Theme.Colors.accentWarm.opacity(0.18))
+                    .frame(width: 300, height: 300)
+                    .opacity(medalIn ? 1 : 0)
+            }
+            MedalView(milestone: celebration.milestone, earned: true, size: 132, shines: true)
+                .scaleEffect(medalIn || reduceMotion ? 1 : 0.2)
+                .rotation3DEffect(.degrees(medalIn || reduceMotion ? 0 : 540), axis: (x: 0, y: 1, z: 0))
+                .offset(y: medalIn || reduceMotion ? 0 : -120)
+                .onTapGesture { if !reduceMotion { burst += 1 } }
+        }
+        .frame(height: 190)
+        .accessibilityHidden(true)
     }
 
     private func stat(_ value: String, label: String) -> some View {

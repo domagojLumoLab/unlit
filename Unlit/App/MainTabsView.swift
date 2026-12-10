@@ -126,7 +126,7 @@ struct MainTabsView: View {
                 )
             }
         case .milestones:
-            if let home { MilestonesView(rows: home.milestoneRows) }
+            if let home { MilestonesView(rows: home.milestoneRows, streak: home.weekStreak) }
         case .about:
             AboutView(content: AboutContent.load(), onOpenLicenses: { coordinator.show(.licenses) })
         case .licenses:

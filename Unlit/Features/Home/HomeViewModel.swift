@@ -55,6 +55,12 @@ final class HomeViewModel {
         return milestoneRows.first { if case .next = $0.state { true } else { false } }
     }
 
+    /// Whole smoke-free weeks in a row, from the first full week on; nil while preparing.
+    var weekStreak: WeekStreak? {
+        guard !isPreparing else { return nil }
+        return WeekStreak(hoursSmokeFree: snapshot.hoursSmokeFree)
+    }
+
     var isPreparing: Bool {
         if case .preparing = profile.phase { return true }
         return false
@@ -261,7 +267,7 @@ final class HomeViewModel {
     /// of slack let "1 year" (8760 h) use the one-year fact (8766 h) without "24 hours" taking the 48-hour one.
     static func celebrationFact(for milestone: Milestone, catalog: ContentCatalog) -> RecoveryFact? {
         let slack = 12.0
-        let previous = Milestone(rawValue: milestone.rawValue - 1).map { Double($0.hours) + slack } ?? 0
+        let previous = milestone.previous.map { Double($0.hours) + slack } ?? 0
         return catalog.fact(forHours: Double(milestone.hours) + slack, reachedAfter: previous)
     }
 

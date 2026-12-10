@@ -28,6 +28,8 @@ final class CheckInViewModel {
     private(set) var replyText = ""
     /// Today's saved entry, if any.
     private(set) var todayEntry: CheckIn?
+    /// Mood tags picked for today, in catalog order. With at least one, the text may stay empty.
+    private(set) var selectedMoods: [Mood] = []
     private(set) var crisisLine: CrisisLine?
     /// Set by an urgent-symptom reply: the emergency number card. Does not lock the AI.
     private(set) var emergencyLine: EmergencyLine?
@@ -162,19 +164,29 @@ final class CheckInViewModel {
         do {
             let entries = try await journal.checkIns()
             todayEntry = entries.last { calendar.isDate($0.date, inSameDayAs: now()) }
+            if selectedMoods.isEmpty { selectedMoods = todayEntry?.moods ?? [] }
             if !isStreaming { replyText = todayEntry?.reply ?? "" }
         } catch {
             Self.log.error("Loading the check-ins failed: \(String(describing: error))")
         }
     }
 
+    // MARK: Moods
+
+    /// Adds or removes a mood tag.
+    func toggle(_ mood: Mood) {
+        var set = Set(selectedMoods)
+        if set.remove(mood) == nil { set.insert(mood) }
+        selectedMoods = Mood.ordered(set)
+    }
+
     // MARK: Submitting
 
-    /// Live check on the input itself (not the debounced counter): not empty, at most 280 characters,
-    /// nothing running, not locked by a crisis.
+    /// Live check on the input itself (not the debounced counter): some text or a mood tag, at most
+    /// 280 characters, nothing running, not locked by a crisis.
     func canSubmit(_ text: String) -> Bool {
         !isStreaming && !isInputDisabled && !isOverLimitText(text)
-            && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !selectedMoods.isEmpty)
     }
 
     private func isOverLimitText(_ text: String) -> Bool { text.count > Self.maxLength }
@@ -188,12 +200,13 @@ final class CheckInViewModel {
         // Marked streaming now, so a double tap cannot start two runs.
         isStreaming = true
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let task = Task { await perform(trimmed) }
+        let moods = selectedMoods
+        let task = Task { await perform(trimmed, moods: moods) }
         runTask = task
         return await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     }
 
-    private func perform(_ text: String) async -> Bool {
+    private func perform(_ text: String, moods: [Mood]) async -> Bool {
         defer { isStreaming = false }
         let moment = now()
         replyText = ""
@@ -202,14 +215,15 @@ final class CheckInViewModel {
         let previousText = todayEntry.flatMap { calendar.isDate($0.date, inSameDayAs: moment) ? $0.text : nil }
 
         // 1. The person's text is saved first.
-        guard await saveEntry(text: text, reply: nil, at: moment) != nil else {
+        guard await saveEntry(text: text, moods: moods, reply: nil, at: moment) != nil else {
             saveFailed = true
             return false
         }
 
         // 2. The reply.
         let slippedToday = await hasSlippedToday(since: calendar.startOfDay(for: moment))
-        let reply = await makeReply(to: text, previous: previousText, at: moment, slippedToday: slippedToday)
+        let reply = await makeReply(
+            to: text, moods: moods, previous: previousText, at: moment, slippedToday: slippedToday)
         guard let reply, !Task.isCancelled else {
             // Closed mid-stream: nothing half-finished stays on screen, the text stays saved.
             replyText = ""
@@ -218,13 +232,15 @@ final class CheckInViewModel {
         finish(with: reply, at: moment)
 
         // 3. The reply is saved with the entry.
-        if await saveEntry(text: text, reply: reply.text, at: moment) == nil { saveFailed = true }
+        if await saveEntry(text: text, moods: moods, reply: reply.text, at: moment) == nil { saveFailed = true }
         announcer(reply.text)
         return true
     }
 
     /// The final reply, or `nil` when the run was cancelled before it finished.
-    private func makeReply(to text: String, previous: String?, at moment: Date, slippedToday: Bool) async -> CoachReply? {
+    private func makeReply(
+        to text: String, moods: [Mood], previous: String?, at moment: Date, slippedToday: Bool
+    ) async -> CoachReply? {
         // Crisis, urgent symptoms and medical questions: a fixed reply, with or without a profile.
         if let fixed = coach.fixedReply(forUserText: text, previousUserText: previous) { return fixed }
         guard let snapshot = await snapshot(at: moment) else {
@@ -232,7 +248,7 @@ final class CheckInViewModel {
             let kind: FallbackKind = slippedToday ? .eveningSlip : .eveningGood
             return CoachReply(text: catalog.fallback(kind, language: language, index: 0), source: .fallback)
         }
-        let task = CoachTask.evening(userText: text, snapshot: snapshot, slippedToday: slippedToday)
+        let task = CoachTask.evening(userText: text, snapshot: snapshot, slippedToday: slippedToday, moods: moods)
         var finished: CoachReply?
         for await event in coach.run(task) {
             switch event {
@@ -258,11 +274,11 @@ final class CheckInViewModel {
     // MARK: Journal and profile
 
     /// Replaces today's entry. Keeps the id of an earlier entry of the same day.
-    private func saveEntry(text: String, reply: String?, at moment: Date) async -> CheckIn? {
+    private func saveEntry(text: String, moods: [Mood], reply: String?, at moment: Date) async -> CheckIn? {
         guard let day = calendar.dateInterval(of: .day, for: moment) else { return nil }
         // An earlier entry of the same day keeps its id; yesterday's does not.
         let sameDay = todayEntry.flatMap { calendar.isDate($0.date, inSameDayAs: moment) ? $0 : nil }
-        let entry = CheckIn(id: sameDay?.id ?? UUID(), date: moment, text: text, reply: reply)
+        let entry = CheckIn(id: sameDay?.id ?? UUID(), date: moment, text: text, reply: reply, moods: moods)
         do {
             try await journal.replaceCheckIns(on: day, with: entry)
         } catch {

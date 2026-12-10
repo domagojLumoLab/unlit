@@ -159,6 +159,24 @@ struct PromptBuilderTests {
         #expect(prompt.allowedNumbers == ["0"])
     }
 
+    @Test func evening_withMoods_namesThemInEnglish() {
+        let task = CoachTask.evening(
+            userText: "Long day.", snapshot: Self.snapshot(days: 5, money: 30), slippedToday: false,
+            moods: [.stressed, .cravings])
+        let prompt = builder.user(for: task, language: .de)
+        #expect(prompt.text.contains("They tagged their day: stressed, had cravings."))
+        #expect(prompt.text.contains("Long day."))
+    }
+
+    @Test func evening_moodsOnly_hasNoEmptyQuote() {
+        let task = CoachTask.evening(
+            userText: "", snapshot: Self.snapshot(days: 5, money: 30), slippedToday: false, moods: [.proud])
+        let prompt = builder.user(for: task, language: .en)
+        #expect(prompt.text.contains("They tagged their day: proud."))
+        #expect(!prompt.text.contains("They wrote"))
+        #expect(prompt.text.contains("did not write anything"))
+    }
+
     // MARK: - Prompt eval export (tools/prompt-eval)
 
     /// One fixed input from `tools/prompt-eval/cases.json`.

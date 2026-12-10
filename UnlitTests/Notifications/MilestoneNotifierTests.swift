@@ -23,7 +23,7 @@ struct MilestoneNotifierTests {
     @Test func schedule_freshQuit_addsAllEight() async {
         let center = FakeNotificationCenter()
         await Self.notifier(center: center).schedule(profile: Self.profile(start: Self.start), now: Self.start)
-        #expect(center.items.map(\.id).sorted() == (0..<8).map { "milestone-\($0)" })
+        #expect(center.items.map(\.id).sorted() == (0..<9).map { "milestone-\($0)" })
         let day1 = center.items.first { $0.id == "milestone-0" }
         #expect(day1?.title == Milestone.day1.celebrationTitle)
         #expect(day1.flatMap(Self.date) == MilestoneTests.date(2026, 12, 2, 10))
@@ -34,7 +34,7 @@ struct MilestoneNotifierTests {
         let center = FakeNotificationCenter()
         let now = Self.start.addingTimeInterval(10 * 24 * 3600)
         await Self.notifier(center: center).schedule(profile: Self.profile(start: Self.start), now: now)
-        #expect(center.items.map(\.id).sorted() == ["milestone-3", "milestone-4", "milestone-5", "milestone-6", "milestone-7"])
+        #expect(center.items.map(\.id).sorted() == ["milestone-3", "milestone-4", "milestone-5", "milestone-6", "milestone-7", "milestone-8"])
     }
 
     /// A milestone already passed (celebrated in the app) gets no notification, even one moved to 08:00.
@@ -59,7 +59,7 @@ struct MilestoneNotifierTests {
         await notifier.schedule(profile: Self.profile(start: Self.start), now: Self.start)
         let restart = Self.start.addingTimeInterval(5 * 24 * 3600)
         await notifier.schedule(profile: Self.profile(start: restart), now: restart)
-        #expect(center.items.count == 8)
+        #expect(center.items.count == 9)
         let day1 = center.items.first { $0.id == "milestone-0" }
         #expect(day1.flatMap(Self.date) == MilestoneTests.date(2026, 12, 7, 10))
     }

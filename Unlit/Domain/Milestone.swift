@@ -1,10 +1,45 @@
 import Foundation
 
 /// A smoke-free stretch worth celebrating, counted from the milestone start (see `MilestoneSchedule.start`).
+/// Each one is a medal in the milestones grid.
+///
+/// Raw values are stored (the last celebrated milestone, notification ids) and never change; a
+/// milestone added later gets the next free number. Order comes from `hours`, not the raw value.
 enum Milestone: Int, CaseIterable, Comparable, Sendable {
-    case day1, day3, week1, week2, month1, month3, month6, year1
+    case day1 = 0, day3 = 1, week1 = 2, week2 = 3, week3 = 8, month1 = 4, month3 = 5, month6 = 6, year1 = 7
 
-    static func < (lhs: Milestone, rhs: Milestone) -> Bool { lhs.rawValue < rhs.rawValue }
+    static func < (lhs: Milestone, rhs: Milestone) -> Bool { lhs.hours < rhs.hours }
+
+    /// The milestone just before this one, if any.
+    var previous: Milestone? {
+        let all = Self.allCases
+        guard let index = all.firstIndex(of: self), index > 0 else { return nil }
+        return all[index - 1]
+    }
+
+    /// The medal's metal: bronze in the first week, silver up to a month, gold after.
+    var tier: MedalTier {
+        switch self {
+        case .day1, .day3, .week1: .bronze
+        case .week2, .week3, .month1: .silver
+        case .month3, .month6, .year1: .gold
+        }
+    }
+
+    /// The symbol on the medal.
+    var symbol: String {
+        switch self {
+        case .day1: "sunrise.fill"
+        case .day3: "leaf.fill"
+        case .week1: "star.fill"
+        case .week2: "heart.fill"
+        case .week3: "bolt.heart.fill"
+        case .month1: "lungs.fill"
+        case .month3: "figure.run"
+        case .month6: "mountain.2.fill"
+        case .year1: "crown.fill"
+        }
+    }
 
     /// Hours from the start: a month is 30 days, three months 90, half a year 180, a year 365.
     var hours: Double {
@@ -13,6 +48,7 @@ enum Milestone: Int, CaseIterable, Comparable, Sendable {
         case .day3: 72
         case .week1: 168
         case .week2: 336
+        case .week3: 504
         case .month1: 720
         case .month3: 2160
         case .month6: 4320
@@ -27,6 +63,7 @@ enum Milestone: Int, CaseIterable, Comparable, Sendable {
         case .day3: String(localized: "3 days")
         case .week1: String(localized: "1 week")
         case .week2: String(localized: "2 weeks")
+        case .week3: String(localized: "3 weeks")
         case .month1: String(localized: "1 month")
         case .month3: String(localized: "3 months")
         case .month6: String(localized: "6 months")
@@ -41,11 +78,31 @@ enum Milestone: Int, CaseIterable, Comparable, Sendable {
         case .day3: String(localized: "Three days without a cigarette!")
         case .week1: String(localized: "A whole week without a cigarette!")
         case .week2: String(localized: "Two weeks without a cigarette!")
+        case .week3: String(localized: "Three weeks without a cigarette!")
         case .month1: String(localized: "A month without a cigarette!")
         case .month3: String(localized: "Three months without a cigarette!")
         case .month6: String(localized: "Half a year without a cigarette!")
         case .year1: String(localized: "A whole year without a cigarette!")
         }
+    }
+}
+
+enum MedalTier: Sendable {
+    case bronze, silver, gold
+}
+
+/// Whole smoke-free weeks in a row, shown on Home once the first week is done.
+struct WeekStreak: Equatable, Sendable {
+    let weeks: Int
+    /// Full days already done in the week under way, 0 to 6.
+    let daysIntoNextWeek: Int
+
+    /// `nil` before the first full week.
+    init?(hoursSmokeFree: Double) {
+        let weeks = Int(hoursSmokeFree / 168)
+        guard weeks >= 1 else { return nil }
+        self.weeks = weeks
+        daysIntoNextWeek = Int((hoursSmokeFree - Double(weeks) * 168) / 24)
     }
 }
 

@@ -32,8 +32,16 @@ final class CheckInRecord {
     var date: Date
     var text: String
     var reply: String?
-    init(_ c: CheckIn) { id = c.id; date = c.date; text = c.text; reply = c.reply }
-    var domain: CheckIn { CheckIn(id: id, date: date, text: text, reply: reply) }
+    /// Mood raw values joined by commas; empty for entries saved before moods existed.
+    var moodsRaw: String = ""
+    init(_ c: CheckIn) {
+        id = c.id; date = c.date; text = c.text; reply = c.reply
+        moodsRaw = c.moods.map(\.rawValue).joined(separator: ",")
+    }
+    var domain: CheckIn {
+        let moods = moodsRaw.split(separator: ",").compactMap { Mood(rawValue: String($0)) }
+        return CheckIn(id: id, date: date, text: text, reply: reply, moods: moods)
+    }
 }
 
 @Model

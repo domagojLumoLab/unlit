@@ -7,6 +7,7 @@ struct SOSView: View {
     let breathing: BreathingViewModel
     @State private var draft = ""
     @State private var keystrokes = PassthroughSubject<String, Never>()
+    @State private var showsPuzzle = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,6 +17,7 @@ struct SOSView: View {
                 ScrollView {
                     VStack(spacing: 24) {
                         BreathingView(viewModel: breathing)
+                        puzzleButton
                         chat
                         if let line = viewModel.emergencyLine {
                             EmergencyCardView(line: line, callURL: viewModel.emergencyCallURL)
@@ -33,12 +35,42 @@ struct SOSView: View {
         }
         .background(Theme.Colors.background.ignoresSafeArea())
         .keyboardDoneButton()
+        .fullScreenCover(isPresented: $showsPuzzle) {
+            BlockPuzzleView { showsPuzzle = false }
+        }
         .task { viewModel.bindInput(keystrokes.eraseToAnyPublisher()) }
         .onChange(of: draft) { keystrokes.send(draft) }
         .onDisappear {
             breathing.stop()
             viewModel.cancelPending()
         }
+    }
+
+    /// Another way through the craving: a few calm minutes with a block puzzle.
+    private var puzzleButton: some View {
+        Button {
+            breathing.stop()
+            showsPuzzle = true
+        } label: {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Play a calming puzzle")
+                        .font(.body.weight(.semibold))
+                    Text("Keeps your mind busy for three minutes.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                }
+            } icon: {
+                Image(systemName: "square.grid.3x3.fill")
+                    .font(.title3)
+                    .foregroundStyle(Theme.Colors.accentWarm)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Theme.Spacing.l)
+            .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.card))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.Colors.textPrimary)
     }
 
     /// Pinned under the header, so it stays reachable until the crisis card is open.

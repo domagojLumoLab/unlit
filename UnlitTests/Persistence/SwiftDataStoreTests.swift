@@ -68,4 +68,11 @@ struct SwiftDataStoreTests {
         try await store.replaceCheckIns(on: day, with: second)
         #expect(try await store.checkIns() == [other, second])
     }
+
+    @Test func checkIn_keepsItsMoods() async throws {
+        let store = try SwiftDataStore(inMemory: true)
+        let entry = CheckIn(id: UUID(), date: Date(timeIntervalSince1970: 1000), text: "", reply: nil, moods: [.tired, .proud])
+        try await store.add(entry)
+        #expect(try await store.checkIns().first?.moods == [.tired, .proud])
+    }
 }

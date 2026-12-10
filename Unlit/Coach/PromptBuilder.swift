@@ -11,7 +11,8 @@ enum CoachTask: Sendable {
     case morning(snapshot: ProgressSnapshot, profile: QuitProfile, fact: RecoveryFact?, tip: String? = nil)
     case craving(userText: String, history: [ChatTurn])
     /// `slippedToday`: a slip or smoke log since the start of today; the reply is then slip-aware.
-    case evening(userText: String, snapshot: ProgressSnapshot, slippedToday: Bool)
+    /// `moods`: tags tapped on the check-in; `userText` may then be empty.
+    case evening(userText: String, snapshot: ProgressSnapshot, slippedToday: Bool, moods: [Mood] = [])
 }
 
 extension AppLanguage {
@@ -119,8 +120,8 @@ struct PromptBuilder: Sendable {
             return morning(snapshot: snapshot, profile: profile, fact: fact, tip: tip, language: language)
         case let .craving(userText, history):
             return craving(userText: userText, history: history)
-        case let .evening(userText, snapshot, slippedToday):
-            return evening(userText: userText, snapshot: snapshot, slippedToday: slippedToday)
+        case let .evening(userText, snapshot, slippedToday, moods):
+            return evening(userText: userText, snapshot: snapshot, slippedToday: slippedToday, moods: moods)
         }
     }
 
@@ -185,7 +186,7 @@ struct PromptBuilder: Sendable {
     }
 
     private func evening(
-        userText: String, snapshot: ProgressSnapshot, slippedToday: Bool
+        userText: String, snapshot: ProgressSnapshot, slippedToday: Bool, moods: [Mood]
     ) -> (text: String, allowedNumbers: Set<String>) {
         var lines = [
             "This is the person's evening check-in. Reply warmly to what they wrote about their day.",
@@ -198,7 +199,15 @@ struct PromptBuilder: Sendable {
                     + "that tomorrow is a fresh start and that you are here."
             )
         }
-        lines.append("They wrote: \"\(Self.oneLine(userText))\"")
+        if !moods.isEmpty {
+            lines.append("They tagged their day: \(moods.map(\.promptPhrase).joined(separator: ", ")).")
+        }
+        let written = userText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if written.isEmpty {
+            lines.append("They did not write anything else; reply to how they felt.")
+        } else {
+            lines.append("They wrote: \"\(Self.oneLine(written))\"")
+        }
         return (lines.joined(separator: "\n"), ["\(snapshot.daysSmokeFree)"])
     }
 }
