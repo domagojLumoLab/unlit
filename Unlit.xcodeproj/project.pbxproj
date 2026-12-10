@@ -96,6 +96,7 @@
 		80F183B9CE80A73FFB20BD5D /* swift-numerics-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 59DE0DCA25B33DC9E172C6F7 /* swift-numerics-LICENSE.txt */; };
 		83EA08E7D759099793D28A93 /* TriggersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6860AA1EF91F001B8D25EF /* TriggersView.swift */; };
 		846F5DE08C3AC992DC0C6AB6 /* SwiftDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E08B6FFD5DF18B61796CEE0 /* SwiftDataStore.swift */; };
+		86EFE43C22D0BFF22E6300DB /* AppLinksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC53D157A5F04C77E5AFAD3C /* AppLinksTests.swift */; };
 		883FC739D699E351FB057949 /* thrust-cexpf-NOTICE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0765513260D9C99D05E670EA /* thrust-cexpf-NOTICE.txt */; };
 		88488225DE80055CB84381D9 /* MedicalDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6F30FBB9C20FFB9AAA32AB /* MedicalDetectorTests.swift */; };
 		8BB2B7FF2EF943B002436B8C /* ModelLabViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3D635AEA0685C7AC9B1BF7 /* ModelLabViewModelTests.swift */; };
@@ -332,6 +333,7 @@
 		D8D66C359898EBBD09F7AACA /* SmokingHabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokingHabitsView.swift; sourceTree = "<group>"; };
 		D9E2F71C30C109FE27FC2535 /* mlx-swift-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "mlx-swift-LICENSE.txt"; sourceTree = "<group>"; };
 		DC1CA5BCBAA33313F82CFFD8 /* ReadyGatedCoachModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadyGatedCoachModelTests.swift; sourceTree = "<group>"; };
+		DC53D157A5F04C77E5AFAD3C /* AppLinksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLinksTests.swift; sourceTree = "<group>"; };
 		DD8CB28CB4BFF3D690E2BF0F /* MainTabsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabsView.swift; sourceTree = "<group>"; };
 		E0AB413D7036E0F4FA80AB32 /* Stores.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stores.swift; sourceTree = "<group>"; };
 		E0C7FA98C93E4A52533D6B1D /* CheckInViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInViewModelTests.swift; sourceTree = "<group>"; };
@@ -737,6 +739,7 @@
 			isa = PBXGroup;
 			children = (
 				62CFA29E379F11C8D52D4224 /* AboutContentTests.swift */,
+				DC53D157A5F04C77E5AFAD3C /* AppLinksTests.swift */,
 				E0C7FA98C93E4A52533D6B1D /* CheckInViewModelTests.swift */,
 				111851891E316D96C6530436 /* CountSentenceTests.swift */,
 				0398CBF0AEC6098CFCDCD593 /* HomeViewModelTests.swift */,
@@ -1037,6 +1040,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				53A5127247E3B995ED161E39 /* AboutContentTests.swift in Sources */,
+				86EFE43C22D0BFF22E6300DB /* AppLinksTests.swift in Sources */,
 				07283DBB7AAB18C04BC45880 /* AppleCoachModelTests.swift in Sources */,
 				602F115530D46643714649A1 /* AppleIntelligenceStatusTests.swift in Sources */,
 				B8934F897F25744248662908 /* CheckInViewModelTests.swift in Sources */,

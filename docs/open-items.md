@@ -10,7 +10,7 @@ Kod v1 je gotov i pregledan. Ovo je ono što ostaje.
 - [ ] **Pretplata (Unlit Pro), App Store Connect:**
   - Potpisati Paid Applications Agreement, upisati bankovne i porezne podatke.
   - Napraviti grupu pretplata „Unlit Pro“ i dva proizvoda: `com.lumolab.unlit.pro.monthly` (2,99 € mjesečno) i `com.lumolab.unlit.pro.yearly` (19,99 € godišnje). Svaki dobiva uvodnu ponudu od 1 tjedna besplatno.
-  - Objaviti pravila privatnosti na javnom URL-u i upisati ga u `Unlit/App/AppLinks.swift` (`privacyPolicy`, zasad privremeno pokazuje na Appleovu stranicu) i u App Store Connect.
+  - **Web stranice (privacy, support):** u `site/`, objavljuje ih `.github/workflows/pages.yml`. Jednom: na GitHubu Settings › Pages › Source: GitHub Actions, pa push. Ako je repo privatan, Pages traži plaćeni GitHub plan (ili javni repo samo za stranice). Provjeriti da se otvaraju `https://domagojlumolab.github.io/unlit/privacy.html` i `support.html`, i iste URL-ove upisati u App Store Connect (Privacy Policy URL, Support URL).
   - U opisu za App Store navesti cijene, probno razdoblje i automatsko obnavljanje.
   - Uvodna ponuda mora biti točno **1 tjedan**: paywall piše „1 tjedan besplatno“ i ne čita trajanje iz StoreKita.
   - Poznate sitnice: model se ne pauzira ako preuzimanje traje u trenutku zaključavanja (nastavi se skidati); „Vrati kupnje“ na paywallu ne kaže ništa kad ne nađe pretplatu (u Postavkama kaže).

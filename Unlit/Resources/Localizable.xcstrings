@@ -2595,6 +2595,34 @@
         }
       }
     },
+    "Everything stays on this iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles bleibt auf diesem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo se queda en este iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout reste sur cet iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto resta su questo iPhone"
+          }
+        }
+      }
+    },
     "Everything you need for the weeks ahead, in one place." : {
       "comment" : "Paywall",
       "localizations" : {
@@ -2764,6 +2792,34 @@
         }
       }
     },
+    "Help make Unlit better" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilf, Unlit besser zu machen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda a mejorar Unlit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide-nous à améliorer Unlit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiutaci a migliorare Unlit"
+          }
+        }
+      }
+    },
     "Hold" : {
       "localizations" : {
         "de" : {
@@ -2904,7 +2960,64 @@
         }
       }
     },
+    "I just smoked one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe gerade eine geraucht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acabo de fumarme uno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je viens d'en fumer une"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne ho appena fumata una"
+          }
+        }
+      }
+    },
+    "I really want a cigarette" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich will unbedingt eine Zigarette"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tengo muchas ganas de fumar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai vraiment envie d'une cigarette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho proprio voglia di una sigaretta"
+          }
+        }
+      }
+    },
     "I really want a cigarette right now." : {
+      "comment" : "Example message to the coach in onboarding.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2988,6 +3101,34 @@
         }
       }
     },
+    "I'm out and everyone is smoking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin unterwegs und alle rauchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estoy fuera y todos fuman"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis dehors et tout le monde fume"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono fuori e fumano tutti"
+          }
+        }
+      }
+    },
     "I'm quitting on a date" : {
       "localizations" : {
         "de" : {
@@ -3012,6 +3153,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smetterò in una data precisa"
+          }
+        }
+      }
+    },
+    "I'm stressed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin gestresst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tengo mucho estrés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis sous pression"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono sotto stress"
           }
         }
       }
@@ -3497,6 +3666,34 @@
         }
       }
     },
+    "No mail app is set up. Write to us at %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Mail-App eingerichtet. Schreib uns an %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna app de correo configurada. Escríbenos a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app de mail n'est configurée. Écris-nous à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna app di posta configurata. Scrivici a %@."
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "de" : {
@@ -3801,6 +3998,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre un aiuto per la voglia di fumare"
+          }
+        }
+      }
+    },
+    "Opens your mail app with a short draft. Nothing is sent until you tap Send. We read every message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet deine Mail-App mit einem kurzen Entwurf. Erst wenn du auf Senden tippst, wird etwas verschickt. Wir lesen jede Nachricht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre tu app de correo con un borrador corto. No se envía nada hasta que toques Enviar. Leemos todos los mensajes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre ton app de mail avec un court brouillon. Rien n'est envoyé tant que tu n'appuies pas sur Envoyer. Nous lisons chaque message."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre la tua app di posta con una breve bozza. Non viene inviato nulla finché non tocchi Invia. Leggiamo ogni messaggio."
           }
         }
       }
@@ -4314,7 +4539,92 @@
         }
       }
     },
+    "Send feedback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer un avis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia un feedback"
+          }
+        }
+      }
+    },
+    "Suggest a feature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktion vorschlagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerir una función"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggérer une fonction"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerisci una funzione"
+          }
+        }
+      }
+    },
+    "Suggested messages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgeschlagene Nachrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes sugeridos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages suggérés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messaggi suggeriti"
+          }
+        }
+      }
+    },
     "That urge will pass, usually within a few minutes. Let's breathe together: in for four, hold, and slowly out. I'm right here." : {
+      "comment" : "Example coach reply in onboarding.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5805,6 +6115,34 @@
         }
       }
     },
+    "Website and support" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website und Support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web y soporte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site web et assistance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sito web e assistenza"
+          }
+        }
+      }
+    },
     "Well done" : {
       "localizations" : {
         "de" : {
@@ -6336,6 +6674,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I tuoi fattori scatenanti più comuni"
+          }
+        }
+      }
+    },
+    "Your privacy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Privatsphäre"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta vie privée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua privacy"
+          }
+        }
+      }
+    },
+    "Your progress and check-ins are saved only on this iPhone, and the coach runs on it too, so what you tell it never leaves your phone and isn't kept after you close SOS. Unlit has no account, no tracking and no server of its own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Fortschritt und deine Check-ins werden nur auf diesem iPhone gespeichert. Auch der Coach läuft darauf, deshalb verlässt nichts, was du ihm sagst, dein Handy, und nach dem Schließen von SOS wird es nicht aufbewahrt. Unlit hat kein Konto, kein Tracking und keinen eigenen Server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progreso y tus registros se guardan solo en este iPhone, y el coach también funciona en él, así que lo que le cuentas nunca sale de tu teléfono y no se guarda al cerrar SOS. Unlit no tiene cuenta, ni seguimiento, ni servidor propio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta progression et tes bilans sont enregistrés uniquement sur cet iPhone, et le coach fonctionne aussi dessus : ce que tu lui dis ne quitte jamais ton téléphone et n'est pas conservé après la fermeture de SOS. Unlit n'a ni compte, ni suivi, ni serveur à lui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi progressi e i check-in restano salvati solo su questo iPhone, e anche il coach funziona qui: ciò che gli dici non lascia mai il telefono e non viene conservato dopo aver chiuso SOS. Unlit non ha account, tracciamento o server propri."
           }
         }
       }

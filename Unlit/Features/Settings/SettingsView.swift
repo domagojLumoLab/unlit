@@ -1,13 +1,15 @@
 import SwiftUI
 import StoreKit
 
-/// Settings: relapse mode, triggers, reminder times, a new quit date, the coach model, About.
+/// Settings: relapse mode, triggers, reminder times, a new quit date, the coach model, privacy,
+/// feedback, About.
 struct SettingsView: View {
     let viewModel: SettingsViewModel
     @State private var newQuitDate = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
     @State private var confirmingQuitDate = false
     @State private var confirmingDelete = false
     @State private var managingSubscription = false
+    @State private var noMailApp = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
 
@@ -20,6 +22,8 @@ struct SettingsView: View {
                 quitDateSection
                 modelSection
                 subscriptionSection
+                privacySection
+                feedbackSection
                 aboutSection
             }
             .warmListRow()
@@ -216,6 +220,54 @@ struct SettingsView: View {
             Text("Cancel or change your plan in your Apple ID settings. Deleting the app does not cancel it.")
                 .foregroundStyle(Theme.Colors.textSecondary)
         }
+    }
+
+    private var privacySection: some View {
+        Section {
+            Label {
+                Text("Everything stays on this iPhone")
+            } icon: {
+                Image(systemName: "lock.shield").foregroundStyle(Theme.Colors.primary)
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            Text("Your progress and check-ins are saved only on this iPhone, and the coach runs on it too, so what you tell it never leaves your phone and isn't kept after you close SOS. Unlit has no account, no tracking and no server of its own.")
+                .font(.footnote)
+                .foregroundStyle(Theme.Colors.textSecondary)
+            Button { openURL(AppLinks.privacyPolicy) } label: {
+                Text("Privacy Policy")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+        } header: {
+            SectionLabel(String(localized: "Your privacy"))
+        }
+    }
+
+    private var feedbackSection: some View {
+        Section {
+            Button { compose(.feedback) } label: {
+                Label("Send feedback", systemImage: "bubble.left")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+            Button { compose(.idea) } label: {
+                Label("Suggest a feature", systemImage: "lightbulb")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+            if noMailApp {
+                Text("No mail app is set up. Write to us at \(AppLinks.supportEmail).")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Colors.textSecondary)
+                    .textSelection(.enabled)
+            }
+        } header: {
+            SectionLabel(String(localized: "Help make Unlit better"))
+        } footer: {
+            Text("Opens your mail app with a short draft. Nothing is sent until you tap Send. We read every message.")
+                .foregroundStyle(Theme.Colors.textSecondary)
+        }
+    }
+
+    private func compose(_ kind: AppLinks.MailKind) {
+        openURL(AppLinks.feedbackMail(kind)) { opened in noMailApp = !opened }
     }
 
     private var aboutSection: some View {

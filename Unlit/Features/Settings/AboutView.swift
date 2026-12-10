@@ -18,6 +18,14 @@ struct AboutView: View {
                 }
                 Text(AboutContent.attribution).foregroundStyle(Theme.Colors.textPrimary)
                 Text(AboutContent.medicalNote).foregroundStyle(Theme.Colors.textPrimary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Link(destination: AppLinks.support) { linkRow(String(localized: "Website and support")) }
+                    Divider()
+                    Link(destination: AppLinks.privacyPolicy) { linkRow(String(localized: "Privacy Policy")) }
+                }
+                .foregroundStyle(Theme.Colors.primary)
+                .padding(.horizontal, Theme.Spacing.l)
+                .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.mini))
                 Button(action: onOpenLicenses) {
                     HStack {
                         Text("Open-source licenses")
@@ -41,5 +49,15 @@ struct AboutView: View {
         .warmScreenBackground()
         .navigationTitle(Text("About"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func linkRow(_ title: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Image(systemName: "arrow.up.right").font(.footnote).foregroundStyle(.tertiary)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
