@@ -4,7 +4,21 @@
 
   ],
   "products" : [
-
+    {
+      "displayPrice" : "39.99",
+      "familyShareable" : false,
+      "internalID" : "6739000003",
+      "localizations" : [
+        {
+          "description" : "The private AI coach, paid once.",
+          "displayName" : "Unlit Pro Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.lumolab.unlit.pro.lifetime",
+      "referenceName" : "Unlit Pro Lifetime",
+      "type" : "NonConsumable"
+    }
   ],
   "settings" : {
     "_applicationInternalID" : "6739000000",
@@ -43,7 +57,7 @@
           },
           "localizations" : [
             {
-              "description" : "Everything in Unlit, billed yearly.",
+              "description" : "The private AI coach, billed yearly.",
               "displayName" : "Unlit Pro Yearly",
               "locale" : "en_US"
             }
@@ -75,7 +89,7 @@
           },
           "localizations" : [
             {
-              "description" : "Everything in Unlit, billed monthly.",
+              "description" : "The private AI coach, billed monthly.",
               "displayName" : "Unlit Pro Monthly",
               "locale" : "en_US"
             }

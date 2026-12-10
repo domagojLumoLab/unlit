@@ -40,6 +40,14 @@ Očekivana ocjena je 12+ ili 17+, ovisno o novom Appleovom upitniku. Obje su u r
   - Yearly: name `Unlit Pro Yearly`, description `The private AI coach, billed yearly.`
 - Trajanje uvodne ponude mora biti točno 1 tjedan, jer paywall to piše fiksno.
 
+## 4a. Lifetime (Monetization › In-App Purchases)
+- **+** › tip **Non-Consumable**
+- Reference Name `Unlit Pro Lifetime`, Product ID `com.lumolab.unlit.pro.lifetime` (točno ovaj, app ga traži po ID-u)
+- Cijena: **39,99 €** (Price Schedule, bazna zemlja Hrvatska ili Njemačka; ostale zemlje Apple preračuna)
+- Display Name `Unlit Pro Lifetime`, description `The private AI coach, paid once.`
+- Review screenshot: isti screenshot paywalla (vidi se i "Lifetime" red)
+- Family Sharing: isključeno, kao i kod pretplata
+
 ## 5. App Privacy
 - Data collection: **No, we do not collect data from this app.**
 - Rezultat na stranici: „Data Not Collected“.
@@ -78,7 +86,7 @@ A slip is part of quitting. Choose whether your counter starts again or keeps go
 FREE, WITH AN OPTIONAL PRO
 Everything above is free: your progress, milestones and medals, SOS breathing and the puzzle, check-ins and reminders. Unlit Pro adds the private AI coach: talk a craving through in SOS, get a personal reply to your check-ins, and morning messages written for your day.
 
-Unlit Pro is a subscription with a 1-week free trial: €2.99 per month or €19.99 per year. Payment is charged to your Apple ID when you confirm the purchase after the trial. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel it in your Apple ID settings.
+Unlit Pro is a subscription with a 1-week free trial: €2.99 per month or €19.99 per year. Or pay once, €39.99, and keep Pro for good. Payment is charged to your Apple ID when you confirm the purchase after the trial. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel it in your Apple ID settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://domagojlumolab.github.io/unlit/privacy.html
@@ -114,7 +122,7 @@ Mogu ih snimiti sa simulatora iPhone 17 Pro Max uz demo podatke (`-UnlitDemo`).
 - Contact: tvoje ime, telefon, `domagoj@lumo-lab.com`
 - **Notes** (zalijepiti):
 ```
-Unlit has no account and is free to use. Unlit Pro (the on-device AI coach) is an optional subscription with a 1-week free trial: it is offered once during onboarding ("Not now" skips it) and anytime in Settings › Unlit Pro. Please use a sandbox account to start the trial.
+Unlit has no account and is free to use. Unlit Pro (the on-device AI coach) is an optional subscription with a 1-week free trial: it is offered once during onboarding ("Not now" skips it) and anytime in Settings › Unlit Pro. It is also sold as a one-time lifetime purchase (non-consumable). Please use a sandbox account to start the trial or buy it.
 
 The AI coach runs fully on device. On devices with Apple Intelligence enabled it uses the Foundation Models framework. On other devices it offers a one-time download of an open model (Gemma, Apache 2.0) from Hugging Face over Wi-Fi; until then it uses built-in template replies, so every feature can be reviewed without the download.
 

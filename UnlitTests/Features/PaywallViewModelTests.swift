@@ -98,6 +98,34 @@ struct PaywallViewModelTests {
         #expect(!vm.restoreFoundNothing)
     }
 
+    /// Yearly first (selected), then monthly, then the one-time lifetime purchase.
+    @Test func lifetime_listedLast_withoutTrial() async {
+        let vm = make(FakeSubscriptionService(
+            status: .inactive,
+            offers: [FakeSubscriptionService.lifetime, FakeSubscriptionService.monthly, FakeSubscriptionService.yearly]))
+        await vm.load()
+        #expect(vm.offers.map(\.id) == [SubscriptionProducts.yearly, SubscriptionProducts.monthly, SubscriptionProducts.lifetime])
+        #expect(vm.selectedID == SubscriptionProducts.yearly)
+        vm.selectedID = SubscriptionProducts.lifetime
+        #expect(!vm.selectedHasFreeTrial)
+    }
+
+    @Test func lifetimePurchase_unlocks() async {
+        let counter = Counter()
+        let subscriptions = FakeSubscriptionService(status: .inactive, offers: [FakeSubscriptionService.yearly, FakeSubscriptionService.lifetime])
+        let vm = make(subscriptions, counter: counter)
+        await vm.load()
+        vm.selectedID = SubscriptionProducts.lifetime
+        await vm.purchase()
+        #expect(subscriptions.purchases == [SubscriptionProducts.lifetime])
+        #expect(counter.value == 1)
+    }
+
+    /// Lifetime counts as Pro like a subscription does.
+    @Test func lifetime_isAProProduct() {
+        #expect(SubscriptionProducts.all.contains(SubscriptionProducts.lifetime))
+    }
+
     @Test func notNow_onlyWhereOffered() {
         let counter = Counter()
         let skippable = make(FakeSubscriptionService(status: .inactive), onNotNow: { counter.value += 1 })

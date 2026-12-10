@@ -34,6 +34,7 @@ final class StoreKitSubscriptionService: Subscribing {
 
     /// `currentEntitlements` already holds only what the person is entitled to now, billing grace
     /// period included (whose transaction has a past expiry date), so no expiry check of our own.
+    /// A lifetime purchase stays in it for good (unless refunded, which sets `revocationDate`).
     func refresh() async {
         refreshGeneration += 1
         let generation = refreshGeneration
@@ -58,7 +59,12 @@ final class StoreKitSubscriptionService: Subscribing {
         }
         var result: [SubscriptionOffer] = []
         for id in SubscriptionProducts.all {
-            guard let product = products[id], let subscription = product.subscription else { continue }
+            guard let product = products[id] else { continue }
+            guard let subscription = product.subscription else {
+                // The lifetime purchase: no period, no trial.
+                result.append(SubscriptionOffer(id: id, period: .lifetime, displayPrice: product.displayPrice, hasFreeTrial: false))
+                continue
+            }
             let eligible = await subscription.isEligibleForIntroOffer
             let freeIntro = subscription.introductoryOffer?.paymentMode == .freeTrial
             result.append(SubscriptionOffer(

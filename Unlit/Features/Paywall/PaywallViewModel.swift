@@ -23,7 +23,7 @@ final class PaywallViewModel {
     }
 
     private(set) var state: State = .loading
-    /// Yearly first.
+    /// Yearly, monthly, then lifetime.
     private(set) var offers: [SubscriptionOffer] = []
     var selectedID: String?
     private(set) var purchaseFailed = false
@@ -76,7 +76,7 @@ final class PaywallViewModel {
     func load() async {
         state = .loading
         let loaded = await subscriptions.offers()
-        offers = loaded.sorted { $0.period == .year && $1.period != .year }
+        offers = loaded.sorted { $0.period.rank < $1.period.rank }
         if selectedID == nil || !offers.contains(where: { $0.id == selectedID }) {
             selectedID = offers.first?.id
         }

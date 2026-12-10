@@ -65,12 +65,10 @@ struct PaywallView: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(offer.period == .year ? String(localized: "Yearly") : String(localized: "Monthly"))
+                    Text(Self.name(of: offer))
                         .font(.headline)
                         .foregroundStyle(Theme.Colors.textPrimary)
-                    Text(offer.period == .year
-                         ? String(localized: "\(offer.displayPrice) per year")
-                         : String(localized: "\(offer.displayPrice) per month"))
+                    Text(Self.price(of: offer))
                         .font(.subheadline)
                         .foregroundStyle(Theme.Colors.textSecondary)
                 }
@@ -108,6 +106,9 @@ struct PaywallView: View {
     private var legalLinks: some View {
         VStack(alignment: .leading, spacing: 10) {
             HintText(String(localized: "Payment is charged to your Apple ID. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period. You can cancel anytime in your Apple ID settings."))
+            if viewModel.offers.contains(where: { $0.period == .lifetime }) {
+                HintText(String(localized: "Lifetime is a one-time purchase: no subscription, nothing renews."))
+            }
             HStack(spacing: 16) {
                 Button("Restore purchases") { Task { await viewModel.restore() } }
                 Button("Terms of Use") { openURL(AppLinks.terms) }
@@ -141,11 +142,32 @@ struct PaywallView: View {
                     .foregroundStyle(Theme.Colors.textSecondary)
             }
             PrimaryButton(
-                title: offer.hasFreeTrial ? String(localized: "Start your free week") : String(localized: "Subscribe"),
+                title: Self.buttonTitle(for: offer),
                 enabled: viewModel.state == .ready || viewModel.state == .pending
             ) {
                 Task { await viewModel.purchase() }
             }
         }
+    }
+
+    private static func name(of offer: SubscriptionOffer) -> String {
+        switch offer.period {
+        case .year: String(localized: "Yearly")
+        case .month: String(localized: "Monthly")
+        case .lifetime: String(localized: "Lifetime")
+        }
+    }
+
+    private static func price(of offer: SubscriptionOffer) -> String {
+        switch offer.period {
+        case .year: String(localized: "\(offer.displayPrice) per year")
+        case .month: String(localized: "\(offer.displayPrice) per month")
+        case .lifetime: String(localized: "\(offer.displayPrice) once, Pro for good")
+        }
+    }
+
+    private static func buttonTitle(for offer: SubscriptionOffer) -> String {
+        if offer.period == .lifetime { return String(localized: "Buy once") }
+        return offer.hasFreeTrial ? String(localized: "Start your free week") : String(localized: "Subscribe")
     }
 }

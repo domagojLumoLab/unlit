@@ -1,15 +1,29 @@
 import Combine
 import Foundation
 
-/// Whether the person may use the app: an active trial or subscription (billing grace period
-/// included). `unknown` only until the first `refresh()`; it is never treated as locked.
+/// Whether Unlit Pro is on: an active trial or subscription (billing grace period included), or the
+/// lifetime purchase. `unknown` only until the first `refresh()`; it is never treated as locked.
 enum SubscriptionStatus: Equatable, Sendable {
     case unknown, active, inactive
 }
 
-/// One way to subscribe, as the paywall shows it. Prices always come from the store.
+/// One way to get Pro, as the paywall shows it: a subscription or the one-time lifetime purchase.
+/// Prices always come from the store.
 struct SubscriptionOffer: Equatable, Sendable, Identifiable {
-    enum Period: Sendable { case month, year }
+    enum Period: Sendable {
+        case month, year
+        /// Paid once, never renews (a non-consumable in-app purchase).
+        case lifetime
+
+        /// Order on the paywall: yearly first, lifetime last.
+        var rank: Int {
+            switch self {
+            case .year: 0
+            case .month: 1
+            case .lifetime: 2
+            }
+        }
+    }
     let id: String
     let period: Period
     let displayPrice: String
@@ -27,7 +41,9 @@ enum PurchaseOutcome: Equatable, Sendable {
 enum SubscriptionProducts {
     static let monthly = "com.lumolab.unlit.pro.monthly"
     static let yearly = "com.lumolab.unlit.pro.yearly"
-    static let all = [yearly, monthly]
+    /// One-time purchase (non-consumable): Pro for good.
+    static let lifetime = "com.lumolab.unlit.pro.lifetime"
+    static let all = [yearly, monthly, lifetime]
 }
 
 /// The subscription, behind a protocol so the app's locking logic is tested without StoreKit.
@@ -38,7 +54,7 @@ protocol Subscribing: AnyObject, Sendable {
     var currentStatus: SubscriptionStatus { get }
     /// Re-reads the entitlements on the device (works offline).
     func refresh() async
-    /// Yearly first; empty when the store cannot be reached.
+    /// Yearly, monthly, lifetime; empty when the store cannot be reached.
     func offers() async -> [SubscriptionOffer]
     func purchase(_ offerID: String) async -> PurchaseOutcome
     /// Syncs purchases with the App Store, then refreshes.

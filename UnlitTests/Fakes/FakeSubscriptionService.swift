@@ -17,6 +17,7 @@ final class FakeSubscriptionService: Subscribing {
 
     static let yearly = SubscriptionOffer(id: SubscriptionProducts.yearly, period: .year, displayPrice: "€19.99", hasFreeTrial: true)
     static let monthly = SubscriptionOffer(id: SubscriptionProducts.monthly, period: .month, displayPrice: "€2.99", hasFreeTrial: true)
+    static let lifetime = SubscriptionOffer(id: SubscriptionProducts.lifetime, period: .lifetime, displayPrice: "€39.99", hasFreeTrial: false)
 
     init(status: SubscriptionStatus = .active, offers: [SubscriptionOffer] = [yearly, monthly]) {
         subject = CurrentValueSubject(status)
