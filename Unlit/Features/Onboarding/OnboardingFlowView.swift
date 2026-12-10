@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The onboarding `NavigationStack`; the path lives in the coordinator.
 struct OnboardingFlowView: View {
@@ -30,6 +31,9 @@ struct OnboardingPage<Content: View, Footer: View>: View {
     let subtitle: String
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
+    /// The footer (Continue) is hidden while the keyboard is up, so it does not ride up with it; the
+    /// keyboard's Done button closes the keyboard and brings it back.
+    @State private var keyboardShown = false
 
     var body: some View {
         ScrollView {
@@ -44,11 +48,19 @@ struct OnboardingPage<Content: View, Footer: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .warmScreenBackground()
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 12) { footer }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
-                .background(.bar)
+            if !keyboardShown {
+                VStack(spacing: 12) { footer }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+                    .background(.bar)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardShown = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardShown = false
         }
         .navigationBarTitleDisplayMode(.inline)
     }
