@@ -8,6 +8,10 @@ struct NotificationsView: View {
             title: String(localized: "A short note each morning"),
             subtitle: String(localized: "A few kind words to start the day, written on your device. You can turn them off any time.")
         ) {
+            if !viewModel.notificationsDenied {
+                NotificationPreview()
+                    .padding(.top, Theme.Spacing.s)
+            }
             if viewModel.notificationsDenied {
                 Label {
                     Text(String(localized: "That's okay. Your morning messages will still be waiting for you in the app."))

@@ -1937,6 +1937,62 @@
         }
       }
     },
+    "Day 3 smoke-free. One morning at a time, and this one is yours." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag 3 rauchfrei. Ein Morgen nach dem anderen, und dieser gehört dir."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día 3 sin fumar. Una mañana cada vez, y esta es tuya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour 3 sans fumer. Un matin après l'autre, et celui-ci est à toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno 3 senza fumo. Una mattina alla volta, e questa è tua."
+          }
+        }
+      }
+    },
+    "Day 7" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag 7"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día 7"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour 7"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno 7"
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "de" : {
@@ -2157,6 +2213,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Promemoria del check-in serale"
+          }
+        }
+      }
+    },
+    "Examples of the notifications Unlit sends" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiele für Mitteilungen von Unlit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplos de las notificaciones de Unlit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemples des notifications envoyées par Unlit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esempi delle notifiche di Unlit"
           }
         }
       }
