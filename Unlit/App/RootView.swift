@@ -4,9 +4,20 @@ import SwiftUI
 /// Switches between onboarding and the main flow. Navigation state lives in the coordinators.
 struct RootView: View {
     let coordinator: AppCoordinator
+    @State private var introDone = false
 
     var body: some View {
-        content.tint(Theme.Colors.primary)
+        // A ZStack, not an overlay: an overlay takes the size of what is under it, which while
+        // loading is only a small spinner.
+        ZStack {
+            content.tint(Theme.Colors.primary)
+            if !introDone {
+                LaunchIntroView(flow: coordinator.flow) {
+                    withAnimation(.easeOut(duration: 0.35)) { introDone = true }
+                }
+                .transition(.opacity)
+            }
+        }
     }
 
     @ViewBuilder private var content: some View {
