@@ -33,7 +33,8 @@ struct SettingsViewModelTests {
         unloadModel: @escaping @MainActor () async -> Void = {},
         subscriptions: any Subscribing = FakeSubscriptionService(),
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
-        offersPro: Bool = true
+        offersPro: Bool = true,
+        testMessage: @escaping @MainActor () async -> String = { "" }
     ) async -> Harness {
         let store = InMemoryStore(profile: profile)
         let downloader = FakeModelDownloader(modelState)
@@ -51,7 +52,8 @@ struct SettingsViewModelTests {
             unloadModel: unloadModel,
             subscriptions: subscriptions,
             offersPro: offersPro,
-            appleIntelligence: appleIntelligence)
+            appleIntelligence: appleIntelligence,
+            testMessage: testMessage)
         await vm.load()
         return Harness(vm: vm, store: store, center: center, downloader: downloader, reminders: reminders, recorder: recorder)
     }
@@ -67,6 +69,28 @@ struct SettingsViewModelTests {
         #expect(h.recorder.profiles.count == 1)
         #expect(h.recorder.profiles.first?.relapseMode == .continueAndLog)
     }
+
+    // MARK: - Test notification (DEBUG)
+
+    #if DEBUG
+    @Test func testNotification_sendsTodaysMessage_tenSecondsLater() async throws {
+        let h = await Self.harness(testMessage: { "Keep going: For my kids." })
+        #expect(await h.vm.sendTestNotification())
+        let item = try #require(h.center.items.first { $0.id == SettingsViewModel.testNotificationID })
+        #expect(item.title == MorningMessageScheduler.notificationTitle)
+        #expect(item.body == "Keep going: For my kids.")
+        let fireDate = try #require(Self.calendar.date(from: item.at))
+        #expect(fireDate == Self.now.addingTimeInterval(10))
+    }
+
+    @Test func testNotification_asksForPermissionFirst_andStopsIfRefused() async {
+        let center = FakeNotificationCenter(authorized: false, permission: .notDetermined)
+        let h = await Self.harness(center: center)
+        #expect(await h.vm.sendTestNotification() == false)
+        #expect(center.authorizationCalls == 1)
+        #expect(center.items.allSatisfy { $0.id != SettingsViewModel.testNotificationID })
+    }
+    #endif
 
     // MARK: - Subscription
 

@@ -37,7 +37,10 @@ struct MainTabsView: View {
             subscriptions: environment.subscriptions,
             offersPro: environment.deviceFitsModel,
             appleIntelligence: environment.appleIntelligence,
-            milestoneNotifier: environment.milestoneNotifier
+            milestoneNotifier: environment.milestoneNotifier,
+            testMessage: { [coach = environment.coachService] in
+                await scheduler.todayMessage(now: Date(), allowAI: coach.isWarm).text
+            }
         ))
     }
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()

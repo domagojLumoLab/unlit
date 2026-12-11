@@ -6,6 +6,9 @@ struct SettingsView: View {
     let viewModel: SettingsViewModel
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var testNotificationSent: Bool?
+    #endif
 
     var body: some View {
         Form {
@@ -104,6 +107,13 @@ struct SettingsView: View {
         }
     }
 
+    #if DEBUG
+    /// DEBUG only, so English and not in the string catalog.
+    private static func testNotificationNote(sent: Bool) -> String {
+        sent ? "Leave the app now: it arrives in 10 seconds." : "Notifications are not allowed for Unlit."
+    }
+    #endif
+
     private var moreSection: some View {
         Section {
             SettingsRow(title: String(localized: "Your privacy")) { viewModel.open(.settingsPrivacy) }
@@ -114,6 +124,19 @@ struct SettingsView: View {
             Button { viewModel.openModelLab() } label: {
                 Text(verbatim: "Model Lab")
                     .frame(minHeight: 44, alignment: .leading)
+            }
+            Button {
+                Task { testNotificationSent = await viewModel.sendTestNotification() }
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "Send test notification")
+                    if let sent = testNotificationSent {
+                        Text(verbatim: Self.testNotificationNote(sent: sent))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.Colors.textSecondary)
+                    }
+                }
+                .frame(minHeight: 44, alignment: .leading)
             }
             #endif
         }

@@ -99,6 +99,8 @@ final class SettingsViewModel {
     @ObservationIgnored private let onRoute: (MainRoute) -> Void
     @ObservationIgnored private let onProfileChange: (QuitProfile) -> Void
     @ObservationIgnored private let unloadModel: @MainActor () async -> Void
+    /// Today's morning message, for the DEBUG test notification.
+    @ObservationIgnored private let testMessage: @MainActor () async -> String
     /// The memory release started by `deleteModel()`, kept so tests can await it.
     @ObservationIgnored private(set) var unloadTask: Task<Void, Never>?
     @ObservationIgnored private let subscriptions: any Subscribing
@@ -127,8 +129,10 @@ final class SettingsViewModel {
         subscriptions: any Subscribing = UnlockedSubscriptions(),
         offersPro: Bool = true,
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
-        milestoneNotifier: MilestoneNotifier? = nil
+        milestoneNotifier: MilestoneNotifier? = nil,
+        testMessage: @escaping @MainActor () async -> String = { "" }
     ) {
+        self.testMessage = testMessage
         self.offersPro = offersPro
         self.milestoneNotifier = milestoneNotifier ?? MilestoneNotifier(notifications: notifications, reminders: reminders)
         milestonesOn = reminders.milestonesOn
@@ -216,6 +220,29 @@ final class SettingsViewModel {
 
     #if DEBUG
     func openModelLab() { onRoute(.modelLab) }
+
+    nonisolated static let testNotificationID = "debug-test-notification"
+
+    /// DEBUG: schedules today's morning message 10 seconds from now, long enough to leave the app
+    /// (a notification only shows while Unlit is in the background). Asks for permission when it was
+    /// never asked; returns false when notifications are not allowed.
+    func sendTestNotification() async -> Bool {
+        if await notifications.permission() == .notDetermined {
+            guard await notifications.requestAuthorization() else { return false }
+        }
+        guard await notifications.permission() == .authorized else { return false }
+        let fireDate = now().addingTimeInterval(10)
+        let at = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+        do {
+            try await notifications.add(
+                id: Self.testNotificationID, title: MorningMessageScheduler.notificationTitle,
+                body: await testMessage(), at: at)
+            return true
+        } catch {
+            Self.log.error("Test notification failed: \(String(describing: error))")
+            return false
+        }
+    }
     #endif
 
     // MARK: Relapse mode
