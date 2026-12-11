@@ -26,6 +26,12 @@ struct AppEnvironment {
     let eveningReminder: EveningReminder
     let milestoneNotifier: MilestoneNotifier
     let milestoneMemory: MilestoneMemory
+    /// The pause after launch before any model work (load, warm-up, AI morning messages). Loading the
+    /// weights and running them on the GPU while the first screen appears made the app stutter for a few
+    /// seconds. Previews and tests pass none.
+    let launchSettle: @Sendable () async -> Void
+    /// Long enough for the first screen and the first taps; SOS still loads the model at once if opened sooner.
+    static let liveLaunchSettle: Duration = .seconds(4)
 
     /// The download service resumes a wanted download by itself once Wi-Fi is there. With Apple's model
     /// (ready or still preparing) no Gemma download is offered, so it never hears about Wi-Fi.
@@ -75,8 +81,10 @@ struct AppEnvironment {
         deviceFitsModel: Bool = true,
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
         defaults: UserDefaults = .standard,
-        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
+        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1),
+        launchSettle: @escaping @Sendable () async -> Void = {}
     ) {
+        self.launchSettle = launchSettle
         self.profiles = profiles
         self.journal = journal
         self.messages = messages
@@ -155,7 +163,8 @@ struct AppEnvironment {
             // Read at launch, before the model is loaded, so it is the app's whole headroom.
             deviceFitsModel: appleIntelligence == .ready
                 || MemoryGatedCoachModel.fits(availableBytes: Int(os_proc_available_memory())),
-            appleIntelligence: appleIntelligence
+            appleIntelligence: appleIntelligence,
+            launchSettle: { try? await Task.sleep(for: liveLaunchSettle) }
         )
     }
 

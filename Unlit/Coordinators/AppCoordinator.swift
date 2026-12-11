@@ -23,6 +23,8 @@ final class AppCoordinator {
     @ObservationIgnored private var milestoneRefresh: AnyCancellable?
     @ObservationIgnored private var milestoneTask: Task<Void, Never>?
     @ObservationIgnored private var subscriptionWatch: AnyCancellable?
+    /// Ends once the app has settled after launch (`AppEnvironment.launchSettle`); model work waits for it.
+    @ObservationIgnored private var settled: Task<Void, Never>?
     @ObservationIgnored private var lifecycle = Set<AnyCancellable>()
     @ObservationIgnored private var bound = false
     @ObservationIgnored private var started = false
@@ -70,6 +72,10 @@ final class AppCoordinator {
         // services, so a launch without Pro never starts the model warm-up.
         await environment.subscriptions.refresh()
         if !hasPro { environment.coachService.suspend() }
+        if settled == nil {
+            let settle = environment.launchSettle
+            settled = Task { await settle() }
+        }
         bindLaunchServicesOnce()
         // A download the person started (onboarding, Settings) and did not cancel picks up again.
         if hasPro { resumeModelDownload() }
@@ -80,7 +86,14 @@ final class AppCoordinator {
             let scheduler = environment.scheduler
             let evening = environment.eveningReminder
             let now = clock()
-            Task { await scheduler.refresh(now: now) }
+            let settled = settled
+            Task { [weak self] in
+                // Notifications at once from templates (no model); the AI messages once the app has settled.
+                await scheduler.refresh(now: now, allowAI: false)
+                await settled?.value
+                guard let self, !self.isInBackground() else { return }
+                await scheduler.refresh(now: self.clock())
+            }
             Task { await evening.schedule() }
             scheduleMilestones(profile)
         }
@@ -276,7 +289,11 @@ final class AppCoordinator {
         case .ready:
             // Apple's model is already on the phone: no download to wait for.
             guard hasPro else { return }
-            Task(priority: .utility) { await coach.prepare() }
+            let settled = settled
+            Task(priority: .utility) {
+                await settled?.value
+                await coach.prepare()
+            }
             return
         case .preparing:
             // The coach uses templates until the next launch (`AppEnvironment.live()` picks the model once).
@@ -292,8 +309,12 @@ final class AppCoordinator {
             .first()
             .sink { [weak self] _ in
                 // Pro ended meanwhile: no model load.
-                guard self?.hasPro == true else { return }
-                Task(priority: .utility) { await coach.prepare() }
+                guard let self, self.hasPro else { return }
+                let settled = self.settled
+                Task(priority: .utility) {
+                    await settled?.value
+                    await coach.prepare()
+                }
             }
     }
 }
