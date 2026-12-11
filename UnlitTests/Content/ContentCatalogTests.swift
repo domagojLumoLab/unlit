@@ -214,6 +214,19 @@ struct ContentCatalogTests {
         }
     }
 
+    /// The reason is the person's own words ("For my kids"), so it never sits inside a sentence
+    /// ("Keep For my kids in mind today"): it always follows a colon, where any wording reads well.
+    @Test func reason_alwaysFollowsAColon() {
+        for language in AppLanguage.allCases {
+            for kind in [FallbackKind.morning, .countdown, .countdownToday] {
+                for text in catalog.rawFallbackVariants(kind: kind, language: language) ?? [] where text.contains("{reason}") {
+                    let ok = text.contains(": {reason}") || text.contains(" : {reason}")
+                    #expect(ok, "\(kind) \(language): \(text)")
+                }
+            }
+        }
+    }
+
     // MARK: - Countdown (before the quit date)
 
     @Test func countdownKinds_haveTemplatesInAllFiveLanguages() {

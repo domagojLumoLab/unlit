@@ -33,8 +33,9 @@ final class MorningMessageScheduler {
     private static let days = 7
     private static let fingerprintKey = "MorningMessageScheduler.fingerprint"
     /// Raise when the rules for what a message says change, so messages saved under the old rules are
-    /// made again. 2: a recovery fact only on the first morning after it is reached.
-    static let rulesVersion = 2
+    /// made again. 2: a recovery fact only on the first morning after it is reached. 3: the reason
+    /// always follows a colon in the templates.
+    static let rulesVersion = 3
     private nonisolated static let log = Logger(subsystem: "com.lumolab.unlit", category: "morning")
 
     /// Read from `ReminderSettings` at launch and set by Settings; applies from the next `refresh`.

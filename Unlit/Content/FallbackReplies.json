@@ -3,37 +3,37 @@
     "en": [
       "Good morning! Day {day} smoke-free, and you've already saved {money}. Remember why you started: {reason}. {fact}",
       "Day {day} begins. {money} saved so far, and your reason still holds: {reason}. {fact}",
-      "Morning! You're on day {day}, with {money} back in your pocket. Keep {reason} in mind today. {fact}",
+      "Morning! You're on day {day}, with {money} back in your pocket. Keep this in mind today: {reason}. {fact}",
       "Hello, and welcome to day {day}. That's {money} saved. Your reason: {reason}. Here's something your body is up to: {fact}",
-      "A new day, number {day}. You've kept {money} for yourself so far. Think of {reason} when it gets tough. {fact}"
+      "A new day, number {day}. You've kept {money} for yourself so far. When it gets tough, think of this: {reason}. {fact}"
     ],
     "de": [
       "Guten Morgen! Tag {day} ohne Zigarette, und du hast schon {money} gespart. Denk an deinen Grund: {reason}. {fact}",
       "Tag {day} beginnt. Bisher {money} gespart, und dein Grund zählt weiter: {reason}. {fact}",
       "Morgen! Du bist bei Tag {day} und hast {money} in der Tasche behalten. Behalte heute im Kopf: {reason}. {fact}",
       "Hallo und willkommen zu Tag {day}. Das sind {money} gespart. Dein Grund: {reason}. Das passiert gerade in deinem Körper: {fact}",
-      "Ein neuer Tag, Nummer {day}. {money} hast du bisher für dich behalten. Wenn es schwer wird, denk an {reason}. {fact}"
+      "Ein neuer Tag, Nummer {day}. {money} hast du bisher für dich behalten. Wenn es schwer wird, denk daran: {reason}. {fact}"
     ],
     "fr": [
       "Bonjour ! Jour {day} sans fumer, et déjà {money} d'économisés. Rappelle-toi pourquoi tu as commencé : {reason}. {fact}",
       "Le jour {day} commence. {money} de côté jusqu'ici, et ta raison compte toujours : {reason}. {fact}",
       "Bonjour ! Tu en es au jour {day}, avec {money} de plus dans ta poche. Garde en tête aujourd'hui : {reason}. {fact}",
       "Bienvenue au jour {day}. Cela fait {money} d'économisés. Ta raison : {reason}. Voici ce que fait ton corps : {fact}",
-      "Un nouveau jour : le jour {day}. Tu as gardé {money} pour toi. Quand c'est dur, pense à {reason}. {fact}"
+      "Un nouveau jour : le jour {day}. Tu as gardé {money} pour toi. Quand c'est dur, pense à ceci : {reason}. {fact}"
     ],
     "es": [
       "¡Buenos días! Día {day} sin fumar y ya has ahorrado {money}. Recuerda por qué empezaste: {reason}. {fact}",
       "Empieza el día {day}. Llevas {money} ahorrados y tu motivo sigue ahí: {reason}. {fact}",
       "¡Buen día! Estás en el día {day}, con {money} más en tu bolsillo. Hoy ten presente: {reason}. {fact}",
       "Hola, ya es el día {day}. Son {money} ahorrados. Tu motivo: {reason}. Esto es lo que está haciendo tu cuerpo: {fact}",
-      "Un día nuevo, el número {day}. Has guardado {money} para ti. Cuando cueste, piensa en {reason}. {fact}"
+      "Un día nuevo, el número {day}. Has guardado {money} para ti. Cuando cueste, piensa en esto: {reason}. {fact}"
     ],
     "it": [
       "Buongiorno! Giorno {day} senza fumare e hai già risparmiato {money}. Ricorda perché hai iniziato: {reason}. {fact}",
       "Comincia il giorno {day}. Finora {money} messi da parte, e il tuo motivo conta ancora: {reason}. {fact}",
       "Buongiorno! Sei al giorno {day}, con {money} in più in tasca. Oggi tieni a mente: {reason}. {fact}",
       "Ecco il giorno {day}. Sono {money} risparmiati. Il tuo motivo: {reason}. Ecco cosa sta facendo il tuo corpo: {fact}",
-      "Un nuovo giorno, il numero {day}. Hai tenuto {money} per te. Quando è dura, pensa a {reason}. {fact}"
+      "Un nuovo giorno, il numero {day}. Hai tenuto {money} per te. Quando è dura, pensa a questo: {reason}. {fact}"
     ]
   },
   "craving": {
