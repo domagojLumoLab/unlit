@@ -24,6 +24,9 @@ struct LaunchIntroView: View {
     @State private var played = false
     @State private var heldLongEnough = false
     @State private var finished = false
+    /// The latest `flow`, kept in state: the `.task` closure holds a copy of this view made at
+    /// launch, whose `flow` stays `.loading`, so after its sleep it must read this instead.
+    @State private var latestFlow: AppFlow = .loading
 
     /// The launch mark's size in points (its @3x image is 495 px).
     private let markSize: CGFloat = 165
@@ -60,7 +63,10 @@ struct LaunchIntroView: View {
             heldLongEnough = true
             finishIfPossible()
         }
-        .onChange(of: flow) { finishIfPossible() }
+        .onChange(of: flow, initial: true) {
+            latestFlow = flow
+            finishIfPossible()
+        }
     }
 
     /// The launch screen reads the LaunchBackground colour's components as Display P3, so the same
@@ -70,7 +76,7 @@ struct LaunchIntroView: View {
     private var lift: CGFloat { played && !reduceMotion ? -36 : 0 }
 
     private func finishIfPossible() {
-        guard !finished, LaunchIntro.canFinish(flow: flow, heldLongEnough: heldLongEnough) else { return }
+        guard !finished, LaunchIntro.canFinish(flow: latestFlow, heldLongEnough: heldLongEnough) else { return }
         finished = true
         onFinished()
     }
