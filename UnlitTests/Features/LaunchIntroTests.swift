@@ -19,7 +19,13 @@ struct LaunchIntroTests {
     @Test func isShort_andShorterWithReduceMotion() {
         let full = LaunchIntro.holdDuration(reduceMotion: false)
         let reduced = LaunchIntro.holdDuration(reduceMotion: true)
-        #expect(full <= .milliseconds(1500))
+        #expect(full <= .milliseconds(2000))
         #expect(reduced < full)
+    }
+
+    @Test func holdsUntilTheLungHasHealedAndTheNameIsWritten() {
+        let full = LaunchIntro.holdDuration(reduceMotion: false)
+        #expect(full >= .seconds(LaunchIntro.Timing.titleEnd))
+        #expect(LaunchIntro.Timing.titleStart >= LaunchIntro.Timing.healEnd - 0.2)
     }
 }
