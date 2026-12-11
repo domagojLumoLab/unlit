@@ -203,6 +203,8 @@ final class SettingsViewModel {
     // MARK: Routes
 
     func openAbout() { onRoute(.about) }
+    /// One of the Settings pages (triggers, quit date, Pro, privacy, feedback).
+    func open(_ route: MainRoute) { onRoute(route) }
     func openMilestones() { onRoute(.milestones) }
 
     /// Milestone notifications on or off; the celebration in the app stays either way.
@@ -234,6 +236,8 @@ final class SettingsViewModel {
     /// The phone can run the AI coach (`AppEnvironment.deviceFitsModel`); Pro is only offered then.
     let offersPro: Bool
     var showsProOffer: Bool { offersPro && !isSubscribed }
+    /// The Unlit Pro row: hidden on phones that cannot run the coach, unless Pro or a model is there.
+    var showsProRow: Bool { offersPro || isSubscribed || canDeleteModel }
 
     /// The Pro sheet; `onDone` closes it after a purchase or "Not now".
     func makePaywall(onDone: @escaping @MainActor () -> Void) -> PaywallViewModel {

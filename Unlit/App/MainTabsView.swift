@@ -135,6 +135,16 @@ struct MainTabsView: View {
             AboutView(content: AboutContent.load(), onOpenLicenses: { coordinator.show(.licenses) })
         case .licenses:
             OpenSourceLicensesView(packages: OpenSourceLicenses.packages)
+        case .settingsTriggers:
+            TriggersSettingsView(viewModel: settings)
+        case .settingsQuitDate:
+            QuitDateSettingsView(viewModel: settings)
+        case .settingsPro:
+            ProSettingsView(viewModel: settings)
+        case .settingsPrivacy:
+            PrivacySettingsView()
+        case .settingsFeedback:
+            FeedbackSettingsView()
         default:
             fallbackDestination(route)
         }

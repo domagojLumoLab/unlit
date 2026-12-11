@@ -488,6 +488,23 @@ struct SettingsViewModelTests {
 
     // MARK: - Routes
 
+    /// Settings is a short list; triggers, the quit date, Pro, privacy and feedback are pages of their own.
+    @Test func settingsPages_routeThroughTheClosure() async {
+        let h = await Self.harness()
+        let pages: [MainRoute] = [.settingsTriggers, .settingsQuitDate, .settingsPro, .settingsPrivacy, .settingsFeedback]
+        pages.forEach { h.vm.open($0) }
+        #expect(h.recorder.routes == pages)
+    }
+
+    @Test func proRow_onlyWhereProIsOfferedOrOwned() async {
+        func free() -> FakeSubscriptionService { FakeSubscriptionService(status: .inactive) }
+        #expect(await Self.harness(subscriptions: free(), offersPro: true).vm.showsProRow)
+        #expect(await !Self.harness(modelState: .notDownloaded, subscriptions: free(), offersPro: false).vm.showsProRow)
+        // Pro bought earlier, or a model still on the phone: the row stays to manage them.
+        #expect(await Self.harness(modelState: .notDownloaded, offersPro: false).vm.showsProRow)
+        #expect(await Self.harness(subscriptions: free(), offersPro: false).vm.showsProRow)
+    }
+
     @Test func openAbout_routesThroughTheClosure() async {
         let h = await Self.harness()
         h.vm.openAbout()

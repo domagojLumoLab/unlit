@@ -96,6 +96,7 @@
 		757277460498DA60C15E55CE /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DFC6A07B3DD716CBABFE5D6 /* NotificationsView.swift */; };
 		76F5E5F33627BD6250E2B976 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7FB9110C7FDFE0FF9AB764F /* RootView.swift */; };
 		790B62B433DA3B561C237454 /* QuitDateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38550AF1ECF9AC37833A302D /* QuitDateView.swift */; };
+		7AAF4D3E937ECC4A05F4960C /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C9A4179E9588372B8060B3 /* SettingsPages.swift */; };
 		7B65158845CD9AF730A6EF9E /* DailyTips.json in Resources */ = {isa = PBXBuildFile; fileRef = 326FF08891574F20307E84D6 /* DailyTips.json */; };
 		7E4DD8AE0FCC477CF7E2C72C /* AppleCoachModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90236FC0A078D563CF2FC8A5 /* AppleCoachModel.swift */; };
 		8067D1916FE31CFD5CB57372 /* mlx-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 66903CB35695C36FDD99D8B4 /* mlx-LICENSE.txt */; };
@@ -356,6 +357,7 @@
 		E1F505B8D94D4EACA6AEF03F /* Unlit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Unlit.entitlements; sourceTree = "<group>"; };
 		E27C2A2B321C66C8BF245EA2 /* LazyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LazyStore.swift; sourceTree = "<group>"; };
 		E415ACF02FD80FD73D484B0C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E4C9A4179E9588372B8060B3 /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPages.swift; sourceTree = "<group>"; };
 		E5C30F23CAB4B141F71AB96F /* BlockPuzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockPuzzle.swift; sourceTree = "<group>"; };
 		E75C4F6168095A5C9E9FF62D /* Gemma-Apache-2.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Gemma-Apache-2.0.txt"; sourceTree = "<group>"; };
 		E7FB9110C7FDFE0FF9AB764F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -677,6 +679,7 @@
 				D881AAB05ADF5F35EC00024D /* AboutView.swift */,
 				17443A55725A4A011FC84C3A /* OpenSourceLicenses.swift */,
 				F12E0A95658B914E02178133 /* OpenSourceLicensesView.swift */,
+				E4C9A4179E9588372B8060B3 /* SettingsPages.swift */,
 				1B4D40891C7D696E8EA6A6B9 /* SettingsView.swift */,
 				C442A4BE7C78522610B7DAEB /* SettingsViewModel.swift */,
 			);
@@ -1047,6 +1050,7 @@
 				F62C6B04E34E7976DF1685E2 /* SOSView.swift in Sources */,
 				6FB5363717BF1A912BD3A55C /* SOSViewModel.swift in Sources */,
 				F2735ED6E8E92A046E8543B9 /* SafetyFilter.swift in Sources */,
+				7AAF4D3E937ECC4A05F4960C /* SettingsPages.swift in Sources */,
 				9EBF54482A7D3D34C162FE37 /* SettingsView.swift in Sources */,
 				44D4563265ECCE5736D66965 /* SettingsViewModel.swift in Sources */,
 				D01FE3D86B26412640B17CBC /* Slip.swift in Sources */,

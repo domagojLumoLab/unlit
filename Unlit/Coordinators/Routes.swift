@@ -20,6 +20,8 @@ enum MainTab: Hashable {
 
 enum MainRoute: Hashable, Identifiable {
     case sos, slip, recoveryTimeline, milestones, about, licenses
+    /// Settings pages, so the main Settings list stays short.
+    case settingsTriggers, settingsQuitDate, settingsPro, settingsPrivacy, settingsFeedback
     #if DEBUG
     case modelLab
     #endif
