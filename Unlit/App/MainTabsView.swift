@@ -22,7 +22,8 @@ struct MainTabsView: View {
             catalog: environment.catalog, regionCode: regionCode, language: environment.language,
             aiAvailable: coachAvailable,
             proMissing: environment.proMissing.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
-            announcer: SOSView.announce
+            announcer: SOSView.announce,
+            afterCoachWarmed: environment.afterCoachWarmed
         ))
         let scheduler = environment.scheduler
         _settings = State(initialValue: SettingsViewModel(
@@ -171,7 +172,7 @@ private struct SOSSession: View {
             regionCode: Locale.current.region?.identifier, language: environment.language,
             aiAvailable: environment.coachAvailable.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
             proMissing: environment.proMissing.receive(on: DispatchQueue.main).eraseToAnyPublisher(),
-            announcer: SOSView.announce, onClose: onClose
+            announcer: SOSView.announce, afterCoachWarmed: environment.afterCoachWarmed, onClose: onClose
         ))
     }
 

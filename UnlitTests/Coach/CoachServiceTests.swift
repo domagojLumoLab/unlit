@@ -161,6 +161,16 @@ struct CoachServiceTests {
         _ = await run.value
     }
 
+    /// The morning refresh uses the model only once SOS or the check-in has loaded it.
+    @Test func isWarm_afterPrepare_untilUnload() async {
+        let coach = service(ScriptedCoachModel(tokens: ["ok"]))
+        #expect(!coach.isWarm)
+        await coach.prepare()
+        #expect(coach.isWarm)
+        await coach.unloadModel()
+        #expect(!coach.isWarm)
+    }
+
     @Test func suspended_runsAnswerFromTemplates_andPrepareDoesNothing() async {
         let model = ScriptedCoachModel(tokens: ["Breathe."])
         let coach = service(model)

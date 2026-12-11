@@ -26,13 +26,6 @@ struct AppEnvironment {
     let eveningReminder: EveningReminder
     let milestoneNotifier: MilestoneNotifier
     let milestoneMemory: MilestoneMemory
-    /// The pause after launch before any model work (load, warm-up, AI morning messages). Loading the
-    /// weights and running them on the GPU while the first screen appears made the app stutter for a few
-    /// seconds. Previews and tests pass none.
-    let launchSettle: @Sendable () async -> Void
-    /// Long enough for the first screen and the first taps; SOS still loads the model at once if opened sooner.
-    static let liveLaunchSettle: Duration = .seconds(4)
-
     /// The download service resumes a wanted download by itself once Wi-Fi is there. With Apple's model
     /// (ready or still preparing) no Gemma download is offered, so it never hears about Wi-Fi.
     static func gemmaWiFi(appleIntelligence: AppleIntelligenceStatus, live: AnyPublisher<Bool, Never>) -> AnyPublisher<Bool, Never> {
@@ -81,10 +74,8 @@ struct AppEnvironment {
         deviceFitsModel: Bool = true,
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
         defaults: UserDefaults = .standard,
-        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1),
-        launchSettle: @escaping @Sendable () async -> Void = {}
+        debounceInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(1)
     ) {
-        self.launchSettle = launchSettle
         self.profiles = profiles
         self.journal = journal
         self.messages = messages
@@ -109,6 +100,17 @@ struct AppEnvironment {
     }
 
     func publishProfileChange(_ profile: QuitProfile) { profileChangeSubject.send(profile) }
+
+    /// For SOS and the check-in: once they have loaded the model, the morning messages are written
+    /// with it (after the screen is left, so they never hold up a reply).
+    var afterCoachWarmed: @MainActor () -> Void {
+        { [coachService, scheduler] in
+            Task {
+                await coachService.prepare()
+                await scheduler.refresh(now: Date(), allowAI: coachService.isWarm)
+            }
+        }
+    }
 
     /// The closure view models (Tasks 11 and 13) receive instead of the environment.
     var onProfileChange: (QuitProfile) -> Void {
@@ -163,8 +165,7 @@ struct AppEnvironment {
             // Read at launch, before the model is loaded, so it is the app's whole headroom.
             deviceFitsModel: appleIntelligence == .ready
                 || MemoryGatedCoachModel.fits(availableBytes: Int(os_proc_available_memory())),
-            appleIntelligence: appleIntelligence,
-            launchSettle: { try? await Task.sleep(for: liveLaunchSettle) }
+            appleIntelligence: appleIntelligence
         )
     }
 

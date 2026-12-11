@@ -101,6 +101,15 @@ final class CoachService: Sendable {
 
     // MARK: - Warm-up
 
+    /// The model is loaded and warmed up (by SOS or the check-in). The morning refresh uses the model
+    /// only then: loading it on its own made the app stutter.
+    var isWarm: Bool {
+        warmup.withLock { state in
+            if case .done = state { return true }
+            return false
+        }
+    }
+
     /// Loads the model and runs one short throw-away generation, so the first real reply
     /// is fast (cold first token 8.9 s vs warm 0.6–0.8 s on iPhone 14). Errors are logged,
     /// never thrown. Concurrent callers share one warm-up; after a successful load it never

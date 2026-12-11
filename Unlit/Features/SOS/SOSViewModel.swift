@@ -75,6 +75,8 @@ final class SOSViewModel {
     @ObservationIgnored private var inputSubscription: AnyCancellable?
     @ObservationIgnored private var sendTask: Task<Void, Never>?
     @ObservationIgnored private var warmupTask: Task<Void, Never>?
+    @ObservationIgnored private var warmedHere = false
+    @ObservationIgnored private let afterCoachWarmed: @MainActor () -> Void
 
     /// `scheduler` runs the typing debounce; tests pass a scheduler they control.
     init<S: Scheduler>(
@@ -86,9 +88,11 @@ final class SOSViewModel {
         proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         scheduler: S,
         announcer: @escaping @MainActor (String) -> Void = { _ in },
+        afterCoachWarmed: @escaping @MainActor () -> Void = {},
         onClose: @escaping () -> Void
     ) {
         self.announcer = announcer
+        self.afterCoachWarmed = afterCoachWarmed
         self.coach = coach
         self.catalog = catalog
         self.regionCode = regionCode
@@ -115,11 +119,12 @@ final class SOSViewModel {
         aiAvailable: AnyPublisher<Bool, Never>,
         proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         announcer: @escaping @MainActor (String) -> Void = { _ in },
+        afterCoachWarmed: @escaping @MainActor () -> Void = {},
         onClose: @escaping () -> Void
     ) {
         self.init(
             coach: coach, catalog: catalog, regionCode: regionCode, language: language, aiAvailable: aiAvailable, proMissing: proMissing,
-            scheduler: DispatchQueue.main, announcer: announcer, onClose: onClose)
+            scheduler: DispatchQueue.main, announcer: announcer, afterCoachWarmed: afterCoachWarmed, onClose: onClose)
     }
 
     /// Best effort only: a running reply keeps this object alive, so `cancelPending()` (called by
@@ -143,10 +148,30 @@ final class SOSViewModel {
     private func inputSettled(_ text: String) {
         let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         coachReady = hasText && !isInputDisabled
-        if coachReady, aiAvailable, warmupTask == nil {
+        if coachReady, aiAvailable {
             // Loads the model while the person is still typing, so the reply starts sooner.
-            warmupTask = Task { [coach] in await coach.prepare() }
+            startWarmUp()
         }
+    }
+
+    /// SOS opened: the model loads while the person breathes or types, so the coach is ready to answer.
+    func screenOpened() {
+        guard aiAvailable, !isInputDisabled else { return }
+        startWarmUp()
+    }
+
+    /// Starts loading the model, the only place besides typing that does (loading it at launch
+    /// stuttered the app). Leaving the screen then reports it once (`afterCoachWarmed`).
+    private func startWarmUp() {
+        guard warmupTask == nil else { return }
+        warmedHere = true
+        warmupTask = Task { [coach] in await coach.prepare() }
+    }
+
+    private func reportWarmUp() {
+        guard warmedHere else { return }
+        warmedHere = false
+        afterCoachWarmed()
     }
 
     // MARK: Sending
@@ -252,6 +277,7 @@ final class SOSViewModel {
         sendTask?.cancel()
         warmupTask?.cancel()
         inputSubscription = nil
+        reportWarmUp()
     }
 
     func close() {

@@ -340,7 +340,11 @@ final class MorningMessageScheduler {
                 .merge(with: profileChanges.map { _ in () })
                 .debounce(for: debounceInterval, scheduler: debounceScheduler)
                 .sink { @Sendable [weak self, clock] _ in
-                    Task { @MainActor in await self?.refresh(now: clock()) }
+                    Task { @MainActor in
+                        guard let self else { return }
+                        // Never loads the model itself: AI messages only once SOS or the check-in loaded it.
+                        await self.refresh(now: clock(), allowAI: self.coach.isWarm)
+                    }
                 },
         ]
     }

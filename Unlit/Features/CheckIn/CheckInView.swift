@@ -45,6 +45,7 @@ struct CheckInView: View {
             viewModel.bindInput(keystrokes.eraseToAnyPublisher())
             await viewModel.load()
             if draft.isEmpty { draft = viewModel.todayEntry?.text ?? "" }
+            viewModel.screenOpened()
         }
         .onChange(of: draft) { keystrokes.send(draft) }
         .onDisappear { viewModel.cancelPending() }

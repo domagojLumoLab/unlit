@@ -81,6 +81,8 @@ final class CheckInViewModel {
     @ObservationIgnored private var inputSubscription: AnyCancellable?
     @ObservationIgnored private var runTask: Task<Bool, Never>?
     @ObservationIgnored private var warmupTask: Task<Void, Never>?
+    @ObservationIgnored private var warmedHere = false
+    @ObservationIgnored private let afterCoachWarmed: @MainActor () -> Void
     private nonisolated static let log = Logger(subsystem: "com.lumolab.unlit", category: "checkin")
 
     /// `scheduler` runs the typing debounce; tests pass a scheduler they control.
@@ -96,8 +98,10 @@ final class CheckInViewModel {
         scheduler: S,
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
-        announcer: @escaping @MainActor (String) -> Void = { _ in }
+        announcer: @escaping @MainActor (String) -> Void = { _ in },
+        afterCoachWarmed: @escaping @MainActor () -> Void = {}
     ) {
+        self.afterCoachWarmed = afterCoachWarmed
         self.coach = coach
         self.profiles = profiles
         self.journal = journal
@@ -131,12 +135,13 @@ final class CheckInViewModel {
         proMissing: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher(),
         now: @escaping () -> Date = { Date() },
         calendar: Calendar = .current,
-        announcer: @escaping @MainActor (String) -> Void = { _ in }
+        announcer: @escaping @MainActor (String) -> Void = { _ in },
+        afterCoachWarmed: @escaping @MainActor () -> Void = {}
     ) {
         self.init(
             coach: coach, profiles: profiles, journal: journal, catalog: catalog, regionCode: regionCode,
             language: language, aiAvailable: aiAvailable, proMissing: proMissing, scheduler: DispatchQueue.main, now: now, calendar: calendar,
-            announcer: announcer)
+            announcer: announcer, afterCoachWarmed: afterCoachWarmed)
     }
 
     isolated deinit {
@@ -159,10 +164,31 @@ final class CheckInViewModel {
         characterCount = text.count
         let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         coachReady = hasText && !isOverLimit && !isInputDisabled
-        if coachReady, aiAvailable, warmupTask == nil {
+        if coachReady, aiAvailable {
             // Loads the model while the person is still typing, so the reply starts sooner.
-            warmupTask = Task { [coach] in await coach.prepare() }
+            startWarmUp()
         }
+    }
+
+    /// The check-in opened (after `load()`): with no entry yet today, the model loads while the person
+    /// picks a mood and writes.
+    func screenOpened() {
+        guard aiAvailable, !isInputDisabled, todayEntry == nil else { return }
+        startWarmUp()
+    }
+
+    /// Starts loading the model, the only place besides typing that does (loading it at launch
+    /// stuttered the app). Leaving the screen then reports it once (`afterCoachWarmed`).
+    private func startWarmUp() {
+        guard warmupTask == nil else { return }
+        warmedHere = true
+        warmupTask = Task { [coach] in await coach.prepare() }
+    }
+
+    private func reportWarmUp() {
+        guard warmedHere else { return }
+        warmedHere = false
+        afterCoachWarmed()
     }
 
     // MARK: Loading
@@ -320,5 +346,6 @@ final class CheckInViewModel {
         warmupTask?.cancel()
         warmupTask = nil
         inputSubscription = nil
+        reportWarmUp()
     }
 }

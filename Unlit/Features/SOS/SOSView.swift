@@ -37,7 +37,10 @@ struct SOSView: View {
         .fullScreenCover(isPresented: $showsPuzzle) {
             BlockPuzzleView { showsPuzzle = false }
         }
-        .task { viewModel.bindInput(keystrokes.eraseToAnyPublisher()) }
+        .task {
+            viewModel.bindInput(keystrokes.eraseToAnyPublisher())
+            viewModel.screenOpened()
+        }
         .onChange(of: draft) { keystrokes.send(draft) }
         .onDisappear {
             breathing.stop()

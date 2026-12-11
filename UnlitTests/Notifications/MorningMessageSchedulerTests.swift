@@ -255,6 +255,36 @@ struct MorningMessageSchedulerTests {
         #expect(model.streamCalls == 14, "a changed profile regenerates all seven days")
     }
 
+    /// A foreground refresh never loads the model itself (that stuttered the app): templates until SOS
+    /// or the check-in has loaded it.
+    @Test func foregroundRefresh_coldModel_neverLoadsIt() async throws {
+        let model = ScriptedCoachModel(tokens: ["Good morning."])
+        let h = harness(
+            profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)),
+            model: model, debounceInterval: .milliseconds(20))
+        let foreground = PassthroughSubject<Void, Never>()
+        h.scheduler.bindAutoRefresh(foreground: foreground.eraseToAnyPublisher(), profileChanges: Empty().eraseToAnyPublisher())
+        foreground.send()
+        while h.center.removeAllCalls == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.loadCalls == 0)
+        #expect(h.center.items.count == 7)
+    }
+
+    @Test func foregroundRefresh_warmModel_writesAIMessages() async throws {
+        let model = ScriptedCoachModel(tokens: ["Good morning."])
+        let h = harness(
+            profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)),
+            model: model, debounceInterval: .milliseconds(20))
+        await h.coach.prepare()
+        let afterWarmUp = model.streamCalls
+        let foreground = PassthroughSubject<Void, Never>()
+        h.scheduler.bindAutoRefresh(foreground: foreground.eraseToAnyPublisher(), profileChanges: Empty().eraseToAnyPublisher())
+        foreground.send()
+        for _ in 0..<200 where model.streamCalls < afterWarmUp + 7 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.streamCalls == afterWarmUp + 7)
+    }
+
     @Test func foregroundAndProfileBurst_debouncedToOneRefresh() async throws {
         let h = harness(
             profile: Self.quitProfile(streakStart: Self.now.addingTimeInterval(-3 * 86400)),

@@ -90,6 +90,41 @@ struct SOSViewModelTests {
         #expect(model.loadCalls == 0)
     }
 
+    // MARK: Model on demand
+
+    @Test func opening_warmsUpTheModel_whenAIIsAvailable() async {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let h = Self.harness(model: model)
+        h.vm.screenOpened()
+        await waitUntil { model.loadCalls > 0 }
+        #expect(model.loadCalls == 1)
+    }
+
+    @Test func opening_withoutAI_loadsNothing() async throws {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let h = Self.harness(model: model, state: .notDownloaded)
+        h.vm.screenOpened()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.loadCalls == 0)
+    }
+
+    /// Leaving SOS after it loaded the model lets the app write the morning messages with it (once).
+    @Test func leaving_afterTheWarmUp_reportsItOnce() async {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let service = CoachService(
+            model: model, catalog: Self.catalog, filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
+        let left = Closed()
+        let vm = SOSViewModel(
+            coach: service, catalog: Self.catalog, regionCode: "DE", aiAvailable: Just(true).eraseToAnyPublisher(),
+            scheduler: ImmediateScheduler.shared, afterCoachWarmed: { left.count += 1 }, onClose: {})
+        vm.screenOpened()
+        await waitUntil { model.loadCalls > 0 }
+        vm.close()
+        vm.cancelPending()
+        #expect(left.count == 1)
+    }
+
     @Test func crisis_lockResetsOnlyWithNewSession() async {
         let model = ScriptedCoachModel(tokens: ["Breathe."])
         let first = Self.harness(model: model)

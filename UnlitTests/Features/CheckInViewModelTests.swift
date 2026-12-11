@@ -209,6 +209,47 @@ struct CheckInViewModelTests {
         #expect(model.loadCalls == 1)
     }
 
+    @Test func opening_warmsUpTheModel_whenNoCheckInYetToday() async {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let h = Self.harness(model: model)
+        await h.vm.load()
+        h.vm.screenOpened()
+        await waitUntil { model.loadCalls > 0 }
+        #expect(model.loadCalls == 1)
+    }
+
+    @Test func opening_afterTodaysCheckIn_loadsNothing() async throws {
+        let model = ScriptedCoachModel(tokens: ["Well done today."])
+        let h = Self.harness(model: model)
+        _ = await h.vm.submit("Today was fine")
+        let loads = model.loadCalls
+        h.vm.cancelPending()
+        await h.vm.load()
+        h.vm.screenOpened()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.loadCalls == loads)
+    }
+
+    @Test func leaving_afterTheWarmUp_reportsIt() async {
+        let model = ScriptedCoachModel(tokens: ["ok"])
+        let store = InMemoryStore(profile: HomeViewModelTests.quitProfile())
+        let service = CoachService(
+            model: model, catalog: Self.catalog, filter: SafetyFilterTests.sharedFilter,
+            crisis: CrisisDetectorTests.sharedDetector, language: .en, regionCode: "DE")
+        let left = Counter()
+        let vm = CheckInViewModel(
+            coach: service, profiles: store, journal: store, catalog: Self.catalog, regionCode: "DE",
+            aiAvailable: Just(true).eraseToAnyPublisher(), scheduler: ImmediateScheduler.shared,
+            afterCoachWarmed: { left.value += 1 })
+        await vm.load()
+        vm.screenOpened()
+        await waitUntil { model.loadCalls > 0 }
+        vm.cancelPending()
+        #expect(left.value == 1)
+    }
+
+    @MainActor final class Counter { var value = 0 }
+
     // MARK: - Reply
 
     @Test func aiReply_isRevealedSentenceBySentence_thenStored() async throws {

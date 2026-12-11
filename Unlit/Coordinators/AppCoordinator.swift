@@ -18,13 +18,10 @@ final class AppCoordinator {
     @ObservationIgnored private let background: AnyPublisher<Void, Never>
     @ObservationIgnored private let isInBackground: () -> Bool
     @ObservationIgnored private let scheduleBackgroundRefresh: () -> Void
-    @ObservationIgnored private var warmUp: AnyCancellable?
     @ObservationIgnored private var eveningRefresh: AnyCancellable?
     @ObservationIgnored private var milestoneRefresh: AnyCancellable?
     @ObservationIgnored private var milestoneTask: Task<Void, Never>?
     @ObservationIgnored private var subscriptionWatch: AnyCancellable?
-    /// Ends once the app has settled after launch (`AppEnvironment.launchSettle`); model work waits for it.
-    @ObservationIgnored private var settled: Task<Void, Never>?
     @ObservationIgnored private var lifecycle = Set<AnyCancellable>()
     @ObservationIgnored private var bound = false
     @ObservationIgnored private var started = false
@@ -69,13 +66,9 @@ final class AppCoordinator {
             return
         }
         // Read from the device's StoreKit cache, so this works offline and is quick. Before the launch
-        // services, so a launch without Pro never starts the model warm-up.
+        // services, so a launch without Pro leaves the coach off.
         await environment.subscriptions.refresh()
         if !hasPro { environment.coachService.suspend() }
-        if settled == nil {
-            let settle = environment.launchSettle
-            settled = Task { await settle() }
-        }
         bindLaunchServicesOnce()
         // A download the person started (onboarding, Settings) and did not cancel picks up again.
         if hasPro { resumeModelDownload() }
@@ -86,14 +79,8 @@ final class AppCoordinator {
             let scheduler = environment.scheduler
             let evening = environment.eveningReminder
             let now = clock()
-            let settled = settled
-            Task { [weak self] in
-                // Notifications at once from templates (no model); the AI messages once the app has settled.
-                await scheduler.refresh(now: now, allowAI: false)
-                await settled?.value
-                guard let self, !self.isInBackground() else { return }
-                await scheduler.refresh(now: self.clock())
-            }
+            // Templates only: the model loads when SOS or the check-in opens (loading it here stuttered the app).
+            Task { await scheduler.refresh(now: now, allowAI: false) }
             Task { await evening.schedule() }
             scheduleMilestones(profile)
         }
@@ -104,7 +91,6 @@ final class AppCoordinator {
         bound = true
         bindLifecycle()
         environment.scheduler.bindAutoRefresh(foreground: foreground, profileChanges: environment.profileChanges)
-        startModelWarmUp()
         bindEveningReminder()
         bindMilestones()
         bindSubscription()
@@ -132,7 +118,6 @@ final class AppCoordinator {
     /// Without Pro: the coach answers with short tips and templates, and the model is unloaded.
     /// Reminders, milestones and the person's data are untouched.
     private func turnCoachOff() {
-        warmUp = nil
         let coach = environment.coachService
         coach.suspend()
         Task { await coach.unloadModel() }
@@ -143,7 +128,6 @@ final class AppCoordinator {
         // now; the foreground handler starts them.
         guard !isInBackground(), flow == .main || flow == .onboarding else { return }
         environment.coachService.resume()
-        startModelWarmUp()
         resumeModelDownload()
     }
 
@@ -163,15 +147,14 @@ final class AppCoordinator {
             background.sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     scheduler.cancelRefresh()
-                    self?.warmUp = nil
                     // Blocks until the model has really stopped: GPU work is allowed only until this
                     // handler returns. Bounded well below the time iOS gives the handler (about 5 s).
                     coach.suspendAndWaitUntilIdle(timeout: .seconds(3))
                 }
             },
-            // Combine ↔ async: back in the foreground the coach may use the model again; the warm-up
-            // is re-armed (it is a no-op once done) because a background cancel may have cut it short,
-            // and an unfinished model download resumes (iOS drops it while the app is suspended).
+            // Combine ↔ async: back in the foreground the coach may use the model again (SOS and the
+            // check-in load it when opened), and an unfinished model download resumes (iOS drops it
+            // while the app is suspended).
             foreground.sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     // An expiry creates no transaction update, so the status is re-read on every
@@ -182,7 +165,6 @@ final class AppCoordinator {
                     // Without Pro the coach stays off and nothing is downloaded.
                     guard self?.hasPro == true else { return }
                     coach.resume()
-                    self?.startModelWarmUp()
                     self?.resumeModelDownload()
                 }
             },
@@ -268,7 +250,7 @@ final class AppCoordinator {
         environment.publishProfileChange(profile)
         flow = .main
         scheduleBackgroundRefresh()
-        await environment.scheduler.refresh(now: clock())
+        await environment.scheduler.refresh(now: clock(), allowAI: environment.coachService.isWarm)
         await environment.eveningReminder.schedule()
         await enqueueMilestones { profile }.value
         return true
@@ -279,42 +261,5 @@ final class AppCoordinator {
     private func resumeModelDownload() {
         guard environment.appleIntelligence.offersGemmaDownload else { return }
         environment.modelDownload.resumeIfNeeded()
-    }
-
-    /// Warms the model up in the background as soon as it is on disk (at launch when it already
-    /// is), so the first SOS reply is fast. Without a ready model the app simply works without AI.
-    private func startModelWarmUp() {
-        let coach = environment.coachService
-        switch environment.appleIntelligence {
-        case .ready:
-            // Apple's model is already on the phone: no download to wait for.
-            guard hasPro else { return }
-            let settled = settled
-            Task(priority: .utility) {
-                await settled?.value
-                await coach.prepare()
-            }
-            return
-        case .preparing:
-            // The coach uses templates until the next launch (`AppEnvironment.live()` picks the model once).
-            return
-        case .turnedOff, .unsupported:
-            break
-        }
-        // Combine ↔ async: the download state is a long-lived stream (it replays `.ready` at
-        // launch and emits it later when a download finishes); the first `.ready` hops into async
-        // because `prepare()` suspends on the model load.
-        warmUp = environment.modelDownload.state
-            .filter { if case .ready = $0 { true } else { false } }
-            .first()
-            .sink { [weak self] _ in
-                // Pro ended meanwhile: no model load.
-                guard let self, self.hasPro else { return }
-                let settled = self.settled
-                Task(priority: .utility) {
-                    await settled?.value
-                    await coach.prepare()
-                }
-            }
     }
 }

@@ -1,4 +1,3 @@
-import Synchronization
 import Testing
 import Foundation
 import Combine
@@ -35,8 +34,7 @@ extension AppEnvironment {
         profiles: (any ProfileStore)? = nil,
         subscriptions: any Subscribing = FakeSubscriptionService(),
         appleIntelligence: AppleIntelligenceStatus = .unsupported,
-        deviceFitsModel: Bool = true,
-        launchSettle: @escaping @Sendable () async -> Void = {}
+        deviceFitsModel: Bool = true
     ) -> AppEnvironment {
         let store = InMemoryStore(profile: profile)
         let catalog = ContentCatalog()
@@ -48,28 +46,8 @@ extension AppEnvironment {
             profiles: profiles ?? store, journal: store, messages: store, notifications: center,
             catalog: catalog, language: .en, coachService: coach, modelDownload: downloader,
             subscriptions: subscriptions, deviceFitsModel: deviceFitsModel, appleIntelligence: appleIntelligence, defaults: UserDefaults(suiteName: "coordinator-tests-\(UUID().uuidString)")!,
-            debounceInterval: .milliseconds(10),
-            launchSettle: launchSettle
+            debounceInterval: .milliseconds(10)
         )
-    }
-}
-
-/// A launch pause the test ends by hand.
-final class LaunchGate: Sendable {
-    private let state = Mutex<(open: Bool, waiters: [CheckedContinuation<Void, Never>])>((false, []))
-    func wait() async {
-        await withCheckedContinuation { continuation in
-            let resumeNow = state.withLock { s -> Bool in
-                if s.open { return true }
-                s.waiters.append(continuation)
-                return false
-            }
-            if resumeNow { continuation.resume() }
-        }
-    }
-    func open() {
-        let waiters = state.withLock { s in s.open = true; defer { s.waiters = [] }; return s.waiters }
-        waiters.forEach { $0.resume() }
     }
 }
 
@@ -471,27 +449,26 @@ struct CoordinatorTests {
         #expect(coordinator.sheet == nil)
     }
 
-    @Test func start_modelAlreadyReady_warmsUpInBackground() async throws {
+    /// Loading the ~2.8 GB model made the app stutter, at launch and again when it was delayed. The model
+    /// now loads only when SOS or the check-in opens: never at launch, nor when a download finishes.
+    @Test func launch_neverLoadsTheModel() async throws {
         let model = ScriptedCoachModel(tokens: ["ok"])
-        let coordinator = AppCoordinator(environment: .test(model: model, downloader: FakeModelDownloader(.ready(URL(filePath: "/tmp/m")))))
+        let center = FakeNotificationCenter()
+        let downloader = FakeModelDownloader(.ready(URL(filePath: "/tmp/m")))
+        let coordinator = AppCoordinator(
+            environment: .test(profile: Self.profile, center: center, model: model, downloader: downloader),
+            scheduleBackgroundRefresh: {})
         await coordinator.start()
-        try await waitUntil { model.loadCalls == 1 }
-    }
-
-    @Test func start_modelNotReady_noWarmUpUntilReady() async throws {
-        let model = ScriptedCoachModel(tokens: ["ok"])
-        let downloader = FakeModelDownloader()
-        let coordinator = AppCoordinator(environment: .test(model: model, downloader: downloader))
-        await coordinator.start()
-        try await Task.sleep(for: .milliseconds(100))
-        #expect(model.loadCalls == 0)
+        try await waitUntil { center.items.contains { $0.id.hasPrefix("morning-") } }
         downloader.subject.send(.ready(URL(filePath: "/tmp/m")))
-        try await waitUntil { model.loadCalls == 1 }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.loadCalls == 0)
+        #expect(model.streamCalls == 0)
     }
 
     // MARK: Apple Intelligence
 
-    @Test func appleReady_launch_warmsUpWithoutDownloadState() async throws {
+    @Test func appleReady_launch_noWarmUp_noDownload() async throws {
         let model = ScriptedCoachModel(tokens: ["ok"])
         let downloader = FakeModelDownloader(.notDownloaded)
         let foreground = PassthroughSubject<Void, Never>()
@@ -499,33 +476,12 @@ struct CoordinatorTests {
             environment: .test(model: model, downloader: downloader, appleIntelligence: .ready),
             scheduleBackgroundRefresh: {}, foreground: foreground.eraseToAnyPublisher())
         await coordinator.start()
-        try await waitUntil { model.loadCalls == 1 }
         foreground.send()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.loadCalls == 0)
         #expect(downloader.resumeCalls == 0)
     }
 
-    /// Loading the model (and the GPU work that follows) at the moment the first screen appears made the
-    /// app stutter for a few seconds. At launch the model waits until the app has settled; the morning
-    /// notifications are scheduled at once from templates.
-    @Test func launch_modelWaitsForTheAppToSettle() async throws {
-        let model = ScriptedCoachModel(tokens: ["ok"])
-        let center = FakeNotificationCenter()
-        let gate = LaunchGate()
-        let coordinator = AppCoordinator(
-            environment: .test(
-                profile: Self.profile, center: center, model: model,
-                downloader: FakeModelDownloader(.ready(URL(filePath: "/tmp/m"))),
-                launchSettle: { await gate.wait() }),
-            scheduleBackgroundRefresh: {})
-        await coordinator.start()
-        try await waitUntil { center.items.contains { $0.id.hasPrefix("morning-") } }
-        try await Task.sleep(for: .milliseconds(200))
-        #expect(model.loadCalls == 0)
-        #expect(model.streamCalls == 0)
-        gate.open()
-        // The warm-up and the AI morning messages (the fake counts a load per run).
-        try await waitUntil { model.loadCalls >= 1 && model.streamCalls > 1 }
-    }
 
     @Test func appleReady_withoutPro_noWarmUp() async throws {
         let model = ScriptedCoachModel(tokens: ["ok"])
