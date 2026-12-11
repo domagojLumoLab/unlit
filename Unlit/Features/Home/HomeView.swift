@@ -139,6 +139,8 @@ struct HomeView: View {
                 stat(value: weeks.number, label: weeks.caption)
             }
         }
+        // All tiles as tall as the tallest, with each one's text centred in it.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Medals and the body's recovery, side by side; each opens its own screen.
@@ -252,8 +254,9 @@ struct HomeView: View {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(Theme.Colors.textSecondary)
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
         }
+        .frame(maxHeight: .infinity, alignment: .leading)
         .warmMiniCard()
         .accessibilityElement(children: .combine)
     }

@@ -3,6 +3,15 @@ import Foundation
 @testable import Unlit
 
 struct AboutContentTests {
+    /// The built app carries a version and a build number (About showed "Version ?", and App Store
+    /// Connect refuses a build without them). Tests run inside the app, so `Bundle.main` is Unlit.app.
+    @Test func builtApp_hasAVersionAndBuild() {
+        let info = Bundle.main.infoDictionary
+        #expect((info?["CFBundleShortVersionString"] as? String)?.isEmpty == false)
+        #expect((info?["CFBundleVersion"] as? String)?.isEmpty == false)
+        #expect(AboutContent.load().versionText != "?")
+    }
+
     @Test func version_isShortVersionPlusBuild() {
         let content = AboutContent(
             info: ["CFBundleShortVersionString": "1.2", "CFBundleVersion": "34"], licenseText: "text")
